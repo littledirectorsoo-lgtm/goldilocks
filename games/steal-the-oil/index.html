@@ -102,11 +102,14 @@ claude-share,claude-comment{--claude-height:38px;--claude-radius:0;--claude-colo
 #frames{position:absolute;inset:0}#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 #clipSkip{position:absolute;right:var(--gr);bottom:calc(var(--gb) + 8px);height:40px;padding:0 14px;background:rgba(8,8,7,.5);border:1px solid rgba(255,255,255,.35);font:500 12px/1 var(--sans);letter-spacing:.14em;color:#fff;z-index:6}
 #clipTag{position:absolute;left:var(--gl);bottom:calc(var(--gb) + 14px);font:500 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75);z-index:6}
-#exitBtn{position:absolute;z-index:8;right:var(--gr);top:calc(var(--gt) + 0px);width:40px;height:40px;display:grid;place-items:center;background:rgba(8,8,7,.5);border:1px solid rgba(255,255,255,.35);color:#fff;font:700 20px/1 var(--sans)}
-body.inframe #exitBtn{top:calc(var(--gt) + 100px)}
+#exitBtn{position:absolute;z-index:8;right:var(--gr);top:calc(var(--gt) + 0px);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(8,7,6,.5);border:2px solid rgba(236,230,216,.5);color:#ECE6D8;font:700 22px/1 var(--sans);box-shadow:0 3px 10px rgba(0,0,0,.4)}
+body.inframe #exitBtn{top:calc(var(--gt) + 64px);right:calc(var(--gr) + 2px)}
 /* ---------- HUD (2D 게임 OSD 스타일) ---------- */
-#hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;z-index:5}
-body.play #hud{opacity:1}
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s;z-index:5}
+body.play #hud{opacity:1;visibility:visible;transition:opacity .4s}
+/* iframe(EP1·운전·EP2·EP3) 위에는 허브 HUD를 절대 겹치지 않음 — 투명 #actBtn이 우측 버튼 터치를 가로채던 버그 수정 */
+body.inframe #hud,body.inframe #sub,body.inframe #clipSkip,body.inframe #clipTag{display:none!important}
+body.inframe #frames{z-index:7}
 #topw{position:absolute;top:var(--gt);left:var(--gl);right:calc(var(--gr) + 52px);display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.75)}
 #pauseBtn{pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;background:rgba(8,8,7,.5);border:1px solid rgba(255,255,255,.3);color:#fff}
 #osd{display:flex;gap:9px;align-items:center;height:16px;white-space:nowrap;overflow:hidden;font:600 12px/1 var(--osd);letter-spacing:.06em;color:rgba(255,255,255,.85)}
@@ -227,12 +230,18 @@ body.full #scrCert{padding:0;justify-content:center;background:#000}body.full #s
   <aside class="tick"><div class="tt"><span class="lab">Interactive · 3 Episodes · 8–10 min</span>트럭 · 편의점 · 주유소<br>실제 영화 장면 위에서 플레이합니다.</div><div class="perf"></div><div class="bot"><button id="startBtn"><span>에피소드 선택</span><i>→</i></button><div class="tmeta lab"><span id="bestLine"></span><span>Sound on</span></div></div></aside>
  </div>
 </section>
+<div id="crDlg" hidden style="position:fixed;inset:0;z-index:60;background:rgba(11,11,10,.86);display:flex;align-items:center;justify-content:center;padding:20px"><div style="max-width:560px;width:100%;max-height:86vh;overflow:auto;background:#ECE6D8;color:#0B0B0A;padding:26px 24px;border-top:6px solid #E05110;font:500 15px/1.6 var(--kr,sans-serif)">
+<div style="font:400 15px/1 Anton,sans-serif;letter-spacing:.14em;color:#E05110">CREDITS</div><h3 style="font:900 22px/1.3 var(--kr,sans-serif);margin:8px 0 12px">기름을 훔쳐라 — 〈기름도둑〉 공식 게임</h3>
+<p><b>제작·배급</b> 김정수필름 (A Kimjungsoo Film)<br><b>원작</b> 단편영화 〈기름도둑〉</p>
+<p style="margin-top:10px"><b>사용 에셋 · 라이선스</b><br>· 인체 모델: Quaternius 「Universal Base Characters」 (CC0 1.0)<br>· 애니메이션: Quaternius 「Universal Animation Library」 (CC0 1.0)<br>· 3D 엔진: three.js r128 (MIT) · GLTFLoader·SkeletonUtils·EffectComposer·UnrealBloomPass·Reflector (three.js examples, MIT)<br>· 의상·소품·환경·효과음: 코드로 직접 생성 (가상 상표 「GOLDILOCKS」만 사용)</p>
+<p style="margin-top:10px;font-size:13px;opacity:.75">CC0 에셋은 출처 표기 의무가 없지만 감사의 뜻으로 적습니다. Thank you, Quaternius.</p>
+<button class="btn ink" id="crClose" style="margin-top:14px">닫기</button></div></div>
 <section id="scrEp" class="scr" hidden>
  <div class="ew">
   <div class="ehd"><img src="img/logo_black.png" alt="A KIMJUNGSOO FILM"><span class="lab">기름을 훔쳐라 — Official Game</span></div>
   <h2 class="eh2">Episodes.<small>순서대로 열립니다 · 하나당 2–3분</small></h2>
   <ul id="epList"></ul>
-  <div class="efoot"><button class="btn" id="epBack">처음 화면</button><button class="btn ink" id="epRes" hidden>최종 기록 · 인증서<i>9:16</i></button></div>
+  <div class="efoot"><button class="btn" id="epBack">처음 화면</button><button class="btn" id="crBtn">크레딧</button><button class="btn ink" id="epRes" hidden>최종 기록 · 인증서<i>9:16</i></button></div>
  </div>
 </section>
 <section id="scrCaught" class="scr" hidden>
@@ -626,6 +635,8 @@ function frame(ts){
 }
 window.__fmv={state:()=>({scene:G.scene,caught:!!CAUGHT,rec:Object.keys(REC.ep)}),frame:n=>{const f=$('#fr_ep'+n);return f&&f.contentWindow;}};
 $('#boot').hidden=true;showTitle();auMute(AU.on);requestAnimationFrame(t=>{last=t;frame(t);});
+
+;(function(){const d=document.getElementById('crDlg'),b=document.getElementById('crBtn'),c=document.getElementById('crClose');if(b&&d){b.addEventListener('click',()=>{d.hidden=false;d.style.display='flex';});c.addEventListener('click',()=>{d.hidden=true;d.style.display='none';});d.style.display='none';}})();
 }
 </script>
 </body></html>

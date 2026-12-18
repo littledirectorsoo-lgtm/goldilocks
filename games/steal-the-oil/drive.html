@@ -23,15 +23,22 @@ html,body{margin:0;height:100%;background:var(--night);color:#fff;overflow:hidde
 #objRow{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin-top:8px}
 #objK{font:600 11px/1 var(--sans);letter-spacing:.14em;color:var(--ink);background:var(--paper);padding:4px 6px 3px;text-shadow:none}
 #objT{font:700 19px/1.3 var(--kr)}
+#gauge{position:relative;display:inline-flex;align-items:center;gap:8px}#gauge #spd{font:400 22px/1 "Anton",var(--sans);letter-spacing:.02em;color:#ECE6D8}
 #meters{display:flex;gap:14px;align-items:center;margin-top:8px;font:700 15px/1 var(--sans);font-variant-numeric:tabular-nums}
 #gapW{display:flex;gap:7px;align-items:center}#gapW[hidden]{display:none}
 #gapB{width:96px;height:6px;background:rgba(255,255,255,.22);position:relative;overflow:hidden}#gapF{position:absolute;inset:0;background:var(--live);transform-origin:left;transform:scaleX(0)}
 #hint{margin-top:10px;font:700 16px/1.45 var(--kr);border-left:2px solid var(--paper);padding-left:9px;max-width:420px}
-#ctl{position:fixed;inset:auto 0 0 0;height:180px;pointer-events:none}
-.tb{position:absolute;bottom:calc(var(--gb) + 14px);width:84px;height:84px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(8,8,7,.4);color:#fff;font:700 17px/1.1 var(--kr);display:grid;place-items:center;pointer-events:auto;touch-action:none}
-.tb.on{background:rgba(255,255,255,.92);color:var(--ink)}
-#bL{left:var(--gl)}#bR{left:calc(var(--gl) + 96px)}#bB{right:calc(var(--gr) + 96px);width:76px;height:76px}#bA{right:var(--gr);width:96px;height:96px;background:rgba(224,65,15,.85);border-color:var(--live)}
-#bA.on{background:#fff}
+#ctl{position:fixed;inset:auto 0 0 0;height:220px;pointer-events:none;z-index:3}
+.tb{position:absolute;bottom:calc(var(--gb) + 12px);width:84px;height:84px;border-radius:50%;border:2px solid rgba(236,230,216,.55);background:radial-gradient(circle at 50% 38%,rgba(30,27,24,.38),rgba(8,7,6,.6));color:#ECE6D8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:auto;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .08s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.tb svg{width:34px;height:34px;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.tb span{font:900 13px/1 var(--kr);text-shadow:0 1px 2px #000;pointer-events:none}
+.tb:after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid #ECE6D8;opacity:0;transform:scale(.86);transition:opacity .25s,transform .25s;pointer-events:none}
+.tb.on{transform:scale(.92);border-color:#ECE6D8}.tb.on:after{opacity:.9;transform:scale(1);transition:opacity .04s,transform .1s}
+#bL{left:var(--gl);bottom:calc(var(--gb) + 20px)}#bR{left:calc(var(--gl) + 98px);bottom:calc(var(--gb) + 20px)}
+#bB{right:calc(var(--gr) + 120px);width:78px;height:78px;bottom:calc(var(--gb) + 8px)}
+#bA{right:var(--gr);width:110px;height:110px;bottom:calc(var(--gb) + 30px);background:radial-gradient(circle at 50% 36%,rgba(240,96,32,.78),rgba(170,52,8,.85));border-color:#FFB08A}
+#bA svg{width:42px;height:42px}#bA span{font-size:15px}
+#bA.on{background:radial-gradient(circle at 50% 36%,rgba(255,130,70,.95),rgba(200,70,14,.95));box-shadow:0 0 30px rgba(240,96,32,.8)}#bA.on:after{border-color:#FFD2B8}
 body:not(.touch) #ctl{display:none}
 #keys{position:fixed;left:var(--gl);bottom:var(--gb);font:500 13px/1.7 var(--kr);color:rgba(255,255,255,.78);text-shadow:0 1px 3px #000}#keys b{color:#fff}
 body.touch #keys{display:none}
@@ -46,10 +53,10 @@ body.cine #lb1,body.cine #lb2{height:9vh}
 <div id="stage"></div><div id="vig"></div><div id="grain"></div>
 <div id="hud"><div id="osd"><i class="rec"></i><span>REC</span><span id="clk">17:46:00</span><span>CAM 03</span><span>−10°C</span></div>
 <div id="objRow"><span id="objK">EP.01</span><span id="objT">공터의 트럭 옆, 주황 구역에 세우기</span></div>
-<div id="meters"><span id="spd">0 km/h</span><span id="gapW" hidden><span>경찰차</span><i id="gapB"><i id="gapF"></i></i><span id="gapN">40m</span></span></div>
+<div id="meters"><span id="gauge"><svg viewBox="0 0 100 100" width="74" height="74" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="rgba(11,11,10,.55)" stroke="rgba(236,230,216,.25)" stroke-width="2"/><path d="M18.9 68A36 36 0 1 1 81.1 68" fill="none" stroke="rgba(236,230,216,.18)" stroke-width="6" stroke-linecap="round"/><path id="gA" d="M18.9 68A36 36 0 1 1 81.1 68" fill="none" stroke="#E05110" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 400"/><line id="gN" x1="50" y1="50" x2="50" y2="20" stroke="#ECE6D8" stroke-width="3" stroke-linecap="round" transform="rotate(-120 50 50)"/><circle cx="50" cy="50" r="4" fill="#ECE6D8"/></svg><span id="spd">0 km/h</span></span><span id="gapW" hidden><span>경찰차</span><i id="gapB"><i id="gapF"></i></i><span id="gapN">40m</span></span></div>
 <div id="hint" hidden></div></div>
 <div id="keys"><b>↑·W</b> 엑셀 · <b>↓·S</b> 브레이크 · <b>←→·AD</b> 조향</div>
-<div id="ctl"><button class="tb" id="bL" aria-label="왼쪽">◀</button><button class="tb" id="bR" aria-label="오른쪽">▶</button><button class="tb" id="bB">브레이크</button><button class="tb" id="bA">엑셀</button></div>
+<div id="ctl"><button class="tb" id="bL" aria-label="왼쪽으로 핸들"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M21 7L11 17l10 10" fill="none" stroke="#ECE6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>왼쪽</span></button><button class="tb" id="bR" aria-label="오른쪽으로 핸들"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M13 7l10 10-10 10" fill="none" stroke="#ECE6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>오른쪽</span></button><button class="tb" id="bB" aria-label="브레이크"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="6" y="11" width="22" height="13" rx="3" fill="none" stroke="#ECE6D8" stroke-width="2.6"/><path d="M10 15.5h14M10 19.5h14" stroke="#ECE6D8" stroke-width="2" stroke-linecap="round"/><path d="M17 24v6" stroke="#ECE6D8" stroke-width="2.6"/></svg><span>브레이크</span></button><button class="tb" id="bA" aria-label="엑셀"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="11" y="4" width="12" height="21" rx="3" fill="#ECE6D8"/><path d="M13.5 8.5h7M13.5 12.5h7M13.5 16.5h7M13.5 20.5h7" stroke="#B8400A" stroke-width="1.6" stroke-linecap="round"/><path d="M17 25v6" stroke="#ECE6D8" stroke-width="2.6"/></svg><span>엑셀</span></button></div>
 <div id="stamp" hidden><div><h2>들켰다</h2><p id="stampW">경찰차에 따라잡혔다</p></div></div>
 <div id="lb1"></div><div id="lb2"></div><div id="fade"></div>
 <script src="lib/three.min.js"></script>
@@ -513,8 +520,9 @@ addEventListener('keyup',e=>{const k=KM[e.code];if(k){IN[k]=0;e.preventDefault()
 addEventListener('blur',()=>{for(const k in IN)IN[k]=0;});
 if(matchMedia('(pointer: coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0))document.body.classList.add('touch');
 for(const [id,k] of [['bL','dl'],['bR','dr'],['bA','da'],['bB','db']]){const b=$('#'+id);
-  b.addEventListener('pointerdown',e=>{e.preventDefault();auInit();document.body.classList.add('touch');IN[k]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}});
-  const up=()=>{IN[k]=0;b.classList.remove('on');};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);b.addEventListener('contextmenu',e=>e.preventDefault());}
+  let pid=null;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();auInit();document.body.classList.add('touch');if(pid!==null)return;pid=e.pointerId;IN[k]=1;b.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}try{b.setPointerCapture(e.pointerId);}catch(_){}});
+  const up=e=>{if(e.pointerId!==pid)return;pid=null;IN[k]=0;b.classList.remove('on');};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);b.addEventListener('contextmenu',e=>e.preventDefault());}
+document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
 document.addEventListener('pointerdown',()=>auInit());
 function driveIn(){return{steer:(IN.right||IN.dr?1:0)-(IN.left||IN.dl?1:0),acc:IN.up||IN.da?1:0,brk:IN.down||IN.db?1:0};}
 
@@ -566,7 +574,7 @@ function updDrive(dt){
     if(dist(CAR.x,CAR.z,PARK.x,PARK.z)<2.6&&Math.abs(DRV.v)<2)parked();
   }else updChase(dt);
 }
-function driveCam(k){const a=VW/VH,c=Math.cos(CAR.dir),s=Math.sin(CAR.dir),B=a<1?10:7.8,H=a<1?4.8:3.2;CAM.fov=lerp(CAM.fov,baseFov()+(DRV.kind==='chase'?4:0),.1);
+function driveCam(k){const a=VW/VH,c=Math.cos(CAR.dir),s=Math.sin(CAR.dir),B=a<1?10:7.8,H=a<1?4.8:3.2;CAM.fov=lerp(CAM.fov,baseFov()+(DRV.kind==='chase'?4:0)+clamp(Math.abs(DRV.v)/22,0,1)*7,.1);if(Math.abs(DRV.v)>16)CAM.shake=Math.max(CAM.shake,.04*(Math.abs(DRV.v)-16)/10);
   camTo(CAR.x-c*B,H,CAR.z-s*B,CAR.x+c*6,.9,CAR.z+s*6,k);}
 /* 주차 → 카메라가 차 위로 올라가 똑바로 내려다봄(2D 탑다운 CCTV 화면과 매치) */
 function parked(){
@@ -611,6 +619,31 @@ function dress(){
     const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.3),bulb);b.position.set(x,6.85,-13.6);SCENE.add(b);const L=new THREE.PointLight('#ffa24a',1.5,34,1.6);L.position.set(x,6.4,-13.4);SCENE.add(L);}
   const hl=new THREE.SpotLight('#fff1d0',2.2,60,.5,.5,1.2);hl.position.set(2.1,.8,0);const tg=new THREE.Object3D();tg.position.set(14,0,0);W3.car.add(hl);W3.car.add(tg);hl.target=tg;
   const pr=new THREE.PointLight('#ff2a22',0,16,2),pb=new THREE.PointLight('#2a5bff',0,16,2);pr.position.set(-.6,2,-.6);pb.position.set(-.6,2,.6);W3.pcar.add(pr);W3.pcar.add(pb);W3.pl=[pr,pb];
+  /* ---- 시네마틱 보강: 환경맵 · 헤드라이트 빛줄기·노면 빛웅덩이 · 후미등 · 가로등 빛 번짐 · 반사봉 · 속도감 ---- */
+  try{const es=new THREE.Scene();const sk=new THREE.Mesh(new THREE.SphereGeometry(20,16,8),new THREE.MeshBasicMaterial({side:THREE.BackSide,color:'#4a4a5e'}));es.add(sk);
+    for(const [x,y,z,c,i] of [[0,10,0,'#8a8ca8',1.4],[12,3,6,'#ffa24a',2.2],[-12,2,-6,'#e8e4f0',1.2]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(8,3),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m);}
+    const pm=new THREE.PMREMGenerator(R3);SCENE.environment=pm.fromScene(es,.04).texture;pm.dispose();}catch(e){}
+  R3.toneMapping=THREE.ACESFilmicToneMapping;R3.toneMappingExposure=1.25;
+  if(HEMI)HEMI.intensity=.5;
+  const glowT=(()=>{const c=mkC(64,64),x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+  const spr=(par,col,sz,x,y,z,op)=>{const s2=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:col,transparent:true,opacity:op||.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));s2.scale.set(sz,sz,1);s2.position.set(x,y,z);par.add(s2);return s2;};
+  const BV='varying float vH;varying vec3 vN;varying vec3 vV;void main(){vH=uv.y;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
+  const BF='uniform vec3 c;uniform float op;varying float vH;varying vec3 vN;varying vec3 vV;void main(){float f=abs(dot(vN,vV));float a=op*pow(f,1.5)*pow(vH,1.6);gl_FragColor=vec4(c*a,a);}';
+  const beamM=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color('#fff1d0')},op:{value:.16}},vertexShader:BV,fragmentShader:BF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+  for(const z of [-.62,.62]){const g2=new THREE.ConeGeometry(1.6,13,20,1,true);g2.translate(0,-6.5,0);const b2=new THREE.Mesh(g2,beamM);b2.rotation.z=PI/2+.06;b2.position.set(2.26,.75,z);W3.car.add(b2);spr(W3.car,'#fff4dc',1.1,2.3,.75,z,.95);}
+  const poolT=(()=>{const c=mkC(128,128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})();
+  const hp=new THREE.Mesh(new THREE.PlaneGeometry(14,5),new THREE.MeshBasicMaterial({map:poolT,color:'#ffe8c0',transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));hp.rotation.x=-PI/2;hp.position.set(8.5,.03,0);W3.car.add(hp);
+  W3.tail=[-.62,.62].map(z=>spr(W3.car,'#ff2a1a',.7,-2.3,.75,z,.7));W3.tailPool=new THREE.Mesh(new THREE.PlaneGeometry(3,2.4),new THREE.MeshBasicMaterial({map:poolT,color:'#ff2010',transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}));W3.tailPool.rotation.set(-PI/2,0,PI);W3.tailPool.position.set(-3.6,.03,0);W3.car.add(W3.tailPool);
+  for(const c of [W3.pcar,...W3.traffic.map(t=>t.m)]){for(const z of [-.62,.62]){spr(c,'#fff4dc',.9,2.3,.75,z,.85);spr(c,'#ff2a1a',.55,-2.3,.75,z,.6);}}
+  /* 차체 도장: 클리어코트 반사 */
+  W3.car.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&o.material.vertexColors){o.material.roughness=.22;o.material.metalness=.5;o.material.envMapIntensity=1.3;o.material.needsUpdate=true;}});
+  /* 가로등: 빛 번짐 스프라이트 + 젖은 노면의 긴 반사 + 눈 속 빛줄기 */
+  const strT=(()=>{const c=mkC(32,128),x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,128);return new THREE.CanvasTexture(c);})();
+  for(const x of [-34,-6,22]){spr(SCENE,'#ffb060',2.6,x,6.8,-13.6,.85);const st=new THREE.Mesh(new THREE.PlaneGeometry(.9,8),new THREE.MeshBasicMaterial({map:strT,color:'#ff9a40',transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));st.rotation.x=-PI/2;st.position.set(x,.03,-17.5);SCENE.add(st);
+    const g2=new THREE.ConeGeometry(2.6,6.8,20,1,true);g2.translate(0,-3.4,0);const bm=new THREE.Mesh(g2,new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color('#ffb060')},op:{value:.09}},vertexShader:BV,fragmentShader:BF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));bm.position.set(x,6.8,-13.6);SCENE.add(bm);}
+  /* 도로변 반사봉(주황 반사 캡) */
+  {const n=110,im=new THREE.InstancedMesh(new THREE.BoxGeometry(.1,.9,.1),new THREE.MeshStandardMaterial({color:'#dcdcd6',roughness:.6}),n),cap=new THREE.InstancedMesh(new THREE.BoxGeometry(.11,.14,.11),new THREE.MeshBasicMaterial({color:'#ff8a2a'}),n);const o=new THREE.Object3D();
+    for(let i=0;i<n;i++){o.position.set(-700+i*9,.45,-24.2);o.updateMatrix();im.setMatrixAt(i,o.matrix);o.position.y=.78;o.updateMatrix();cap.setMatrixAt(i,o.matrix);}SCENE.add(im);SCENE.add(cap);}
   /* snowfall */
   const N=1400,g=new THREE.BufferGeometry(),p=new Float32Array(N*3);for(let i=0;i<N;i++){p[i*3]=(Math.random()-.5)*60;p[i*3+1]=Math.random()*18;p[i*3+2]=(Math.random()-.5)*60;}
   g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.PointsMaterial({color:'#f4f4f8',size:.045,transparent:true,opacity:.8,depthWrite:false});
@@ -633,6 +666,8 @@ function frame(ts){
     if(hintT>0){hintT-=dt;if(hintT<=0)$('#hint').hidden=true;}
     if(W3.pl){const on=W3.pcar.visible,f=Math.sin(G.t*14)>0;W3.pl[0].intensity=on&&f?2.4:0;W3.pl[1].intensity=on&&!f?2.4:0;const u=W3.pcar.userData;if(u.lr){u.lr.visible=f;u.lb.visible=!f;}}
     if(W3.snow)updSnow(dt);
+    if(W3.tail){const br=G.mode==='drive'&&driveIn().brk;for(const t of W3.tail){t.material.opacity=br?1:.55;t.scale.setScalar(br?1.1:.7);}W3.tailPool.material.opacity=br?.4:.15;}
+    if(G.mode==='drive'){const sp=clamp(Math.abs(DRV.v)/25,0,1);const nd=$('#gN');if(nd)nd.setAttribute('transform','rotate('+(-120+sp*240).toFixed(1)+' 50 50)');const ga=$('#gA');if(ga)ga.setAttribute('stroke-dasharray',(sp*209).toFixed(0)+' 400');}
     setT('#spd',Math.round(Math.abs(DRV.v)*3.6)+' km/h');setT('#clk',hms((G.clock0||0)+(G.t0?(performance.now()-G.t0)/1000:0)));
     if(SUN){SUN.position.set(CAM.lx+W3.sunDir.x*60,W3.sunDir.y*60,CAM.lz+W3.sunDir.z*60);SUN.target.position.set(CAM.lx,0,CAM.lz);}
     applyCam();R3.render(SCENE,CAMERA);
