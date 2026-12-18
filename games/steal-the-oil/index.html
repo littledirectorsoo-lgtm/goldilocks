@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>기름을 훔쳐라 — 인터랙티브</title>
+<meta name="claude:search" content="단편영화 〈기름도둑〉의 공식 게임(OFFICIAL GAME). 실제 영화 장면의 짧은 조각과 멈춘 화면 위에서 세 에피소드를 플레이한다: 3D 운전과 탑다운 CCTV 잠입의 트럭, 마트 CCTV 정지 화면 속 편의점, 횡스크롤 주유소. 끝나면 9:16 기름도둑 인증서를 만든다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta property="og:title" content="기름을 훔쳐라 — 〈기름도둑〉 공식 게임">
+<meta property="og:description" content="영화 장면 속으로 들어가는 인터랙티브 게임. 트럭 · 편의점 · 주유소, 세 에피소드.">
+<style>
+@font-face{font-family:"KJF Sans";src:url("fonts/kjf-sans-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"KJF Sans";src:url("fonts/kjf-sans-500.woff2") format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:"KJF Sans";src:url("fonts/kjf-sans-700.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"KJF Sans";src:url("fonts/kjf-sans-900.woff2") format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"KJF Serif";src:url("fonts/kjf-serif-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("fonts/instrument-serif-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("fonts/instrument-serif-400i.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url("fonts/inter-tight-500.woff2") format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url("fonts/inter-tight-600.woff2") format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"KJF Anton";src:url("fonts/anton.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"KJF Mono";src:url("fonts/plexmono-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"KJF Mono";src:url("fonts/plexmono-600.woff2") format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:dark;--paper:#FFFFFF;--ink:#0B0B0A;--gray:#7D7B76;--line:#E4E3DF;--soft:#F4F3EF;--live:#E0410F;--hot:#F2643A;--night:#070706;
+--sans:"Inter Tight","KJF Sans","Noto Sans KR",system-ui,sans-serif;--kr:"KJF Sans","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;--serif:"Instrument Serif","KJF Serif","Noto Serif KR",Georgia,serif;--krserif:"KJF Serif","Noto Serif KR",Georgia,serif;--osd:"KJF Mono","IBM Plex Mono",ui-monospace,monospace;
+--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));--gt:max(10px,env(safe-area-inset-top,0px));--gb:max(14px,env(safe-area-inset-bottom,0px));--gut:clamp(16px,3vw,40px)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--night);color:var(--paper);overflow:hidden;overscroll-behavior:none}
+body{word-break:keep-all;overflow-wrap:anywhere;font:16px/1.5 var(--kr);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--night)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+a{color:inherit}:focus-visible{outline:2px solid var(--live);outline-offset:3px}
+@keyframes blink{50%{opacity:0}}@keyframes lpulse{50%{opacity:.3}}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes slow{from{transform:scale(1.07)}to{transform:scale(1)}}@keyframes pop{50%{box-shadow:0 0 0 8px rgba(224,65,15,.38)}}
+@keyframes stampIn{0%{opacity:0;transform:rotate(-8deg) scale(1.8)}60%{opacity:1;transform:rotate(-8deg) scale(.94)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;touch-action:auto}
+.lab{font:500 11px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+.nw{white-space:nowrap}
+.ibtn{width:38px;height:38px;display:grid;place-items:center;color:var(--ink);border:1px solid var(--line);background:var(--paper);flex:none}
+.ibtn .off{display:none}.ibtn.muted .on{display:none}.ibtn.muted .off{display:block}
+claude-share,claude-comment{--claude-height:38px;--claude-radius:0;--claude-color:#0B0B0A;--claude-background:#FFFFFF;--claude-font-family:"KJF Sans","Noto Sans KR",sans-serif}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 16px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);font:600 15px/1.2 var(--kr);text-decoration:none;text-align:left;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.btn i{font:500 11px/1 var(--sans);font-style:normal;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.btn:hover{border-color:var(--live);color:var(--live)}
+.btn.ink{background:var(--ink);color:#fff}.btn.ink:hover{background:var(--live);border-color:var(--live);color:#fff}
+.btn[disabled]{background:var(--soft);border-color:var(--line);color:var(--gray);cursor:default}
+/* ---------- title (2D 게임 타이틀 디자인 그대로) ---------- */
+#scrTitle{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(96px,1fr) auto;grid-template-areas:"hd" "ph" "bd";background:var(--paper);color:var(--ink);overflow:hidden}
+.thd{grid-area:hd;display:flex;justify-content:space-between;align-items:center;gap:10px;height:calc(60px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--gr) 0 var(--gl);border-bottom:1px solid var(--line);background:var(--paper)}
+.thd .logo{height:30px;width:auto;flex:none}
+.ttR{display:flex;align-items:center;gap:6px}.chal{margin-right:6px;white-space:nowrap}
+.tph{grid-area:ph;position:relative;margin:0;overflow:hidden;background:#000;min-height:0}
+.tph .still0{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;animation:slow 14s ease-out both}
+.tph::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none}
+.tph figcaption{position:absolute;z-index:1;left:var(--gl);right:var(--gr);bottom:10px;display:flex;justify-content:space-between;gap:12px;font:500 10.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.86)}
+.wm{position:absolute;z-index:1;left:var(--gl);right:var(--gr);bottom:40px;margin:0;line-height:1;animation:rise 1.2s .2s cubic-bezier(.2,.7,.2,1) both}
+.wm img{display:block;width:min(100%,520px);height:auto}.wm .we{display:block;margin-top:10px;font:italic 400 18px/1.2 var(--serif);color:rgba(255,255,255,.85)}
+.tbd{grid-area:bd;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:18px var(--gr) calc(var(--gb) + 4px) var(--gl)}
+.tinfo{animation:rise 1s .15s cubic-bezier(.2,.7,.2,1) both}.tinfo .lab{display:block;margin-bottom:12px}
+.tsub{margin:12px 0 0;font:400 16px/1.6 var(--krserif);letter-spacing:-.02em;color:var(--ink);max-width:30em;text-wrap:balance}
+.tick{border-top:1px solid var(--ink);padding-top:12px;animation:rise 1s .35s cubic-bezier(.2,.7,.2,1) both}.tick .tt{display:none}
+#startBtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:56px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:700 17px/1 var(--kr);cursor:pointer;transition:background .25s}
+#startBtn:hover{background:var(--live);border-color:var(--live)}#startBtn i{font:500 12px/1 var(--sans);font-style:normal;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.tmeta{display:flex;justify-content:space-between;gap:12px;margin-top:10px}
+@media (min-width:900px) and (min-height:600px){
+ .thd{height:72px}.thd .logo{height:40px}.tph{margin:clamp(16px,2.4vw,28px) var(--gut) 0}.tph figcaption{left:18px;right:18px}
+ .tbd{grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(16px,2vw,28px);padding:clamp(20px,3vh,36px) var(--gut) clamp(20px,3.4vh,40px)}
+ .tinfo{grid-column:1/8;align-self:end}.wm{left:clamp(20px,2.4vw,36px);bottom:48px}.wm img{width:min(46vw,640px)}.wm .we{font-size:22px}
+ .tsub{margin:10px 0 .2em;font-size:clamp(18px,1.6vw,24px);line-height:1.55}
+ .tick{grid-column:9/13;align-self:end;border:1px solid var(--ink);padding:0}.tick .tt{display:block;padding:18px 20px 16px;font:500 15px/1.55 var(--kr)}.tick .tt .lab{display:block;margin-bottom:6px}
+ .tick .perf{position:relative;border-top:1px dashed var(--ink);margin:0 20px}.tick .perf:before,.tick .perf:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:1px solid var(--ink)}
+ .tick .perf:before{left:-31px;clip-path:inset(0 0 0 50%)}.tick .perf:after{right:-31px;clip-path:inset(0 50% 0 0)}.tick .bot{padding:16px 20px 18px}}
+@media (max-height:520px) and (min-aspect-ratio:1/1){#scrTitle{grid-template-columns:minmax(0,46%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"ph hd" "ph bd"}.tbd{overflow-y:auto;gap:10px;padding-top:12px;align-content:start}.wm{bottom:34px}.tsub{font-size:14px}#startBtn{height:46px}}
+@media (max-width:360px){.chal{display:none}}
+/* ---------- episode select ---------- */
+#scrEp{background:var(--paper);color:var(--ink);overflow-y:auto;touch-action:pan-y;align-items:center;padding-bottom:calc(var(--gb) + 24px)}
+.ew{width:min(100%,980px);padding:0 var(--gr) 0 var(--gl)}
+.ehd{display:flex;justify-content:space-between;align-items:center;gap:12px;height:calc(60px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line)}
+.ehd img{height:30px;width:auto}
+.eh2{margin:26px 0 4px;font:400 clamp(44px,9vw,68px)/.95 var(--serif);letter-spacing:-.02em}
+.eh2 small{display:block;margin-top:10px;font:700 18px/1.4 var(--kr);letter-spacing:0}
+#epList{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:820px){#epList{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ep{border:1px solid var(--ink);display:flex;flex-direction:column;background:var(--paper)}
+.ep figure{margin:0;position:relative;aspect-ratio:2.39/1;background:#000;overflow:hidden}
+.ep figure img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05)}
+.ep figure span{position:absolute;left:10px;top:10px;font:600 12px/1 var(--osd);color:#fff;background:rgba(0,0,0,.55);padding:5px 7px;letter-spacing:.06em}
+.ep .eb{padding:14px 16px 16px;display:grid;gap:6px}
+.ep h3{margin:0;font:900 26px/1.15 var(--kr);letter-spacing:-.03em}.ep h3 em{font:italic 400 20px/1 var(--serif);color:var(--gray);margin-left:8px;letter-spacing:0}
+.ep p{margin:0;font:500 15px/1.5 var(--kr);color:#3a3936}
+.ep .er{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.ep .rec{font:600 13px/1.3 var(--sans);color:var(--live)}
+.ep.lock{opacity:.5}.ep.lock .btn{pointer-events:none}
+.ep .btn{min-height:48px;flex:1}
+.efoot{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+/* ---------- stage: film frame / side-scroll / iframes ---------- */
+#stage{position:absolute;inset:0;background:#000}
+#box{position:absolute;overflow:hidden;background:#000}
+#box video,#box img.fr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#grain{position:absolute;inset:-40px;pointer-events:none;opacity:.2;mix-blend-mode:overlay;background-size:180px 180px}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}#flash.on{opacity:.85;transition:none}
+#frames{position:absolute;inset:0}#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#clipSkip{position:absolute;right:var(--gr);bottom:calc(var(--gb) + 8px);height:40px;padding:0 14px;background:rgba(8,8,7,.5);border:1px solid rgba(255,255,255,.35);font:500 12px/1 var(--sans);letter-spacing:.14em;color:#fff;z-index:6}
+#clipTag{position:absolute;left:var(--gl);bottom:calc(var(--gb) + 14px);font:500 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75);z-index:6}
+#exitBtn{position:absolute;z-index:8;right:var(--gr);top:calc(var(--gt) + 0px);width:40px;height:40px;display:grid;place-items:center;background:rgba(8,8,7,.5);border:1px solid rgba(255,255,255,.35);color:#fff;font:700 20px/1 var(--sans)}
+body.inframe #exitBtn{top:calc(var(--gt) + 100px)}
+/* ---------- HUD (2D 게임 OSD 스타일) ---------- */
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;z-index:5}
+body.play #hud{opacity:1}
+#topw{position:absolute;top:var(--gt);left:var(--gl);right:calc(var(--gr) + 52px);display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.75)}
+#pauseBtn{pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;background:rgba(8,8,7,.5);border:1px solid rgba(255,255,255,.3);color:#fff}
+#osd{display:flex;gap:9px;align-items:center;height:16px;white-space:nowrap;overflow:hidden;font:600 12px/1 var(--osd);letter-spacing:.06em;color:rgba(255,255,255,.85)}
+#osd .rec{width:7px;height:7px;border-radius:50%;background:#ff3b2f;animation:blink 1.25s steps(1) infinite;flex:none}
+#objRow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:6px}
+#objK{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--paper);padding:4px 6px 3px;text-shadow:none}
+#objT{font:700 19px/1.3 var(--kr);color:#fff}
+#meters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font:700 15px/1 var(--sans);font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92)}
+.mt{display:flex;align-items:center;gap:7px}.mt i{position:relative;display:block;width:78px;height:6px;background:rgba(255,255,255,.22);overflow:hidden}.mt i b{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:#fff}
+.mt.red i b{background:var(--live)}
+#eyes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.eye{display:flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 8px;background:rgba(8,8,7,.6);border:1.5px solid rgba(255,255,255,.55);font:700 15px/1 var(--kr);color:#fff;text-shadow:none}
+.eye svg{flex:none}.eye.warn{border-color:#ffb02e;color:#ffd27a}.eye.on{border-color:#ff3b2f;background:rgba(180,24,12,.8);color:#fff}
+#hint{margin-top:10px;font:700 17px/1.45 var(--kr);color:#fff;border-left:2px solid #fff;padding:0 0 0 9px;max-width:440px}
+#actBtn{position:absolute;right:calc(var(--gr) + 4px);bottom:calc(var(--gb) + 24px);width:108px;height:108px;border-radius:50%;background:rgba(255,255,255,.92);border:1.5px solid #fff;color:var(--ink);pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background-color .2s,color .2s}
+#actBtn.go{background:var(--live);border-color:var(--live);color:#fff;animation:pop 1.1s ease-in-out infinite}
+#actBtn.hold{background:#fff;transform:scale(.95)}
+#actBtn.off{background:rgba(8,8,7,.45);border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.6)}
+#actL{font:900 18px/1.1 var(--kr);text-align:center;max-width:92px}#actS{font:700 12px/1.2 var(--kr);margin-top:4px;opacity:.85;text-align:center;max-width:92px}#actS:empty{display:none}
+#camBtn{position:absolute;left:var(--gl);bottom:calc(var(--gb) + 30px);height:52px;padding:0 16px;background:rgba(8,8,7,.66);border:1.5px solid rgba(255,255,255,.6);pointer-events:auto;font:700 16px/1 var(--osd);color:#fff;letter-spacing:.04em}
+#camBtn.go{border-color:var(--live);animation:pop 1.1s ease-in-out infinite}
+#keys{position:absolute;left:var(--gl);bottom:var(--gb);font:500 13px/1.8 var(--kr);color:rgba(255,255,255,.75);text-shadow:0 1px 3px #000}#keys b{color:#fff}
+body.touch #keys{display:none}body:not(.touch) #camBtn{bottom:calc(var(--gb) + 52px)}
+#toast{position:absolute;left:50%;bottom:calc(var(--gb) + 150px);transform:translateX(-50%);background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:11px 16px;font:700 16px/1.4 var(--kr);z-index:9;width:max-content;max-width:90vw;text-align:center}
+#sub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--gb) + 150px);width:max-content;max-width:min(90vw,560px);text-align:center;font:700 19px/1.45 var(--kr);color:#fff;text-shadow:0 2px 3px #000,0 0 14px rgba(0,0,0,.9);pointer-events:none;z-index:6}
+#sub b{display:block;font:700 13px/1 var(--kr);letter-spacing:.14em;color:rgba(255,255,255,.75);margin-bottom:7px}
+/* ---------- caught (2D 들켰다 화면 + 빨간 도장) ---------- */
+#scrCaught{justify-content:center;align-items:center;background:linear-gradient(180deg,rgba(7,7,6,0) 14%,rgba(7,7,6,.66) 36%,rgba(7,7,6,.66) 68%,rgba(7,7,6,0) 88%);z-index:7}
+.cb{width:min(88vw,480px);text-align:center;text-shadow:0 2px 4px #000}
+.cb .tag{display:flex;align-items:center;justify-content:center;font:500 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.cb .tag i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--live);margin-right:8px;animation:lpulse 1.6s infinite}
+#cStamp{display:inline-block;margin:16px 0 0;padding:6px 22px 10px;border:6px solid #e8241a;color:#ff2d20;font:900 clamp(52px,15vw,80px)/1 var(--kr);letter-spacing:-.04em;text-shadow:none;animation:stampIn .42s cubic-bezier(.2,.8,.3,1.2) both;background:rgba(20,0,0,.25)}
+#cShout{font:900 30px/1.2 var(--kr);color:#fff;margin-top:12px}#cShout:empty{display:none}
+#cWhy{font:700 19px/1.4 var(--kr);margin-top:12px;color:#fff}
+#cTip{font:500 16px/1.6 var(--kr);margin:10px auto 0;color:rgba(255,255,255,.92);max-width:400px}
+#cBtns{display:flex;gap:10px;justify-content:center;margin-top:18px}
+#cBtns .btn{min-height:48px}
+/* ---------- title card between episodes ---------- */
+#tcard{position:absolute;inset:0;z-index:8;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .6s}
+#tcard.on{opacity:1;pointer-events:auto}
+#tcard img{width:min(72vw,560px);height:auto}
+#tcK{font:600 13px/1 var(--osd);letter-spacing:.16em;color:var(--hot)}#tcT{font:900 26px/1.2 var(--kr);color:#fff}#tcS{font:400 16px/1.5 var(--krserif);color:rgba(255,255,255,.8);text-align:center;padding:0 20px}
+/* ---------- pause ---------- */
+#scrPause{background:rgba(11,11,10,.6);justify-content:center;align-items:center;padding:16px var(--gr) 16px var(--gl);z-index:9}
+.pw{width:min(100%,440px);background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:24px 22px 22px;display:grid;gap:8px}
+.pw .tag{display:flex;justify-content:space-between;gap:10px}
+.pw h2{margin:4px 0 12px;font:400 40px/1 var(--serif);letter-spacing:-.02em}.pw h2 small{display:block;font:700 15px/1.4 var(--kr);letter-spacing:0;margin-top:8px}
+/* ---------- result / cert (2D 결과·인증서 디자인) ---------- */
+#scrResult{background:var(--paper);color:var(--ink);overflow-y:auto;touch-action:pan-y;padding:0 0 calc(var(--gb) + 32px);align-items:center;z-index:9}
+.rw{width:min(100%,600px);padding:0 var(--gr) 0 var(--gl)}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;height:calc(60px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line)}
+.rhead img{height:30px;width:auto}
+.rcase{display:flex;justify-content:space-between;gap:10px;margin:20px 0 10px}
+.still{position:relative;margin:0;background:#0d0c0a;aspect-ratio:16/10;overflow:hidden}.still img{display:block;width:100%;height:100%;object-fit:cover}
+.cap1{display:flex;justify-content:space-between;gap:16px;margin-top:8px;font:400 12.5px/1.5 var(--kr);color:var(--gray)}
+#scrResult h2{margin:26px 0 0;font:400 clamp(52px,15vw,76px)/.92 var(--serif);letter-spacing:-.02em}
+.rsub{font:700 17px/1.45 var(--kr);margin:10px 0 0}.rsub span{font-weight:400;color:var(--gray)}
+.reps{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.reps li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font:500 15px/1.4 var(--kr)}.reps li b{font-weight:700}.reps li span{color:var(--gray);font-variant-numeric:tabular-nums}
+.rstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0 0;border-top:1px solid var(--ink)}
+.rstats div{padding:12px 0 4px 12px;border-left:1px solid var(--line)}.rstats div:first-child{border-left:0;padding-left:0}
+.rstats dt{font:400 13px/1.4 var(--kr);color:var(--gray)}.rstats dd{margin:6px 0 0;font:400 clamp(36px,10.5vw,52px)/1 var(--serif);font-variant-numeric:tabular-nums}.rstats dd small{font:700 16px/1 var(--kr);margin-left:3px}
+.rgrade{margin-top:22px;border:1px solid var(--ink)}
+.rgrade .gtop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;padding:16px 18px 14px}
+.rgrade .gL{grid-row:1/3;font:400 76px/.8 var(--serif)}#rGname{font:700 17px/1.35 var(--kr)}
+.rgrade .perf{position:relative;border-top:1px dashed var(--ink);margin:0 18px}
+.rgrade .perf:before,.rgrade .perf:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:1px solid var(--ink)}
+.rgrade .perf:before{left:-29px;clip-path:inset(0 0 0 50%)}.rgrade .perf:after{right:-29px;clip-path:inset(0 50% 0 0)}
+#rGnext{padding:12px 18px 14px;font:400 14px/1.55 var(--kr);color:var(--gray)}
+label[for=nick]{display:block;margin-top:28px}
+#nick{width:100%;height:52px;margin-top:2px;border:0;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);font:700 22px/1 var(--kr);padding:0;border-radius:0;-webkit-user-select:text;user-select:text}
+#nick:focus{outline:none;border-bottom-color:var(--live)}#nick::placeholder{color:#B9B7B1}
+.rbtns{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:18px}
+.rcta{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font:400 14px/1.6 var(--kr);color:var(--gray)}
+.rcta a{color:var(--ink);font-weight:500;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:2px}
+#scrCert{background:var(--soft);color:var(--ink);overflow-y:auto;touch-action:pan-y;align-items:center;padding:calc(var(--gt) + 12px) var(--gr) calc(var(--gb) + 26px) var(--gl);z-index:9}
+#certImg{display:block;flex:none;max-width:100%;max-height:calc(100svh - 210px);border:1px solid var(--line);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;cursor:zoom-in}
+.cside{width:min(100%,460px);display:flex;flex-direction:column;align-items:center}
+.caph{font:400 15px/1.6 var(--kr);color:var(--gray);margin:14px 0 0;text-align:center}.caph b{color:var(--ink);font-weight:700}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:12px}
+.cta{list-style:none;width:100%;margin:16px 0 0;padding:0;border-bottom:1px solid var(--line)}
+.cta a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font:500 15px/1.3 var(--kr)}
+.cta a span{font:500 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+body.full #scrCert{padding:0;justify-content:center;background:#000}body.full #scrCert>:not(#certImg){display:none}body.full #certImg{max-height:100svh;max-width:100vw;border:0}
+@media (min-width:900px) and (min-aspect-ratio:1/1){#scrCert{flex-direction:row;justify-content:center;gap:clamp(28px,4vw,56px)}#certImg{max-height:calc(100svh - 64px)}.cside{align-items:stretch}.caph{text-align:left;margin-top:0}}
+#boot{position:absolute;inset:0;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:500 13px/1 var(--sans);letter-spacing:.14em;z-index:20}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app">
+<div id="stage" hidden>
+ <div id="box"><img class="fr" id="frImg" alt=""><video id="vid" playsinline muted preload="auto" disablepictureinpicture></video><canvas id="cv"></canvas><div id="vig"></div><div id="grain"></div><div id="flash"></div></div>
+ <div id="frames"></div>
+ <button id="clipSkip" hidden>SKIP ›</button><span id="clipTag" hidden></span>
+ <button id="exitBtn" aria-label="에피소드 선택으로 나가기" hidden>×</button>
+</div>
+<div id="hud">
+ <div id="topw">
+  <button id="pauseBtn" aria-label="일시정지"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="1" width="4" height="14" fill="currentColor"/><rect x="9" y="1" width="4" height="14" fill="currentColor"/></svg></button>
+  <div id="obj">
+   <div id="osd"><i class="rec"></i><span>REC</span><span id="osdT">00:00:00</span><span id="osdC">CAM 01</span></div>
+   <div id="objRow"><span id="objK"></span><span id="objT"></span></div>
+   <div id="meters"><span class="mt" id="m1"><span id="m1L">기름</span><i><b id="m1F"></b></i><span id="m1N"></span></span><span class="mt red" id="m2"><span>들킴</span><i><b id="m2F"></b></i></span></div>
+   <div id="eyes"></div>
+   <div id="hint" hidden></div>
+  </div>
+ </div>
+ <div id="keys"><b>Space·마우스 누르고 있기</b> 행동 · <b>C</b> 카메라 · <b>Esc</b> 일시정지 · <b>M</b> 소리</div>
+ <button id="camBtn" hidden>CAM 2 ▸</button>
+ <button id="actBtn" class="off" aria-label="행동"><span id="actL">누르기</span><small id="actS"></small></button>
+</div>
+<div id="sub" hidden><b id="subN"></b><span id="subT"></span></div>
+<div id="tcard"><span id="tcK"></span><img src="img/oil_logo_tex.png" alt="기름도둑"><span id="tcT"></span><span id="tcS"></span></div>
+<section id="scrTitle" class="scr" aria-label="기름을 훔쳐라 시작 화면" hidden>
+ <header class="thd"><img class="logo" src="img/logo_black.png" alt="A KIMJUNGSOO FILM"><div class="ttR"><span class="lab chal">Official Game</span><button class="ibtn" id="muteBtn" aria-label="소리 끄기"><svg class="on" width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 5h3l4-3v12l-4-3H2z" fill="currentColor"/><path d="M12 5c1.2 1.4 1.2 4.6 0 6M14.5 3c2.2 2.6 2.2 7.4 0 10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><svg class="off" width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 5h3l4-3v12l-4-3H2z" fill="currentColor"/><path d="M12 5l5 6M17 5l-5 6" stroke="currentColor" stroke-width="1.5"/></svg></button><claude-share></claude-share></div></header>
+ <figure class="tph"><img class="still0" src="img/oil_hero.jpg" alt="빈 주차장을 가로질러 파란 트럭으로 달려가는 남매, 〈기름도둑〉 스틸"><h1 class="wm"><img src="img/oil_logo_tex.png" alt="기름도둑" width="1200" height="305"><span class="we">Oil Thief — Official Game</span></h1><figcaption><span>Oil Thief, 2026</span><span>© A Kimjungsoo Film</span></figcaption></figure>
+ <div class="tbd">
+  <div class="tinfo"><span class="lab">A Kimjungsoo Film — Official Game · <span class="nw">기름을 훔쳐라</span></span><p class="tsub">에너지를 독점한 기업 <span class="nw">‘골디락스’가</span> 국가를 대신하는 세상. 영화 속 장면으로 들어가 남매의 하루를 직접 훔쳐 보세요.</p></div>
+  <aside class="tick"><div class="tt"><span class="lab">Interactive · 3 Episodes · 8–10 min</span>트럭 · 편의점 · 주유소<br>실제 영화 장면 위에서 플레이합니다.</div><div class="perf"></div><div class="bot"><button id="startBtn"><span>에피소드 선택</span><i>→</i></button><div class="tmeta lab"><span id="bestLine"></span><span>Sound on</span></div></div></aside>
+ </div>
+</section>
+<section id="scrEp" class="scr" hidden>
+ <div class="ew">
+  <div class="ehd"><img src="img/logo_black.png" alt="A KIMJUNGSOO FILM"><span class="lab">기름을 훔쳐라 — Official Game</span></div>
+  <h2 class="eh2">Episodes.<small>순서대로 열립니다 · 하나당 2–3분</small></h2>
+  <ul id="epList"></ul>
+  <div class="efoot"><button class="btn" id="epBack">처음 화면</button><button class="btn ink" id="epRes" hidden>최종 기록 · 인증서<i>9:16</i></button></div>
+ </div>
+</section>
+<section id="scrCaught" class="scr" hidden>
+ <div class="cb" role="alert"><div class="tag"><i></i>Recorded<span id="cTime" style="margin-left:.6em"></span></div><div id="cStamp">들켰다</div><div id="cShout"></div><div id="cWhy"></div><div id="cTip"></div><div id="cBtns"><button class="btn ink" id="cRetry">다시 하기<i>Space</i></button></div></div>
+</section>
+<section id="scrPause" class="scr" hidden>
+ <div class="pw" role="dialog" aria-label="일시정지"><div class="tag"><span class="lab">Paused</span><span class="lab">Steal the Oil</span></div>
+  <h2>Hold your breath.<small>잠깐 숨을 고른다</small></h2>
+  <button class="btn ink" id="resumeBtn">계속하기<i>Esc</i></button>
+  <button class="btn" id="restartBtn">이 에피소드 처음부터</button>
+  <button class="btn" id="toEpBtn">에피소드 선택</button>
+  <button class="btn" id="soundBtn">소리 끄기<i>M</i></button>
+ </div>
+</section>
+<section id="scrResult" class="scr" hidden>
+ <div class="rw">
+  <div class="rhead"><img src="img/logo_black.png" alt="A KIMJUNGSOO FILM"><span class="lab">기름을 훔쳐라 — 사건 기록</span></div>
+  <div class="rcase"><span class="lab" id="rCase">Case</span><span class="lab">3 Episodes</span></div>
+  <figure class="still"><img id="rStill" alt="도주 순간을 찍은 CCTV 화면"></figure>
+  <div class="cap1"><span id="rCap">Fig. 1 — 도주 순간, 도로변 CCTV</span><span>© A Kimjungsoo Film</span></div>
+  <h2>Escaped.</h2>
+  <p class="rsub">세 번의 작전 성공 <span>— 남매는 기름과 올리브유를 들고 사라졌다.</span></p>
+  <ul class="reps" id="rEps"></ul>
+  <dl class="rstats"><div><dt>총 시간</dt><dd id="rT"></dd></div><div><dt>훔친 기름</dt><dd id="rL"></dd></div><div><dt>들킨 횟수</dt><dd id="rC"></dd></div></dl>
+  <div class="rgrade"><div class="gtop"><span class="gL" id="rGL">A</span><span class="lab">Grade</span><div id="rGname"></div></div><div class="perf"></div><div id="rGnext"></div></div>
+  <label for="nick" class="lab">Name — 인증서에 올릴 이름</label>
+  <input id="nick" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="이름 없는 도둑">
+  <div class="rbtns"><button class="btn ink" id="makeBtn"><span>인증서 발급</span><i>9:16</i></button><button class="btn" id="resEpBtn">에피소드</button></div>
+  <p class="rcta">이 장면들 뒤의 이야기는 단편영화 〈기름도둑〉에서. <a href="https://www.youtube.com/watch?v=f0E8KOL6a9s" target="_blank" rel="noopener">티저 보기</a></p>
+ </div>
+</section>
+<section id="scrCert" class="scr" hidden>
+ <img id="certImg" alt="기름도둑 인증서 카드">
+ <div class="cside">
+  <p class="caph">저장해서 스토리에 올려 주세요 · <b>#기름도둑챌린지</b><br>카드를 누르면 크게 보입니다</p>
+  <div class="cbtns"><button class="btn ink" id="saveBtn">이미지 저장</button><button class="btn" id="certBack">기록으로</button></div>
+  <div class="cta">
+   <a href="https://www.youtube.com/watch?v=f0E8KOL6a9s" target="_blank" rel="noopener">〈기름도둑〉 티저 보기<span>YouTube ↗</span></a>
+   <a href="https://www.instagram.com/a_kimjungsoo_film/" target="_blank" rel="noopener">@a_kimjungsoo_film<span>Instagram ↗</span></a>
+   <a href="https://akimjungsoofilm.com" target="_blank" rel="noopener">akimjungsoofilm.com<span>Web ↗</span></a>
+  </div>
+ </div>
+</section>
+<div id="toast" hidden></div>
+<div id="boot">LOADING…</div>
+</div>
+<script>
+"use strict";
+{
+/* ================= 02 CORE — helpers · audio(합성) · input · film frame · HUD ================= */
+const $=s=>document.querySelector(s);
+const TAU=Math.PI*2,PI=Math.PI;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,dist=(ax,ay,bx,by)=>Math.hypot(bx-ax,by-ay);
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function hms(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/3600)%24).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function dateStr(d){d=d||new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');}
+function mkC(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function setT(id,v){const el=typeof id==='string'?$(id):id;if(el&&el._v!==v){el._v=v;el.textContent=v;}}
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const ALL=/[?&#]all=1/.test(location.search+location.hash);
+const REC=LS.get('oilfmv.v1')||{ep:{},nick:''};function saveRec(){LS.set('oilfmv.v1',REC);}
+const G={scene:null,paused:false,t:0,upd:null,draw:null,runId:0};
+
+/* ---------- audio: 원본 소리 없이 전부 WebAudio 합성 ---------- */
+const AU={c:null,on:LS.get('oilthief.mute')!==true};
+function auInit(){
+  if(AU.c){if(AU.c.state!=='running')AU.c.resume().catch(()=>{});return;}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{const c=AU.c=new AC();AU.m=c.createGain();AU.m.gain.value=AU.on?.9:0;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;AU.bus=c.createGain();AU.bus.connect(comp);comp.connect(AU.m);AU.m.connect(c.destination);
+    const len=c.sampleRate*2,wb=c.createBuffer(1,len,c.sampleRate),wd=wb.getChannelData(0);for(let i=0;i<len;i++)wd[i]=Math.random()*2-1;AU.noise=wb;
+    const bb=c.createBuffer(1,len,c.sampleRate),bd=bb.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;bd[i]=l*3.5;}AU.brown=bb;
+    const loop=(buf,type,f,q)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(AU.bus);s.start(0,Math.random());return{g,f:fl};};
+    AU.wind=loop(bb,'lowpass',420,.7);AU.hiss=loop(wb,'highpass',5200,.5);AU.siph=loop(wb,'bandpass',620,1.6);AU.room=loop(bb,'lowpass',180,.5);
+    {const o=c.createOscillator();o.type='sawtooth';o.frequency.value=60;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=180;const g=c.createGain();g.gain.value=0;o.connect(f);f.connect(g);g.connect(AU.bus);o.start();AU.hum={g};}
+    {const lfo=c.createOscillator();lfo.frequency.value=.25;const lg=c.createGain();lg.gain.value=260;lfo.connect(lg);lg.connect(AU.siph.f.frequency);lfo.start();}
+  }catch(e){AU.c=null;}
+}
+function auSet(p,v,tc){if(!AU.c||!p)return;try{p.setTargetAtTime(v,AU.c.currentTime,tc||.1);}catch(e){}}
+function auMute(on){AU.on=!!on;LS.set('oilthief.mute',!AU.on);if(AU.m)auSet(AU.m.gain,AU.on?.9:0,.05);$('#muteBtn').classList.toggle('muted',!AU.on);setT('#soundBtn',AU.on?'소리 끄기':'소리 켜기');
+  for(const f of document.querySelectorAll('#frames iframe'))try{f.contentWindow.postMessage({cmd:'mute',on:AU.on},'*');}catch(e){}}
+function amb(o){if(!AU.c)return;auSet(AU.wind.g.gain,o.wind||0,.6);auSet(AU.hiss.g.gain,o.hiss||0,.4);auSet(AU.hum.g.gain,o.hum||0,.4);auSet(AU.room.g.gain,o.room||0,.6);if(o.siph!==undefined)auSet(AU.siph.g.gain,o.siph,.08);}
+function burst(o){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(o.at||0),d=o.dur||.1;const s=c.createBufferSource();s.buffer=o.brown?AU.brown:AU.noise;const f=c.createBiquadFilter();f.type=o.type||'bandpass';f.frequency.value=o.f||1000;f.Q.value=o.q||1;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.vol||.1,t+(o.att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(AU.bus);s.start(t,Math.random()*1.5,d+.05);}
+function tone(o){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(o.at||0),d=o.dur||.3;const os=c.createOscillator();os.type=o.type||'sine';os.frequency.setValueAtTime(o.f||440,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+d);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.vol||.1,t+(o.att||.01));g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(g);g.connect(AU.bus);os.start(t);os.stop(t+d+.05);}
+const SFX={
+  heart(v){for(const [at,k] of [[0,1],[.2,.7]]){tone({f:62,f2:38,dur:.17,vol:.42*v*k,at});burst({f:110,type:'lowpass',dur:.06,vol:.15*v*k,at});}},
+  stamp(){tone({f:58,f2:30,dur:.6,vol:.55});burst({f:240,type:'lowpass',dur:.35,vol:.3});burst({f:3200,q:.8,dur:.05,vol:.12});},
+  glitch(){for(let i=0;i<6;i++)burst({f:800+Math.random()*4000,q:3,dur:.03,vol:.08,at:i*.035});tone({type:'square',f:120,dur:.08,vol:.03});},
+  whoosh(){burst({f:900,q:.6,dur:.5,vol:.07,att:.25});},
+  click(){burst({f:2600,q:4,dur:.02,vol:.06});},
+  step(soft){for(let i=0;i<3;i++)burst({f:2200+Math.random()*2000,q:1.2,dur:.024,vol:(soft?.03:.06),at:i*.016});burst({f:260,type:'lowpass',dur:.06,vol:soft?.04:.08});},
+  crawl(){burst({f:1400,q:.7,dur:.18,vol:.035,att:.05});},
+  breath(inh){burst({f:inh?900:560,q:.7,dur:inh?.6:.5,vol:.05,att:inh?.3:.06});},
+  glug(){const f=170+Math.random()*240;burst({f,q:9,dur:.08,vol:.07});tone({f:f*.6,f2:f*.38,dur:.07,vol:.03});},
+  pick(){burst({f:3000,q:5,dur:.04,vol:.07});tone({f:880,f2:1320,dur:.08,vol:.03});},
+  zip(){for(let i=0;i<8;i++)burst({f:3500,q:6,dur:.02,vol:.05,at:i*.025});},
+  alert(){tone({type:'sawtooth',f:55,dur:.8,vol:.08});tone({type:'sawtooth',f:58.3,dur:.8,vol:.06});},
+  ok(){tone({f:523,dur:.18,vol:.05});tone({f:784,dur:.3,vol:.05,at:.1});},
+  door(){burst({f:190,type:'lowpass',dur:.22,vol:.28});burst({f:1200,q:3,dur:.06,vol:.04,at:.01});},
+  bell(){tone({f:1320,dur:.6,vol:.04});tone({f:990,dur:.7,vol:.035,at:.16});}
+};
+function vib(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
+
+/* ---------- input: 누르고 있기(HOLD) 하나로 — 버튼·스페이스·화면 ---------- */
+const IN={hold:false,press:0,ptr:null,drag:null};
+function setTouch(on){document.body.classList.toggle('touch',!!on);}
+setTouch(matchMedia('(pointer: coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0));
+function holdOn(){if(!IN.hold){IN.hold=true;IN.press++;}$('#actBtn').classList.add('hold');}
+function holdOff(){IN.hold=false;$('#actBtn').classList.remove('hold');}
+const AB=$('#actBtn');
+AB.addEventListener('pointerdown',e=>{e.preventDefault();auInit();if(e.pointerType==='touch')setTouch(true);holdOn();try{AB.setPointerCapture(e.pointerId);}catch(_){}});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])AB.addEventListener(ev,holdOff);
+AB.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.code==='Space'||e.code==='Enter'){if(!$('#scrCaught').hidden){e.preventDefault();$('#cRetry').click();return;}if(G.scene&&document.body.classList.contains('play')){e.preventDefault();auInit();setTouch(false);if(!e.repeat)holdOn();}}
+  if(e.code==='KeyC'&&!e.repeat&&!$('#camBtn').hidden)$('#camBtn').click();
+  if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat&&G.scene&&document.body.classList.contains('play'))togglePause();
+  if(e.code==='KeyM'&&!e.repeat){auInit();auMute(!AU.on);}
+});
+addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')holdOff();});
+addEventListener('blur',holdOff);
+
+/* ---------- film frame box: 1280x536 (2.39:1) 영상 좌표 → 화면 ---------- */
+const BOX={x:0,y:0,w:1,h:1,s:1,ox:0,oy:0,fu:640,fv:268,dpr:1};
+const CV=$('#cv'),CX=CV.getContext('2d');
+function layout(){
+  const W=innerWidth,H=innerHeight,b=$('#box');let bw=W,bh;
+  if(W/H>=1.15)bh=Math.min(H,Math.max(W/2.39,Math.min(H,W/1.9)));else bh=Math.min(H*.6,W*1.02);
+  BOX.w=bw;BOX.h=bh;BOX.x=0;BOX.y=W/H>=1.15?(H-bh)/2:Math.max(0,Math.min(H*.3,H-bh-150));
+  b.style.left='0px';b.style.top=BOX.y+'px';b.style.width=bw+'px';b.style.height=bh+'px';
+  BOX.dpr=Math.min(devicePixelRatio||1,2);CV.width=Math.round(bw*BOX.dpr);CV.height=Math.round(bh*BOX.dpr);
+  focus(BOX.fu,BOX.fv);
+}
+function focus(u,v){BOX.fu=u;BOX.fv=v;const s=Math.max(BOX.w/1280,BOX.h/536);BOX.s=s;BOX.ox=clamp(BOX.w/2-u*s,BOX.w-1280*s,0);BOX.oy=clamp(BOX.h/2-v*s,BOX.h-536*s,0);
+  for(const el of [$('#frImg'),$('#vid')]){el.style.objectFit='fill';el.style.inset='auto';el.style.left=BOX.ox+'px';el.style.top=BOX.oy+'px';el.style.width=1280*s+'px';el.style.height=536*s+'px';}}
+const P=(u,v)=>[BOX.ox+u*BOX.s,BOX.oy+v*BOX.s];
+const toImg=(cx,cy)=>{const r=CV.getBoundingClientRect();return[(cx-r.left-BOX.ox)/BOX.s,(cy-r.top-BOX.oy)/BOX.s];};
+addEventListener('resize',()=>{layout();if(G.resize)G.resize();});
+/* grain */
+{const c=mkC(180,180),x=c.getContext('2d'),d=x.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}x.putImageData(d,0,0);$('#grain').style.backgroundImage='url('+c.toDataURL()+')';}
+function grainTick(){const g=$('#grain');g.style.transform='translate('+(Math.random()*40-20|0)+'px,'+(Math.random()*40-20|0)+'px)';}
+function flash(){const f=$('#flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));}
+function showStill(src,u,v){const im=$('#frImg');if(u!==undefined)focus(u,v);im.src=src;im.hidden=false;$('#vid').hidden=true;}
+function clearCv(){CX.setTransform(1,0,0,1,0,0);CX.clearRect(0,0,CV.width,CV.height);}
+
+/* ---------- film clip (무음, 건너뛰기 가능, 실패 시 정지 화면으로 대체) ---------- */
+const PRE={};
+function preload(names){for(const n of names){if(PRE[n])continue;const v=document.createElement('video');v.preload='auto';v.muted=true;v.src='clips/'+n+'.mp4';PRE[n]=v;const i=new Image();i.src='clips/'+n+'_end.jpg';}}
+let CLIPEND=null;
+function playClip(n,o,done){
+  o=o||{};const v=$('#vid'),im=$('#frImg'),tag=$('#clipTag');let fin=false;focus(o.u||640,o.v||268);
+  im.src='clips/'+n+'.jpg';im.hidden=false;v.hidden=false;clearCv();
+  const end=()=>{if(fin)return;fin=true;CLIPEND=null;clearTimeout(v._t);try{v.pause();}catch(e){}im.src='clips/'+n+'_end.jpg';im.hidden=false;v.hidden=true;$('#clipSkip').hidden=true;tag.hidden=true;done&&done();};
+  CLIPEND=end;v.muted=true;v.poster='clips/'+n+'.jpg';v.onended=end;v.onerror=()=>{v.hidden=true;v._t=setTimeout(end,2200);};v.src='clips/'+n+'.mp4';
+  $('#clipSkip').hidden=false;tag.textContent=o.tag||'〈기름도둑〉 — Film';tag.hidden=false;SFX.whoosh();
+  v._t=setTimeout(end,(o.max||7)*1000);try{const p=v.play();if(p&&p.catch)p.catch(()=>{v.hidden=true;clearTimeout(v._t);v._t=setTimeout(end,2200);});}catch(e){end();}
+}
+$('#clipSkip').addEventListener('click',()=>{if(CLIPEND)CLIPEND();});
+
+/* ---------- HUD / messages ---------- */
+let hintT=0,subT=0,toastT=0;const HD={};
+function hint(t,d,key){if(key){if(HD[key])return;HD[key]=1;}const h=$('#hint');h.textContent=t;h.hidden=false;hintT=d||3.6;}
+function sub(n,t,d){setT('#subN',n);setT('#subT',t);$('#sub').hidden=false;subT=d||2.4;}
+function toast(t,d){const el=$('#toast');el.textContent=t;el.hidden=false;toastT=d||2.6;}
+function msgTick(dt){if(hintT>0){hintT-=dt;if(hintT<=0)$('#hint').hidden=true;}if(subT>0){subT-=dt;if(subT<=0)$('#sub').hidden=true;}if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').hidden=true;}}
+function obj(k,t){setT('#objK',k);setT('#objT',t);}
+function meter(id,v,label,num){$('#'+id+'F').style.transform='scaleX('+clamp(v,0,1).toFixed(3)+')';if(label!==undefined&&$('#'+id+'L'))setT('#'+id+'L',label);if(num!==undefined&&$('#'+id+'N'))setT('#'+id+'N',num);}
+function act(label,sub2,cls){setT('#actL',label);setT('#actS',sub2||'');const b=$('#actBtn');b.classList.toggle('go',cls==='go');b.classList.toggle('off',cls==='off');}
+const EYE='<svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 7c2.6-4 5.6-6 9-6s6.4 2 9 6c-2.6 4-5.6 6-9 6S3.6 11 1 7z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="7" r="2.6" fill="currentColor"/></svg>';
+function eyes(list){const el=$('#eyes');el.innerHTML='';for(const e of list){const d=document.createElement('span');d.className='eye';d.id='eye_'+e.id;d.innerHTML=EYE;const s=document.createElement('span');s.textContent=e.name;d.appendChild(s);el.appendChild(d);}}
+function eyeState(id,st,label){const d=$('#eye_'+id);if(!d)return;d.classList.toggle('warn',st===1);d.classList.toggle('on',st===2);if(label){const s=d.lastChild;if(s.textContent!==label)s.textContent=label;}}
+function hudPlay(on){document.body.classList.toggle('play',!!on);if(!on)holdOff();}
+
+/* ---------- caught: 정지 화면 + 빨간 도장 ---------- */
+let CAUGHT=null;
+function caught(o,retry){
+  if(CAUGHT)return;CAUGHT=retry;hudPlay(false);holdOff();SFX.stamp();vib(220);$('#flash').classList.add('on');setTimeout(()=>$('#flash').classList.remove('on'),60);
+  setT('#cTime',o.time||'');setT('#cShout',o.shout||'');setT('#cWhy',o.why||'');setT('#cTip',o.tip||'');
+  const st=$('#cStamp');st.style.animation='none';void st.offsetWidth;st.style.animation='';$('#scrCaught').hidden=false;
+  setTimeout(()=>{try{$('#cRetry').focus({preventScroll:true});}catch(e){}},300);
+}
+$('#cRetry').addEventListener('click',()=>{if(!CAUGHT)return;const r=CAUGHT;CAUGHT=null;$('#scrCaught').hidden=true;hudPlay(true);r();});
+
+/* ---------- title card (「기름도둑」 로고) ---------- */
+function tcard(k,t,s,dur,then){setT('#tcK',k);setT('#tcT',t);setT('#tcS',s||'');const c=$('#tcard');c.classList.add('on');hudPlay(false);SFX.bell();setTimeout(()=>{then&&then();setTimeout(()=>c.classList.remove('on'),60);},dur*1000);}
+
+/* ---------- pause ---------- */
+function togglePause(force){G.paused=force!==undefined?force:!G.paused;$('#scrPause').hidden=!G.paused;if(G.paused){holdOff();amb({siph:0});}}
+$('#pauseBtn').addEventListener('click',()=>togglePause());
+$('#resumeBtn').addEventListener('click',()=>togglePause(false));
+$('#soundBtn').addEventListener('click',()=>{auInit();auMute(!AU.on);});
+$('#muteBtn').addEventListener('click',e=>{e.stopPropagation();auInit();auMute(!AU.on);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.scene&&document.body.classList.contains('play')&&!G.paused)togglePause(true);if(AU.c){if(document.hidden)AU.c.suspend().catch(()=>{});else AU.c.resume().catch(()=>{});}});
+/* ================= 03 EP.01 「트럭」 — 영화 조각 → 3D 도착 운전 → 기존 2D 게임(탑다운 CCTV) → 3D 추격 → 타이틀 조각 ================= */
+const FR={ready:{},wait:{}};
+function frameEl(name){let f=$('#fr_'+name);if(!f){f=document.createElement('iframe');f.id='fr_'+name;f.title=name==='drive'?'3D 운전':'트럭 잠입';f.src=name+'.html';f.setAttribute('allow','autoplay; fullscreen');f.hidden=true;FR.ready[name]=false;$('#frames').appendChild(f);}return f;}
+function dropFrame(name){const f=$('#fr_'+name);if(f){f.remove();}FR.ready[name]=false;}
+function whenReady(name,fn,tmo){const f=frameEl(name);if(FR.ready[name]){fn(true);return;}let done=false;const go=ok=>{if(done)return;done=true;fn(ok);};FR.wait[name]=go;setTimeout(()=>go(false),tmo||15000);}
+function showFrame(name){for(const f of document.querySelectorAll('#frames iframe'))f.hidden=f.id!=='fr_'+name;const f=$('#fr_'+name);document.body.classList.add('inframe');$('#exitBtn').hidden=false;setTimeout(()=>{try{f.focus();f.contentWindow.focus();}catch(e){}},50);return f;}
+function hideFrames(){for(const f of document.querySelectorAll('#frames iframe'))f.hidden=true;document.body.classList.remove('inframe');}
+addEventListener('message',e=>{const d=e.data||{};if(!d||!d.src)return;const f=$('#fr_'+d.src);if(!f||e.source!==f.contentWindow)return;
+  if(d.type==='ready'){FR.ready[d.src]=true;if(FR.wait[d.src]){const w=FR.wait[d.src];FR.wait[d.src]=null;w(true);}try{f.contentWindow.postMessage({cmd:'mute',on:AU.on},'*');}catch(_){}}
+  if(G.scene==='ep1'&&EP1.on)EP1.on(d);});
+
+const EP1={on:null,R:null};
+function startEP1(){
+  G.scene='ep1';const run=++G.runId;EP1.R={t0:performance.now(),drive:0,caught:0,L:0,time:0,still:'',track:''};
+  enterStage();hudPlay(false);frameEl('drive');frameEl('ep1');amb({wind:.05});
+  playClip('e1_start',{tag:'〈기름도둑〉 — 국도, 차 안',u:640},()=>{if(run!==G.runId)return;flash();ep1Drive('arrive',run);});
+}
+function ep1Drive(mode,run){
+  amb({});
+  whenReady('drive',ok=>{if(run!==G.runId)return;
+    if(!ok){mode==='arrive'?ep1Sneak(run):ep1End(run);return;}
+    const f=showFrame('drive');f.contentWindow.postMessage({cmd:'start',mode},'*');
+    EP1.on=d=>{if(run!==G.runId)return;
+      if(d.type==='nogl'){toast('이 기기는 3D 운전을 건너뜁니다',2.6);mode==='arrive'?ep1Sneak(run):ep1End(run);}
+      if(d.type==='parked'&&mode==='arrive'){EP1.R.drive+=d.time||0;ep1Sneak(run);}
+      if(d.type==='done'&&mode==='chase'){EP1.R.drive+=d.time||0;EP1.R.caught+=d.caught||0;ep1End(run);}};
+  },mode==='arrive'?20000:8000);
+}
+function ep1Sneak(run){
+  whenReady('ep1',ok=>{if(run!==G.runId)return;
+    if(!ok){toast('2D 화면을 불러오지 못했습니다',2.6);ep1End(run);return;}
+    const f=showFrame('ep1');f.contentWindow.postMessage({cmd:'start'},'*');
+    EP1.on=d=>{if(run!==G.runId)return;
+      if(d.type==='escape'){const r=d.result||{};EP1.R.L=r.L||0;EP1.R.caught+=r.caught||0;EP1.R.time=r.time||0;EP1.R.still=d.still||'';EP1.R.track=d.track||'';EP1.R.caseNo=r.caseNo;dropFrame('ep1');ep1Drive('chase',run);}};
+  },20000);
+}
+function ep1End(run){
+  hideFrames();dropFrame('drive');dropFrame('ep1');$('#exitBtn').hidden=true;EP1.on=null;
+  playClip('e1_title',{tag:'〈기름도둑〉 — 타이틀',u:640},()=>{if(run!==G.runId)return;
+    const R=EP1.R,total=(performance.now()-R.t0)/1000;
+    tcard('EP.01 COMPLETE','트럭','기름을 싣고 국도 끝으로 사라졌다.',2.8,()=>epDone(1,{time:R.time+R.drive,total,L:R.L,caught:R.caught,still:R.still,track:R.track,caseNo:R.caseNo}));});
+}
+/* ================= 04 EP.02 「편의점」 — 유리문 조각 → 실제 마트 CCTV 정지 화면 위 잠입 ================= */
+const CAM1IMG=new Image();CAM1IMG.src='stills/s_cam1.jpg';
+const E2={};
+const AUNT={x:940,y:182};
+const PATH2=[[1010,302],[905,312],[842,372],[818,450],[742,496],[676,500]];
+function pathLen(p){let L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+dist(p[i-1][0],p[i-1][1],p[i][0],p[i][1]));return L;}
+const PL2=pathLen(PATH2),PTOT2=PL2[PL2.length-1];
+function pathAt(s){s=clamp(s,0,PTOT2);let i=1;while(i<PL2.length-1&&PL2[i]<s)i++;const k=(s-PL2[i-1])/(PL2[i]-PL2[i-1]||1);return[lerp(PATH2[i-1][0],PATH2[i][0],k),lerp(PATH2[i-1][1],PATH2[i][1],k)];}
+const HIDE2=[{s:PL2[1]+4,r:20},{s:PL2[2],r:20},{s:PL2[3]+8,r:20}];
+
+function startEP2(){
+  G.scene='ep2';const run=++G.runId;Object.assign(E2,{run,t0:performance.now(),caught:0,tc:31*60*30+4*30,phase:0});
+  enterStage();hudPlay(false);amb({room:.05});preload(['e2_cctv']);
+  playClip('e2_door',{tag:'〈기름도둑〉 — 마트 유리문',u:640},()=>{if(run!==G.runId)return;
+    playClip('e2_cctv',{tag:'〈기름도둑〉 — 마트 CCTV',u:820},()=>{if(run!==G.runId)return;SFX.glitch();flash();e2Phase(1);});});
+}
+function e2Phase(n){
+  const run=E2.run;E2.phase=n;E2.aunt={st:0,t:n===3?1.2:3.2,fake:false,ang:1.12,w:-1.57};E2.sus=0;E2.vio=0;E2.cam=1;E2.gl=0;E2.drag=null;E2.stepT=0;
+  if(n===1){E2.s=0;E2.got=false;}
+  if(n===2){E2.cam=2;E2.bottle={u:0,v:0,home:true};E2.gl=.3;SFX.glitch();}
+  if(n===3){E2.s=PTOT2;}
+  showStill('stills/s_cam1.jpg',n===2?660:860,330);$('#frImg').hidden=n===2;
+  eyes([{id:'aunt',name:'아주머니'}]);hudPlay(true);$('#camBtn').hidden=n!==1;$('#actBtn').hidden=n===2;$('#camBtn').classList.remove('go');
+  amb({hum:.035,hiss:.012,room:.05});
+  if(n===1){obj('EP.02','진열대까지 — 아주머니가 고개를 들면 멈추기');act('누르고 있기','걷기');hint('누르고 있는 동안 유림이 걷습니다. 위의 눈 표시가 빨개지면 손을 떼세요.',4.6,'e2a');setT('#camBtn','CAM 2 ▸');}
+  if(n===2){obj('EP.02','올리브유를 가방으로 — 끌어서 넣기');act('끌어서','넣기','off');hint(document.body.classList.contains('touch')?'병을 손가락으로 끌어 오른쪽 아래 가방에 넣으세요.':'병을 마우스로 끌어 가방에 · Space를 누르고 있어도 옮깁니다.',4.6,'e2b');setT('#camBtn','◂ CAM 1');$('#camBtn').hidden=true;}
+  if(n===3){obj('EP.02','출구로 — 시선이 지나가면 움직이기');act('누르고 있기','걷기');hint('아주머니가 고개를 돌리며 살핍니다. 진열대 그늘(점선 원)에서는 들키지 않아요.',4.8,'e2c');}
+  G.upd=e2Upd;G.draw=e2Draw;
+}
+function auntTick(dt){
+  const A=E2.aunt;A.t-=dt;
+  if(E2.phase===3){/* 고개를 좌우로 돌리며 살핌 */A.w+=dt*(.55+.25*Math.sin(G.t*.3));A.ang=1.62+.5*Math.sin(A.w);A.st=2;return;}
+  if(A.t<=0){
+    if(A.st===0){A.st=1;A.fake=Math.random()<.22;A.t=E2.phase===2?1.0:.85;SFX.heart(.6);}
+    else if(A.st===1){if(A.fake){A.st=0;A.t=1.6+Math.random()*1.6;}else{A.st=2;A.t=1.4+Math.random()*1.2;SFX.click();}}
+    else{A.st=0;A.t=2.2+Math.random()*2.2;}}
+  if(A.st===1&&Math.random()<dt*2.5)SFX.heart(.35);
+}
+function inCone(x,y){const A=E2.aunt,a=Math.atan2(y-AUNT.y,x-AUNT.x);let d=Math.abs(((a-A.ang)%TAU+TAU+PI)%TAU-PI);return d<.24;}
+function e2Upd(dt){
+  E2.tc+=dt*30;if(E2.gl>0)E2.gl-=dt;auntTick(dt);const A=E2.aunt;
+  eyeState('aunt',E2.phase===3?(inCone(...pathAt(E2.s))?2:0):A.st,E2.phase===3?'아주머니 · 살피는 중':A.st===2?'아주머니 · 보는 중':A.st===1?'아주머니 · 고개 드는 중':'아주머니 · 고개 숙임');
+  if(E2.phase===1||E2.phase===3){
+    const dir=E2.phase===1?1:-1,mv=IN.hold;
+    if(mv){E2.s+=dir*78*dt;E2.stepT-=dt;if(E2.stepT<=0){E2.stepT=.42;SFX.step(true);}}
+    E2.s=clamp(E2.s,0,PTOT2);meter('m1',E2.phase===1?E2.s/PTOT2:1-E2.s/PTOT2,'진행','');
+    const [x,y]=pathAt(E2.s),hid=HIDE2.some(h=>Math.abs(h.s-E2.s)<h.r);
+    let see=false;
+    if(E2.phase===1)see=A.st===2&&mv;
+    else{const c=inCone(x,y);if(c&&!hid){if(mv)see=true;else{E2.vio+=dt*.9;}}else E2.vio=Math.max(0,E2.vio-dt);}
+    if(see)E2.vio+=dt*(E2.phase===3?2.4:1);else if(E2.phase===1)E2.vio=Math.max(0,E2.vio-dt*2);
+    E2.sus=clamp(E2.vio/(E2.phase===1?.14:.8),0,1);meter('m2',E2.sus);
+    if(E2.sus>=1){e2Caught();return;}
+    if(E2.phase===1&&E2.s>=PTOT2-1){holdOff();act('CAM 2','진열대 보기','go');$('#camBtn').classList.add('go');$('#camBtn').hidden=false;hint('진열대 앞 — CAM 2로 전환하세요',3,'e2cam');if(!E2.atShelf){E2.atShelf=1;SFX.ok();}}
+    if(E2.phase===3&&E2.s<=0){e2Win();return;}
+  }else{
+    const B=E2.bottle;
+    if(IN.hold&&!E2.drag){const tg=e2Bag();const bp=e2BottleHome();const cur=e2BottlePos();const dx=tg[0]-cur[0],dy=tg[1]-cur[1],l=Math.hypot(dx,dy);if(l>4){const k=Math.min(1,260*dt/l);B.u+=dx*k;B.v+=dy*k;B.home=false;}if(Math.random()<dt*3)SFX.click();}
+    const moving=E2.drag||IN.hold;
+    if(A.st===2&&moving&&!B.home){E2.vio+=dt;}else E2.vio=Math.max(0,E2.vio-dt*2);
+    E2.sus=clamp(E2.vio/.16,0,1);meter('m2',E2.sus);meter('m1',.0,'올리브유','0 / 1');
+    if(E2.sus>=1){e2Caught();return;}
+    const p=e2BottlePos(),bg=e2Bag();if(dist(p[0],p[1],bg[0],bg[1])<BOX.w*.05+30&&!E2.drag){E2.got=true;SFX.zip();meter('m1',1,'올리브유','1 / 1');toast('올리브유를 가방에 넣었다',2);e2Phase(3);}
+  }
+}
+function e2BottleHome(){const T=cam2T();return[T.ox+648*T.s,T.oy+446*T.s];}
+function e2BottlePos(){const h=e2BottleHome();return[h[0]+E2.bottle.u,h[1]+E2.bottle.v];}
+function e2Bag(){return[BOX.w*(BOX.w<600?.74:.78),BOX.h-Math.min(90,BOX.h*.24)];}
+function cam2T(){const s=Math.max(BOX.w/430,BOX.h/180);return{s,ox:BOX.w/2-660*s,oy:BOX.h/2-438*s};}
+CV.addEventListener('pointerdown',e=>{if(G.scene!=='ep2'||E2.phase!==2||!document.body.classList.contains('play'))return;auInit();const r=CV.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,p=e2BottlePos();
+  if(dist(x,y,p[0],p[1])<Math.max(48,BOX.h*.14)){E2.drag={dx:p[0]-x,dy:p[1]-y};E2.bottle.home=false;SFX.pick();try{CV.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}});
+CV.addEventListener('pointermove',e=>{if(!E2.drag)return;const r=CV.getBoundingClientRect(),h=e2BottleHome();E2.bottle.u=e.clientX-r.left+E2.drag.dx-h[0];E2.bottle.v=e.clientY-r.top+E2.drag.dy-h[1];});
+const dragEnd=()=>{if(!E2.drag)return;E2.drag=null;const p=e2BottlePos(),bg=e2Bag();if(dist(p[0],p[1],bg[0],bg[1])>=BOX.w*.05+30){/* 가방 밖에 놓으면 제자리로 */E2.bottle.u*=.0;E2.bottle.v*=0;E2.bottle.home=true;SFX.click();}};
+CV.addEventListener('pointerup',dragEnd);CV.addEventListener('pointercancel',dragEnd);
+$('#camBtn').addEventListener('click',()=>{if(G.scene!=='ep2')return;auInit();if(E2.phase===1&&E2.s>=PTOT2-1){$('#camBtn').classList.remove('go');e2Phase(2);}else{SFX.glitch();E2.gl=.25;toast(E2.phase===1?'진열대 앞에 가야 CAM 2로 볼 수 있습니다':'',1.8);}});
+AB.addEventListener('pointerdown',()=>{if(G.scene==='ep2'&&E2.phase===1&&E2.s>=PTOT2-1){holdOff();$('#camBtn').click();}});
+function e2Caught(){
+  const ph=E2.phase;E2.caught++;G.upd=null;amb({hum:.02});
+  caught({time:'CAM1 '+tcStr(),shout:'“얘!”',why:'편의점 아주머니가 봤다',tip:ph===2?'아주머니 눈 표시가 빨간 동안에는 병을 잡지 마세요.':ph===3?'시선이 지나간 뒤에 움직이고, 점선 원 그늘에서 기다리세요.':'눈 표시가 주황으로 바뀌면 바로 손을 떼세요.'},()=>{if(E2.run!==G.runId)return;e2Phase(ph);});
+}
+function e2Win(){
+  const run=E2.run;G.upd=null;hudPlay(false);amb({room:.03});SFX.bell();SFX.door();
+  const time=(performance.now()-E2.t0)/1000;
+  setTimeout(()=>{if(run!==G.runId)return;clearCv();tcard('EP.02 COMPLETE','편의점','올리브유 한 병. 아무도 몰랐다.',2.8,()=>epDone(2,{time,caught:E2.caught,item:1}));},600);
+}
+function tcStr(){const f=Math.floor(E2.tc),fr=f%30,s=Math.floor(f/30);return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+':'+String(fr).padStart(2,'0');}
+/* 유림 실루엣 (CCTV 위 표시) */
+function drawKid(x,y,sc,mv){const c=CX;c.save();c.translate(x,y);c.scale(sc,sc);const b=mv?Math.sin(G.t*11)*1.2:0;
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(0,0,13,4,0,0,TAU);c.fill();
+  c.fillStyle='#141312';c.beginPath();c.moveTo(-9,-4);c.lineTo(-7,-26+b);c.lineTo(7,-26+b);c.lineTo(9,-4);c.closePath();c.fill();
+  c.beginPath();c.roundRect?c.roundRect(-11,-46+b,22,24,7):c.rect(-11,-46+b,22,24);c.fill();
+  c.fillStyle='#3a2a2e';c.beginPath();c.ellipse(9,-36+b,6,9,0,0,TAU);c.fill();
+  c.fillStyle='#1d1a18';c.beginPath();c.arc(0,-54+b,8,0,TAU);c.fill();c.beginPath();c.ellipse(-6,-52+b,3,7,.5,0,TAU);c.fill();
+  c.restore();}
+function e2Draw(){
+  clearCv();const c=CX,d=BOX.dpr;
+  if(E2.phase===2){/* CAM 2: 진열대 확대 + 병 + 가방 + CAM1 작은 화면 */
+    const T=cam2T();c.setTransform(d,0,0,d,0,0);c.filter='blur(.6px) contrast(1.1)';if(CAM1IMG.complete)c.drawImage(CAM1IMG,T.ox,T.oy,1280*T.s,536*T.s);c.filter='none';
+    c.fillStyle='rgba(30,40,40,.18)';c.fillRect(0,0,BOX.w,BOX.h);
+    for(let y=0;y<BOX.h;y+=3){c.fillStyle='rgba(0,0,0,.12)';c.fillRect(0,y,BOX.w,1);}
+    const bg=e2Bag(),R=Math.min(72,BOX.h*.17);
+    c.strokeStyle='rgba(255,255,255,.85)';c.setLineDash([6,5]);c.lineWidth=2;c.beginPath();c.arc(bg[0],bg[1],R,0,TAU);c.stroke();c.setLineDash([]);
+    c.fillStyle='#d9c9cf';c.beginPath();c.moveTo(bg[0]-R*.62,bg[1]-R*.2);c.quadraticCurveTo(bg[0],bg[1]-R*.75,bg[0]+R*.62,bg[1]-R*.2);c.lineTo(bg[0]+R*.7,bg[1]+R*.55);c.lineTo(bg[0]-R*.7,bg[1]+R*.55);c.closePath();c.fill();
+    c.strokeStyle='#5a4a50';c.lineWidth=3;c.beginPath();c.arc(bg[0],bg[1]-R*.2,R*.42,PI,0);c.stroke();
+    c.fillStyle='#fff';c.font='700 '+Math.round(Math.max(15,R*.26))+'px "KJF Sans",sans-serif';c.textAlign='center';c.fillText('가방',bg[0],bg[1]+R*.78+14);
+    const p=e2BottlePos(),bs=Math.max(.9,BOX.h/300);c.save();c.translate(p[0],p[1]);c.scale(bs,bs);
+    if(E2.bottle.home){c.strokeStyle='rgba(224,65,15,'+(.55+.35*Math.sin(G.t*5))+')';c.lineWidth=3;c.beginPath();c.arc(0,-6,40,0,TAU);c.stroke();}
+    c.fillStyle='#d8d3b8';c.beginPath();c.moveTo(-11,24);c.lineTo(-11,-14);c.quadraticCurveTo(-11,-22,-5,-28);c.lineTo(-5,-38);c.lineTo(5,-38);c.lineTo(5,-28);c.quadraticCurveTo(11,-22,11,-14);c.lineTo(11,24);c.closePath();c.fill();
+    c.fillStyle='#2b2a26';c.fillRect(-6,-44,12,7);c.fillStyle='#f2efe4';c.fillRect(-10,-6,20,18);c.fillStyle='#2b2a26';c.font='900 7px "KJF Sans",sans-serif';c.textAlign='center';c.fillText('올리브',0,3);c.fillText('OIL',0,10);
+    c.restore();
+    /* CAM1 PIP: 아주머니 */
+    const pw=Math.min(150,BOX.w*.3),ph=pw*.75,px=BOX.w-pw-12,py=12,A=E2.aunt;
+    if(CAM1IMG.complete)c.drawImage(CAM1IMG,AUNT.x-80,AUNT.y-55,160,120,px,py,pw,ph);
+    c.strokeStyle=A.st===2?'#ff3b2f':A.st===1?'#ffb02e':'rgba(255,255,255,.8)';c.lineWidth=A.st?4:2;c.strokeRect(px,py,pw,ph);
+    c.fillStyle='rgba(0,0,0,.6)';c.fillRect(px,py+ph-22,pw,22);c.fillStyle='#fff';c.font='600 12px "KJF Mono",monospace';c.textAlign='left';c.fillText('CAM1 · 계산대',px+6,py+ph-7);
+    c.font='600 '+Math.round(clamp(BOX.w*.03,14,18))+'px "KJF Mono",monospace';c.textAlign='center';c.fillText('CAM2 '+tcStr(),BOX.w/2,BOX.h-14);
+  }else{
+    c.setTransform(d*BOX.s,0,0,d*BOX.s,d*BOX.ox,d*BOX.oy);
+    const A=E2.aunt;
+    /* 아주머니 시선 */
+    if(E2.phase===3||A.st>0){const col=A.st===2?'255,59,47':'255,176,46',al=E2.phase===3?.22:A.st===2?.26:.13;const ang=E2.phase===3?A.ang:2.05;
+      c.fillStyle='rgba('+col+','+al+')';c.beginPath();c.moveTo(AUNT.x,AUNT.y+10);c.arc(AUNT.x,AUNT.y+10,560,ang-.24,ang+.24);c.closePath();c.fill();}
+    c.lineWidth=2.5;c.strokeStyle=E2.phase===3||A.st===2?'#ff3b2f':A.st===1?'#ffb02e':'rgba(255,255,255,.75)';c.strokeRect(AUNT.x-26,AUNT.y-34,52,70);
+    c.fillStyle=c.strokeStyle;c.font='700 15px "KJF Sans",sans-serif';c.textAlign='center';c.fillText('아주머니',AUNT.x,AUNT.y-42);
+    if(E2.phase===3)for(const h of HIDE2){const [x,y]=pathAt(h.s);c.strokeStyle='rgba(255,255,255,.7)';c.setLineDash([5,4]);c.lineWidth=2;c.beginPath();c.ellipse(x,y,26,9,0,0,TAU);c.stroke();c.setLineDash([]);}
+    /* 진행 경로 */
+    c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=2;c.setLineDash([3,7]);c.beginPath();PATH2.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.setLineDash([]);
+    const tgt=E2.phase===1?PATH2[PATH2.length-1]:PATH2[0];c.strokeStyle='rgba(224,65,15,'+(.6+.3*Math.sin(G.t*4))+')';c.lineWidth=3;c.beginPath();c.ellipse(tgt[0],tgt[1],24,8,0,0,TAU);c.stroke();
+    c.fillStyle='#fff';c.font='700 15px "KJF Sans",sans-serif';c.fillText(E2.phase===1?'올리브유':'출구',tgt[0],tgt[1]-14);
+    const [x,y]=pathAt(E2.s),sc=lerp(.85,1.35,clamp((y-290)/220,0,1));
+    c.strokeStyle='#E0410F';c.lineWidth=2.5;c.beginPath();c.ellipse(x,y,17*sc,6*sc,0,0,TAU);c.stroke();drawKid(x,y,sc,IN.hold);
+    c.fillStyle='#fff';c.font='700 15px "KJF Sans",sans-serif';c.fillText('유림',x,y-74*sc);
+    c.setTransform(d,0,0,d,0,0);c.fillStyle='rgba(242,241,237,.95)';c.font='600 '+Math.round(clamp(BOX.w*.03,14,18))+'px "KJF Mono",monospace';c.textAlign='center';c.fillText('CAM1 '+tcStr()+' ●',BOX.w/2,BOX.h-14);
+  }
+  if(E2.gl>0){c.setTransform(d,0,0,d,0,0);for(let i=0;i<8;i++){const y=Math.random()*BOX.h,h=4+Math.random()*16;c.drawImage(CV,0,y*d,CV.width,h*d,(Math.random()-.5)*40,y,BOX.w,h);}c.fillStyle='rgba(255,255,255,.08)';c.fillRect(0,0,BOX.w,BOX.h);}
+  setT('#osdT',tcStr());setT('#osdC',E2.phase===2?'CAM 02':'CAM 01');
+}
+/* ================= 05 EP.03 「주유소」 — 덤불 언덕 조각 → 2D 횡스크롤 사이드뷰(고정 프레임) → 다리 클로즈업 조각 =================
+   배경 원경은 영화 언덕 프레임(stills/s_hill.jpg)을 흑백 레이어로 패럴랙스, 인물은 영화 속 실루엣을 본뜬 컷아웃. 간판은 가상 표기(골디락스). */
+const HILLIMG=new Image();HILLIMG.src='stills/s_hill.jpg';const PUMPIMG=new Image();PUMPIMG.src='stills/s_pump.jpg';
+const E3={};const WW3=3000,GY=432;
+const BUSH3=[[360,470],[690,780]],COVER3=[[1606,1694,'주유기'],[1808,1856,'쓰레기통'],[2372,2446,'상자']];
+function groundY(x){if(x<900)return lerp(352,372,x/900);if(x<1080)return lerp(372,GY,ease((x-900)/180));return GY;}
+function startEP3(){
+  G.scene='ep3';const run=++G.runId;Object.assign(E3,{run,t0:performance.now(),caught:0,L:0});
+  enterStage();hudPlay(false);amb({wind:.08});preload(['e3_pump','e3_legs']);
+  playClip('e3_hill',{tag:'〈기름도둑〉 — 덤불 언덕',u:600},()=>{if(run!==G.runId)return;flash();$('#frImg').hidden=true;e3Phase(1);});
+}
+function e3Phase(n){
+  const run=E3.run;E3.phase=n;E3.sus=0;E3.stepT=0;E3.cine=0;
+  E3.aunt={x:2010,face:-1,st:0,t:3,fake:false};E3.cop={x:2700,face:-1,st:'off',t:0,on:n===3};
+  if(n===1){E3.x=130;E3.L=0;}
+  if(n===2){E3.x=1196;E3.gauge=E3.gauge||0;}
+  if(n===3){E3.x=1500;E3.L=20;E3.cop={x:2620,face:-1,st:'walk',t:0,on:true};E3.aunt.t=2;}
+  E3.cam=clamp(E3.x-viewW3()*.36,0,WW3-viewW3());
+  eyes(n===3?[{id:'aunt',name:'아주머니'},{id:'cop',name:'경찰2'}]:[{id:'aunt',name:'아주머니'}]);hudPlay(true);$('#camBtn').hidden=true;
+  if(n===1){obj('EP.03','언덕을 포복으로 — 아주머니가 이쪽을 보면 멈추기');act('누르고 있기','포복');hint('누르고 있는 동안 승민이 기어갑니다. 덤불 안에서는 보이지 않아요.',4.6,'e3a');amb({wind:.1,siph:0});}
+  if(n===2){obj('EP.03','주유 중인 차에서 기름 빼기 — 누르고 있기');act('누르고 있기','기름 빼기');hint('누르는 동안 기름이 차오릅니다. 아주머니가 돌아보면 손을 떼고 차 뒤로 숨으세요.',4.8,'e3b');}
+  if(n===3){obj('EP.03','말통을 들고 들판으로 — 두 시선을 피해 탈출');act('누르고 있기','걷기');hint('주유기·쓰레기통·상자 뒤에서는 숨을 수 있습니다. 경찰2가 등을 돌릴 때 지나가세요.',5,'e3c');sub('경찰2','…이 시간에 누가 주유를 하나.',2.6);SFX.alert();}
+  G.upd=e3Upd;G.draw=e3Draw;G.resize=null;
+}
+function viewW3(){return 540*BOX.w/BOX.h;}
+function watcher(W,dt,warn){W.t-=dt;if(W.t<=0){if(W.st===0){W.st=1;W.fake=Math.random()<.2;W.t=warn;SFX.heart(.55);}else if(W.st===1){if(W.fake){W.st=0;W.t=1.8+Math.random()*1.6;}else{W.st=2;W.t=1.5+Math.random()*1.3;SFX.click();}}else{W.st=0;W.t=2+Math.random()*2.2;if(E3.phase===3)W.face=-W.face;}}}
+function sees(W,x,range){if(W.st!==2&&W.st!=='look')return false;const dx=x-W.x;return Math.sign(dx)===W.face&&Math.abs(dx)<range;}
+function inCover3(x){return COVER3.find(c=>x>c[0]&&x<c[1]);}
+function e3Upd(dt){
+  const A=E3.aunt;let mv=IN.hold,see=false;
+  if(E3.phase===1){
+    watcher(A,dt,.85);A.face=-1;
+    if(mv){E3.x=Math.min(985,E3.x+52*dt);E3.stepT-=dt;if(E3.stepT<=0){E3.stepT=.55;SFX.crawl();}}
+    const bush=BUSH3.some(b=>E3.x>b[0]&&E3.x<b[1]);see=A.st===2&&mv&&!bush;
+    eyeState('aunt',A.st,A.st===2?'아주머니 · 이쪽을 봄':A.st===1?'아주머니 · 돌아보는 중':'아주머니 · 주유 중');
+    meter('m1',(E3.x-130)/(985-130),'진행','');
+    if(E3.x>=985){e3Slide();return;}
+  }else if(E3.phase===2){
+    watcher(A,dt,1.0);A.face=-1;
+    if(mv){E3.gauge=Math.min(1,E3.gauge+dt/13);if(Math.random()<dt*5)SFX.glug();if(Math.random()<dt*.9)SFX.breath(Math.random()<.5);}
+    amb({wind:.06,siph:mv?.06:0});see=A.st===2&&mv;
+    eyeState('aunt',A.st,A.st===2?'아주머니 · 이쪽을 봄':A.st===1?'아주머니 · 돌아보는 중':'아주머니 · 계산 중');
+    meter('m1',E3.gauge,'기름',Math.round(E3.gauge*20)+'L');
+    if(E3.gauge>=1){amb({siph:0});SFX.ok();toast('말통 두 개 가득 · 20L',2.2);e3Phase(3);return;}
+  }else if(E3.phase===3){
+    watcher(A,dt,.8);const C=E3.cop;
+    if(C.st==='walk'){C.x+=C.face*46*dt;if(C.x<2160&&C.face<0||C.x>2660&&C.face>0){C.st='look';C.t=1.8;}}
+    else if(C.st==='look'){C.t-=dt;if(C.t<=0){C.face=-C.face;C.st='walk';}}
+    if(mv){E3.x=Math.min(2900,E3.x+66*dt);E3.stepT-=dt;if(E3.stepT<=0){E3.stepT=.5;SFX.step();}}
+    const cov=inCover3(E3.x),a=sees(A,E3.x,430),c=Math.sign(E3.x-C.x)===C.face&&Math.abs(E3.x-C.x)<360;
+    if((a||c)&&!cov){if(mv)see=true;else E3.sus+=dt*.9;}
+    eyeState('aunt',A.st,A.st===2?'아주머니 · '+(A.face<0?'왼쪽':'오른쪽')+'을 봄':A.st===1?'아주머니 · 돌아보는 중':'아주머니 · 고개 숙임');
+    eyeState('cop',c?2:0,'경찰2 · '+(C.face<0?'왼쪽':'오른쪽')+(C.st==='look'?'을 살핌':'으로 걷는 중'));
+    meter('m1',(E3.x-1500)/(2900-1500),'탈출','20L');
+    if(E3.x>=2900){e3Win();return;}
+  }
+  if(see)E3.sus+=dt*(E3.phase===3?3.2:7);else E3.sus=Math.max(0,E3.sus-dt*(E3.phase===3?.6:1.5));
+  meter('m2',clamp(E3.sus,0,1));if(E3.sus>=1){e3Caught();return;}
+  const vw=viewW3();E3.cam=lerp(E3.cam,clamp(E3.x-vw*.36,0,WW3-vw),1-Math.exp(-dt*3));
+}
+function e3Slide(){
+  const run=E3.run;G.upd=(dt)=>{E3.cine+=dt;E3.x=lerp(985,1196,ease(clamp(E3.cine/1.3,0,1)));const vw=viewW3();E3.cam=lerp(E3.cam,clamp(E3.x-vw*.36,0,WW3-vw),1-Math.exp(-dt*3));
+    if(E3.cine>1.5&&!E3.clipd){E3.clipd=1;G.upd=null;hudPlay(false);playClip('e3_pump',{tag:'〈기름도둑〉 — 주유 중인 차',u:560},()=>{if(run!==G.runId)return;flash();$('#frImg').hidden=true;E3.clipd=0;e3Phase(2);});}};
+}
+function e3Caught(){
+  const ph=E3.phase;E3.caught++;G.upd=null;amb({siph:0});const cop=ph===3&&Math.sign(E3.x-E3.cop.x)===E3.cop.face&&Math.abs(E3.x-E3.cop.x)<360;
+  caught({time:hms(18*3600+7*60+(performance.now()-E3.t0)/1000),shout:cop?'“거기 누구야!”':'“거기 뭐 해요!”',why:cop?'경찰2에게 들켰다':'주유소 아주머니가 봤다',
+    tip:ph===1?'눈 표시가 빨간 동안에는 손을 떼세요. 덤불 안에서는 움직여도 됩니다.':ph===2?'아주머니가 돌아보면(주황) 바로 손을 떼세요. 차오른 기름은 그대로 남습니다.':'숨을 곳(주유기·쓰레기통·상자) 뒤에서 기다렸다가, 경찰2가 등을 돌리면 움직이세요.'},
+    ()=>{if(E3.run!==G.runId)return;e3Phase(ph);});
+}
+function e3Win(){
+  const run=E3.run;G.upd=null;hudPlay(false);amb({wind:.06});const time=(performance.now()-E3.t0)/1000;
+  setTimeout(()=>{if(run!==G.runId)return;playClip('e3_legs',{tag:'〈기름도둑〉 — 양손의 말통',u:640},()=>{if(run!==G.runId)return;
+    tcard('EP.03 COMPLETE','주유소','양손 가득, 어둠 속으로.',2.8,()=>epDone(3,{time,caught:E3.caught,L:20}));});},500);
+}
+/* ---------- sprites: 흑백 컷아웃 실루엣 ---------- */
+function seungmin(c,x,y,pose,ph,cans){c.save();c.translate(x,y);
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(0,0,pose==='crawl'?40:20,5,0,0,TAU);c.fill();
+  const J='#0f0f10',F='#5a5650',P='#151516';
+  if(pose==='crawl'){const s=Math.sin(ph*6)*3;
+    c.fillStyle=P;c.beginPath();c.ellipse(-26,-8,18,7,0,0,TAU);c.fill();c.fillRect(-48,-10+s*.3,16,6);
+    c.fillStyle=J;c.beginPath();c.ellipse(-2,-13,24,11,0,0,TAU);c.fill();c.fillStyle=F;c.beginPath();c.ellipse(16,-19,9,7,0,0,TAU);c.fill();
+    c.fillStyle='#1c1a18';c.beginPath();c.arc(26,-16,8,0,TAU);c.fill();c.fillStyle='#0b0b0b';c.fillRect(19,-25,15,5);c.fillStyle='#e6e4dc';c.fillRect(30,-22,10,3);
+    c.fillStyle=J;c.save();c.translate(22,-6);c.rotate(-.3+s*.05);c.fillRect(0,-3,18,6);c.restore();
+  }else{const crouch=pose==='crouch',b=pose==='walk'?Math.abs(Math.sin(ph*5))*2:0,sw=pose==='walk'?Math.sin(ph*5)*10:0,h=crouch?.68:1;
+    c.scale(1,h);c.fillStyle=P;c.save();c.translate(-5,-40);c.rotate(sw*.02);c.fillRect(-5,0,10,40);c.restore();c.save();c.translate(5,-40);c.rotate(-sw*.02);c.fillRect(-5,0,10,40);c.restore();
+    c.fillStyle='#0a0a0a';c.fillRect(-10+sw*.4,-4,14,5);c.fillRect(0-sw*.4,-4,14,5);
+    c.fillStyle=J;c.beginPath();c.moveTo(-16,-38-b);c.quadraticCurveTo(-19,-70-b,-10,-82-b);c.lineTo(12,-82-b);c.quadraticCurveTo(20,-70-b,16,-38-b);c.closePath();c.fill();
+    c.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<3;i++)c.fillRect(-15,-50-i*11-b,30,2);
+    c.fillStyle=F;c.beginPath();c.ellipse(0,-84-b,15,8,0,0,TAU);c.fill();
+    c.fillStyle='#1c1a18';c.beginPath();c.arc(2,-96-b,10,0,TAU);c.fill();c.fillStyle='#0b0b0b';c.beginPath();c.arc(1,-100-b,10.5,PI,0);c.fill();c.fillStyle='#e6e4dc';c.fillRect(6,-101-b,12,3.5);
+    if(cans){for(const sx of [-21,15]){c.fillStyle='#d9d6cc';c.fillRect(sx,-48-b*.5,13,20);c.fillStyle='#8f8b80';c.fillRect(sx+3,-52-b*.5,7,4);}c.fillStyle=J;c.fillRect(-19,-74-b,6,26);c.fillRect(13,-74-b,6,26);}
+    else{c.fillStyle=J;c.save();c.translate(-14,-74-b);c.rotate(sw*.03);c.fillRect(-3,0,7,30);c.restore();c.save();c.translate(14,-74-b);c.rotate(-sw*.03);c.fillRect(-3,0,7,30);c.restore();}}
+  c.restore();}
+function person(c,x,y,o){c.save();c.translate(x,y);c.scale(o.face,1);const b=o.walk?Math.abs(Math.sin(G.t*5))*2:0,sw=o.walk?Math.sin(G.t*5)*9:0;
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(0,0,20,5,0,0,TAU);c.fill();
+  c.fillStyle=o.pants;c.save();c.translate(-6,-44);c.rotate(sw*.02);c.fillRect(-5,0,11,44);c.restore();c.save();c.translate(6,-44);c.rotate(-sw*.02);c.fillRect(-5,0,11,44);c.restore();
+  c.fillStyle=o.coat;c.beginPath();c.moveTo(-18,-40-b);c.lineTo(-16,-88-b);c.lineTo(16,-88-b);c.lineTo(18,-40-b);c.closePath();c.fill();
+  if(o.vest){c.fillStyle=o.vest;c.fillRect(-15,-84-b,30,34);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-2,-84-b,4,34);}
+  c.fillStyle='#2a2826';c.beginPath();c.arc(2,-100-b,11,0,TAU);c.fill();
+  if(o.mask){c.fillStyle='#bdbab2';c.fillRect(2,-100-b,11,8);}
+  c.fillStyle=o.hat;c.beginPath();c.arc(2,-104-b,11.5,PI,0);c.fill();c.fillRect(6,-106-b,13,4);
+  c.fillStyle=o.coat;c.fillRect(14,-82-b,7,30);
+  c.restore();}
+function fan(c,x,y,face,range,st,h){if(!st)return;const col=st===2?'255,59,47':'255,176,46';const g=c.createLinearGradient(x,0,x+face*range,0);g.addColorStop(0,'rgba('+col+','+(st===2?.38:.2)+')');g.addColorStop(1,'rgba('+col+',0)');
+  c.fillStyle=g;c.beginPath();c.moveTo(x,y-h);c.lineTo(x+face*range,y-h-60);c.lineTo(x+face*range,y+6);c.lineTo(x,y-8);c.closePath();c.fill();}
+function e3Draw(){
+  clearCv();const c=CX,d=BOX.dpr,k=BOX.h/540,vw=viewW3(),cam=E3.cam;
+  c.setTransform(d*k,0,0,d*k,0,0);
+  /* sky */const sg=c.createLinearGradient(0,0,0,540);sg.addColorStop(0,'#2b2c30');sg.addColorStop(.55,'#6d6e72');sg.addColorStop(1,'#3b3b3d');c.fillStyle=sg;c.fillRect(0,0,vw,540);
+  /* 원경: 영화 언덕 프레임(산 능선) 패럴랙스 */
+  if(HILLIMG.complete&&HILLIMG.naturalWidth){c.save();c.globalAlpha=.9;c.filter='grayscale(1) contrast(1.05) brightness(.85)';const pw=1100,off=-(cam*.15)%(pw*2);
+    for(let i=-1;i<Math.ceil(vw/pw)+2;i++){const X=off+i*pw;c.save();if(((i%2)+2)%2===1){c.translate(X+pw,0);c.scale(-1,1);c.drawImage(HILLIMG,0,0,1000,165,0,50,pw,230);}else c.drawImage(HILLIMG,0,0,1000,165,X,50,pw,230);c.restore();}
+    c.restore();c.filter='none';}
+  const hz=c.createLinearGradient(0,200,0,300);hz.addColorStop(0,'rgba(60,60,64,0)');hz.addColorStop(1,'rgba(60,60,64,.85)');c.fillStyle=hz;c.fillRect(0,200,vw,100);c.fillStyle='rgba(60,60,64,.85)';c.fillRect(0,300,vw,240);
+  /* 중경: 전봇대·나무 */
+  c.save();c.translate(-cam*.5,0);c.fillStyle='#38383b';for(let x=100;x<WW3*.6+vw;x+=420){c.fillRect(x,150,6,170);c.fillRect(x-24,166,54,4);}
+  c.strokeStyle='#3c3c3f';c.lineWidth=1.2;c.beginPath();for(let x=100;x<WW3*.6+vw;x+=420){c.moveTo(x-20,168);c.quadraticCurveTo(x+190,196,x+400,168);}c.stroke();c.restore();
+  c.save();c.translate(-cam,0);
+  /* 주유소: 캐노피·주유기·차·매점 (가상 간판) */
+  c.fillStyle='#232325';c.fillRect(1160,140,16,GY-140);c.fillStyle='#e9e7e0';c.fillRect(1120,96,96,48);c.fillStyle='#111';c.font='900 15px "KJF Sans",sans-serif';c.textAlign='center';c.fillText('골디락스',1168,117);c.font='600 11px "KJF Mono",monospace';c.fillText('GOLDILOCKS',1168,134);
+  c.fillStyle='#1b1b1d';c.fillRect(1230,170,700,26);c.fillStyle='#d9d7d0';c.fillRect(1230,192,700,6);
+  for(const x of [1250,1580,1900])c.fillStyle='#262628',c.fillRect(x,198,14,GY-198);
+  const lg=c.createLinearGradient(0,198,0,GY);lg.addColorStop(0,'rgba(255,255,255,.22)');lg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=lg;c.fillRect(1230,198,700,GY-198);
+  for(let x=1270;x<1920;x+=80){c.fillStyle='#fbfaf5';c.fillRect(x,196,40,3);}
+  for(const x of [1330,1650]){c.fillStyle='#2c2c2e';c.fillRect(x-22,GY-104,44,104);c.fillStyle='#c9c7c0';c.fillRect(x-16,GY-92,32,22);c.fillStyle='#111';c.fillRect(x-12,GY-88,24,8);c.fillStyle='#3a3a3c';c.fillRect(x-30,GY-10,60,10);}
+  /* 주유 중인 흰 차 + 노즐 */
+  {const X=1250;c.fillStyle='#d6d4ce';c.beginPath();c.moveTo(X,GY-22);c.lineTo(X,GY-58);c.lineTo(X+50,GY-62);c.lineTo(X+86,GY-96);c.lineTo(X+190,GY-96);c.lineTo(X+226,GY-62);c.lineTo(X+262,GY-56);c.lineTo(X+262,GY-22);c.closePath();c.fill();
+   c.fillStyle='#4a4b50';c.beginPath();c.moveTo(X+94,GY-90);c.lineTo(X+140,GY-90);c.lineTo(X+140,GY-64);c.lineTo(X+70,GY-64);c.closePath();c.fill();c.beginPath();c.moveTo(X+148,GY-90);c.lineTo(X+186,GY-90);c.lineTo(X+214,GY-64);c.lineTo(X+148,GY-64);c.closePath();c.fill();
+   c.fillStyle='#121213';for(const wx of [X+50,X+212]){c.beginPath();c.arc(wx,GY-20,19,0,TAU);c.fill();c.fillStyle='#8a8a86';c.beginPath();c.arc(wx,GY-20,8,0,TAU);c.fill();c.fillStyle='#121213';}
+   c.strokeStyle='#111';c.lineWidth=4;c.beginPath();c.moveTo(1330,GY-70);c.quadraticCurveTo(1330,GY-20,1290,GY-58);c.stroke();}
+  /* 매점 */
+  c.fillStyle='#2a2a2c';c.fillRect(1960,230,300,GY-230);c.fillStyle='#e8e6de';c.fillRect(1975,262,90,70);c.fillRect(2160,262,80,70);c.fillStyle='#bdbbb4';c.fillRect(2080,262,62,GY-262);c.fillStyle='#161617';c.fillRect(1960,222,300,10);
+  c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.moveTo(1975,332);c.lineTo(2065,332);c.lineTo(2090,GY);c.lineTo(1955,GY);c.closePath();c.fill();
+  /* 숨을 곳 */
+  c.fillStyle='#202022';c.fillRect(1814,GY-46,38,46);c.fillStyle='#333';c.fillRect(1810,GY-50,46,6);
+  c.fillStyle='#2b2723';c.fillRect(2376,GY-52,66,52);c.fillRect(2386,GY-74,46,22);c.strokeStyle='#4a443d';c.lineWidth=2;c.strokeRect(2376,GY-52,66,52);c.strokeRect(2386,GY-74,46,22);
+  if(E3.phase===3)for(const cv of COVER3){c.strokeStyle='rgba(255,255,255,.55)';c.setLineDash([5,4]);c.lineWidth=2;c.beginPath();c.ellipse((cv[0]+cv[1])/2,GY+4,(cv[1]-cv[0])/2+6,7,0,0,TAU);c.stroke();c.setLineDash([]);}
+  /* 지면 */
+  c.fillStyle='#1a1a1b';c.beginPath();c.moveTo(0,540);for(let x=0;x<=1120;x+=20)c.lineTo(x,groundY(x));c.lineTo(WW3,GY);c.lineTo(WW3,540);c.closePath();c.fill();
+  c.fillStyle='#2a2a2c';c.fillRect(1080,GY,1300,6);c.fillStyle='#232324';c.fillRect(1080,GY+6,1300,102);
+  for(let x=1100;x<2380;x+=120){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x,GY+40,60,4);}
+  /* 언덕 덤불 (마른 덩굴) */
+  for(const b of BUSH3){const cx=(b[0]+b[1])/2,gy=groundY(cx);c.fillStyle='#0d0d0e';c.beginPath();c.ellipse(cx,gy-8,(b[1]-b[0])/2,26,0,PI,0);c.fill();
+    c.strokeStyle='#0d0d0e';for(let i=0;i<14;i++){const r1=((i*73+b[0])%17)/17,r2=((i*31+b[0])%13)/13,sx=b[0]+12+r1*(b[1]-b[0]-24);c.lineWidth=1+r2*1.6;c.beginPath();c.moveTo(sx,gy-12);c.bezierCurveTo(sx+(r2-.5)*50,gy-50-r1*30,sx+(r1-.5)*60,gy-80-r2*20,sx+(r2-.5)*40,gy-96-r1*44);c.stroke();}}
+  /* 인물 */
+  const A=E3.aunt;fan(c,A.x,GY-60,A.face,430,A.st,40);person(c,A.x,GY,{face:A.face,coat:'#2c2b29',pants:'#1a1918',hat:'#3a3836',vest:'#b9b6ad',mask:true});
+  if(E3.cop&&E3.cop.on){const C=E3.cop;fan(c,C.x,GY-60,C.face,360,2,40);person(c,C.x,GY,{face:C.face,coat:'#141516',pants:'#101112',hat:'#141516',walk:C.st==='walk'});}
+  const pose=E3.phase===1?'crawl':E3.phase===2?(IN.hold?'crouch':'crouch'):inCover3(E3.x)&&!IN.hold?'crouch':IN.hold?'walk':'stand';
+  const sx=E3.phase===2?1226:E3.x,sy=E3.phase===1?groundY(E3.x)-2:E3.phase===2||!E3.cine?GY:groundY(E3.x);
+  seungmin(c,E3.phase===2?sx:E3.x,E3.phase===1||(!E3.phase)?sy:(E3.x<1080?groundY(E3.x):GY),pose,G.t*(IN.hold?1:0),E3.phase===3);
+  c.fillStyle='#fff';c.font='700 15px "KJF Sans",sans-serif';c.textAlign='center';c.fillText('승민',E3.phase===2?sx:E3.x,(E3.phase===1?groundY(E3.x)-42:GY-128));
+  /* 출구 표시 */
+  if(E3.phase===3){c.strokeStyle='rgba(224,65,15,'+(.6+.3*Math.sin(G.t*4))+')';c.lineWidth=3;c.beginPath();c.moveTo(2900,GY-140);c.lineTo(2900,GY+10);c.stroke();c.fillStyle='#fff';c.fillText('들판으로 →',2860,GY-150);}
+  c.restore();
+  /* 전경 풀 */
+  c.save();c.translate(-cam*1.3,0);c.fillStyle='#070707';for(let x=0;x<WW3*1.3+vw;x+=26){const h=22+((x*37)%30);c.beginPath();c.moveTo(x,540);c.lineTo(x+6,540-h);c.lineTo(x+12,540);c.fill();}c.restore();
+  /* 클로즈업 PIP (영화 정지 프레임) — 기름 빼는 동안 */
+  if(E3.phase===2&&PUMPIMG.complete){c.setTransform(d,0,0,d,0,0);const pw=Math.min(240,BOX.w*.42),ph=pw/2.39,px=BOX.w-pw-12,py=BOX.w<600?12:Math.max(12,BOX.h*.06);c.filter='grayscale(1)';c.drawImage(PUMPIMG,px,py,pw,ph);c.filter='none';
+    c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(px,py,pw,ph);c.fillStyle='rgba(0,0,0,.62)';c.fillRect(px,py+ph-24,pw,24);c.fillStyle='#fff';c.font='700 13px "KJF Sans",sans-serif';c.textAlign='left';c.fillText('클로즈업 · '+Math.round(E3.gauge*20)+'L / 20L',px+8,py+ph-8);
+    c.fillStyle='rgba(255,255,255,.25)';c.fillRect(px,py-8,pw,5);c.fillStyle='#E0410F';c.fillRect(px,py-8,pw*E3.gauge,5);}
+  setT('#osdT',hms(18*3600+7*60+(performance.now()-E3.t0)/1000));setT('#osdC','SIDE · 주유소');
+}
+/* ================= 06 FLOW — 타이틀 · 에피소드 선택 · 결과 · 9:16 인증서 · 루프 ================= */
+const EPS=[
+ {n:1,k:'EP.01',t:'트럭',en:'The Truck',who:'승민',img:'clips/e1_title_end.jpg',d:'국도를 달려 공터로. 블랙박스를 가리고 트럭의 기름을 뽑아 경찰을 따돌린다.',start:()=>startEP1()},
+ {n:2,k:'EP.02',t:'편의점',en:'The Store',who:'유림',img:'stills/s_cam1.jpg',d:'마트 CCTV 화면 속. 아주머니가 고개를 숙인 틈에 올리브유 한 병.',start:()=>startEP2()},
+ {n:3,k:'EP.03',t:'주유소',en:'The Station',who:'승민',img:'clips/e3_hill.jpg',d:'덤불 언덕을 기어 내려가, 주유 중인 차에서 기름을 빼 들판으로.',start:()=>startEP3()}];
+function hideScreens(){for(const id of ['scrTitle','scrEp','scrResult','scrCert','scrPause','scrCaught'])$('#'+id).hidden=true;document.body.classList.remove('full');}
+function enterStage(){hideScreens();$('#stage').hidden=false;layout();G.upd=null;G.draw=null;G.paused=false;CAUGHT=null;clearCv();$('#frImg').hidden=false;$('#exitBtn').hidden=true;$('#camBtn').hidden=true;$('#actBtn').hidden=false;$('#sub').hidden=true;$('#hint').hidden=true;auInit();}
+function stopAll(){G.runId++;G.scene=null;G.upd=null;G.draw=null;CLIPEND=null;CAUGHT=null;try{$('#vid').pause();}catch(e){}hudPlay(false);hideFrames();dropFrame('drive');dropFrame('ep1');$('#tcard').classList.remove('on');$('#clipSkip').hidden=true;$('#clipTag').hidden=true;$('#exitBtn').hidden=true;amb({});G.paused=false;}
+function unlocked(n){return ALL||n===1||!!REC.ep[n-1];}
+function showTitle(){stopAll();hideScreens();$('#stage').hidden=true;$('#scrTitle').hidden=false;const done=[1,2,3].filter(n=>REC.ep[n]).length;setT('#bestLine',done?'클리어 '+done+' / 3':'');}
+function showEp(focusN){
+  stopAll();hideScreens();$('#stage').hidden=true;const ul=$('#epList');ul.textContent='';
+  for(const e of EPS){const r=REC.ep[e.n],lock=!unlocked(e.n),li=document.createElement('li');li.className='ep'+(lock?' lock':'');
+    li.innerHTML='<figure><img alt=""><span></span></figure><div class="eb"><h3></h3><p></p><div class="er"><span class="rec"></span></div></div>';
+    li.querySelector('img').src=e.img;li.querySelector('img').alt=e.k+' '+e.t+' 영화 장면';li.querySelector('figure span').textContent=e.k+' · '+e.who;
+    const h=li.querySelector('h3');h.textContent=e.t;const em=document.createElement('em');em.textContent=e.en;h.appendChild(em);li.querySelector('p').textContent=e.d;
+    li.querySelector('.rec').textContent=lock?'이전 에피소드를 먼저':r?'클리어 · '+fmt(r.time)+' · 들킴 '+r.caught+'회':'';
+    const b=document.createElement('button');b.className='btn'+(!lock&&!r&&(focusN===e.n||!focusN)?' ink':'');b.innerHTML='<span></span><i>Play</i>';b.firstChild.textContent=lock?'잠김':r?'다시 하기':'시작';b.disabled=lock;
+    b.addEventListener('click',()=>{auInit();e.start();});li.querySelector('.er').prepend(b);ul.appendChild(li);}
+  $('#epRes').hidden=!(REC.ep[1]&&REC.ep[2]&&REC.ep[3]);$('#scrEp').hidden=false;$('#scrEp').scrollTop=0;
+}
+function epDone(n,s){
+  REC.ep[n]=Object.assign({date:dateStr()},s);if(n===1&&!s.still&&REC.ep1Still)REC.ep[1].still=REC.ep1Still;saveRec();
+  if(n<3)showEp(n+1);else showResults();
+}
+$('#startBtn').addEventListener('click',()=>{auInit();showEp();});
+$('#scrTitle').addEventListener('click',e=>{if(e.target.closest('button,a,claude-share'))return;auInit();showEp();});
+$('#epBack').addEventListener('click',()=>showTitle());
+$('#epRes').addEventListener('click',()=>showResults());
+$('#exitBtn').addEventListener('click',()=>showEp());
+$('#toEpBtn').addEventListener('click',()=>{togglePause(false);showEp();});
+$('#restartBtn').addEventListener('click',()=>{togglePause(false);const n=G.scene==='ep1'?1:G.scene==='ep2'?2:3;stopAll();EPS[n-1].start();});
+
+/* ---------- results ---------- */
+function totals(){const E=REC.ep,t=[1,2,3].reduce((a,n)=>a+((E[n]&&E[n].time)||0),0),L=((E[1]&&E[1].L)||0)+((E[3]&&E[3].L)||0),c=[1,2,3].reduce((a,n)=>a+((E[n]&&E[n].caught)||0),0);return{time:t,L:Math.round(L),caught:c};}
+function gradeOf(r){
+  if(r.caught===0&&r.L>=60)return{g:'S',name:'유령',next:'최고 등급입니다. 이제 시간을 줄여 보세요.'};
+  if(r.caught<=2&&r.L>=55)return{g:'A',name:'기름도둑',next:'S등급: 세 에피소드 합계 들킴 0회 · 기름 60L 이상'};
+  if(r.caught<=5)return{g:'B',name:'좀도둑',next:'A등급: 들킴 2회 이하 · 기름 55L 이상'};
+  return{g:'C',name:'현행범',next:'B등급: 세 에피소드 합계 들킴 5회 이하'};}
+function caseNo(){const d=new Date(),p=n=>String(n).padStart(2,'0');return 'OT-'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+(1000+Math.floor(Math.random()*9000));}
+function showResults(){
+  stopAll();hideScreens();$('#stage').hidden=true;const T=totals(),g=gradeOf(T),E=REC.ep;REC.case=REC.case||caseNo();saveRec();
+  const im=$('#rStill');if(E[1]&&E[1].still){im.src=E[1].still;setT('#rCap','Fig. 1 — EP.01 도주 순간, 도로변 CCTV');}else{im.src='clips/e1_title_end.jpg';setT('#rCap','Fig. 1 — 〈기름도둑〉 스틸');}
+  setT('#rCase','Case '+REC.case);const ul=$('#rEps');ul.textContent='';
+  for(const e of EPS){const r=E[e.n]||{},li=document.createElement('li'),b=document.createElement('b');b.textContent=e.k+' '+e.t;const s=document.createElement('span');s.textContent=r.time?fmt(r.time)+' · '+(e.n===2?'올리브유 1병':(r.L||0)+'L')+' · 들킴 '+(r.caught||0)+'회':'—';li.append(b,s);ul.appendChild(li);}
+  setT('#rT',fmt(T.time));setT('#rL',T.L+'L');{const rc=$('#rC');rc.textContent=String(T.caught);const u=document.createElement('small');u.textContent='회';rc.appendChild(u);}
+  setT('#rGL',g.g);setT('#rGname',g.g+'등급 · '+g.name);setT('#rGnext',g.next);$('#nick').value=REC.nick||'';
+  $('#scrResult').hidden=false;$('#scrResult').scrollTop=0;
+}
+$('#resEpBtn').addEventListener('click',()=>showEp());
+$('#certBack').addEventListener('click',()=>{$('#scrCert').hidden=true;$('#scrResult').hidden=false;document.body.classList.remove('full');});
+$('#certImg').addEventListener('click',()=>document.body.classList.toggle('full'));
+$('#nick').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();makeCert();}});
+$('#makeBtn').addEventListener('click',()=>makeCert());
+
+/* ---------- certificate 1080x1920 (2D 게임 인증서 레이아웃 기준) ---------- */
+const IMG={};for(const [k,src] of [['black','img/logo_black.png'],['oil','img/oil_logo_black.png'],['film','clips/e1_title_end.jpg'],['cam','stills/s_cam1.jpg'],['hill','clips/e3_legs_end.jpg']]){const im=new Image();im.src=src;IMG[k]=im;}
+const imgReady=im=>!im||im.complete?Promise.resolve():new Promise(r=>{im.onload=im.onerror=()=>r();});
+const loadImg=src=>new Promise(r=>{if(!src)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;});
+const C_KR='"KJF Sans","Noto Sans KR","Apple SD Gothic Neo",sans-serif',C_SANS='"Inter Tight","KJF Sans",sans-serif',C_SERIF='"Instrument Serif","KJF Serif",Georgia,serif',C_KSERIF='"KJF Serif","Noto Serif KR",Georgia,serif';
+const C_INK='#0B0B0A',C_GRAY='#7D7B76',C_LINE='#E4E3DF',C_LIVE='#E0410F';
+function cleanNick(v){v=String(v||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim();return Array.from(v).slice(0,10).join('');}
+function fitFont(x,text,max,size,weight,fam){let s=size;do{x.font=weight+' '+s+'px '+fam;if(x.measureText(text).width<=max)break;s-=4;}while(s>24);return s;}
+function spaced(x,t,X,Y,sp,align){const w=[...t].reduce((a,ch)=>a+x.measureText(ch).width+sp,0)-sp;let cx=align==='right'?X-w:X;x.textAlign='left';for(const ch of t){x.fillText(ch,cx,Y);cx+=x.measureText(ch).width+sp;}}
+function lab(x,t,X,Y,size,col,align){x.font='500 '+size+'px '+C_SANS;x.fillStyle=col||C_GRAY;spaced(x,t.toUpperCase(),X,Y,size*.14,align);}
+function cover(x,im,X,Y,W,H,fy){if(!im||!im.naturalWidth){x.fillStyle='#111110';x.fillRect(X,Y,W,H);return;}const iw=im.naturalWidth,ih=im.naturalHeight,r=W/H;let sw=iw,sh=iw/r;if(sh>ih){sh=ih;sw=ih*r;}x.drawImage(im,(iw-sw)/2,(ih-sh)*(fy===undefined?.5:fy),sw,sh,X,Y,W,H);}
+let CERT=null,CERTURL=null;
+async function makeCert(){
+  const nick=cleanNick($('#nick').value)||'이름 없는 도둑';REC.nick=nick==='이름 없는 도둑'?'':nick;saveRec();
+  const btn=$('#makeBtn');btn.disabled=true;btn.firstChild.textContent='발급 중…';
+  try{if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('900 80px "KJF Sans"','기름도둑'+nick),document.fonts.load('400 40px "Instrument Serif"','Oil 0123'),document.fonts.load('500 24px "Inter Tight"','CASE'),document.fonts.load('400 30px "KJF Serif"','작전 성공')]);}catch(e){}
+  for(const k in IMG)await imgReady(IMG[k]);const E=REC.ep,st1=await loadImg(E[1]&&E[1].still),tr=await loadImg(E[1]&&E[1].track);
+  const T=totals(),g=gradeOf(T),W=1080,H=1920,c=mkC(W,H),x=c.getContext('2d'),M=72,CW=W-M*2,d=new Date();
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';
+  if(IMG.black.naturalWidth){const lh=84,lw=lh*IMG.black.naturalWidth/IMG.black.naturalHeight;x.drawImage(IMG.black,M-6,58,lw,lh);}
+  lab(x,'Certificate of Escape',W-M,96,22,C_GRAY,'right');x.font='500 26px '+C_SANS;x.fillStyle=C_INK;x.textAlign='right';x.fillText('No. '+(REC.case||caseNo())+'  ·  '+dateStr(d),W-M,132);x.textAlign='left';
+  x.fillStyle=C_INK;x.fillRect(M,168,CW,2);
+  const py=200,ph=Math.round(CW/2.39);cover(x,IMG.film,M,py,CW,ph);
+  x.font='400 21px '+C_KR;x.fillStyle=C_GRAY;x.fillText('단편영화 〈기름도둑〉 2026 · 스틸',M,py+ph+34);x.textAlign='right';x.fillText('© A KIMJUNGSOO FILM',W-M,py+ph+34);x.textAlign='left';
+  const wy=py+ph+78;lab(x,'A Kimjungsoo Film — Official Game · Steal the Oil',M,wy,22,C_GRAY);
+  let ww=0;if(IMG.oil.naturalWidth){const h=124*1.05,w=h*IMG.oil.naturalWidth/IMG.oil.naturalHeight;x.drawImage(IMG.oil,M,wy+140-h,w,h);ww=w;}else{x.font='900 124px '+C_KR;x.fillStyle=C_INK;x.fillText('기름도둑',M,wy+140);ww=x.measureText('기름도둑').width;}
+  x.font='italic 400 52px '+C_SERIF;x.fillStyle=C_GRAY;x.fillText('Oil Thief',M+ww+28,wy+140);
+  const ny=wy+184;x.fillStyle=C_LINE;x.fillRect(M,ny,CW,2);const gs=212,gx=W-M-gs,gy=ny+30;
+  lab(x,'Name',M,ny+62,22,C_GRAY);fitFont(x,nick,CW-gs-40,96,900,C_KR);x.fillStyle=C_INK;x.fillText(nick,M-4,ny+156);
+  x.font='400 30px '+C_KSERIF;x.fillStyle=C_INK;x.fillText('트럭 · 편의점 · 주유소 — 세 번의 작전,',M,ny+222);x.fillText('기름과 올리브유를 들고 사라졌습니다.',M,ny+264);
+  x.strokeStyle=C_INK;x.lineWidth=2;x.strokeRect(gx+1,gy+1,gs-2,gs+30);lab(x,'Grade',gx+20,gy+40,20,C_GRAY);
+  x.font='400 150px '+C_SERIF;x.fillStyle=C_INK;x.textAlign='center';x.fillText(g.g,gx+gs/2,gy+174);x.font='700 26px '+C_KR;x.fillText(g.name,gx+gs/2,gy+222);x.textAlign='left';
+  /* evidence: EP1 CCTV + 동선 / EP2 CCTV / EP3 */
+  const ey=ny+300,eh=300,tw=206,ew=CW-tw-20;
+  if(st1)cover(x,st1,M,ey,ew,eh);else cover(x,IMG.film,M,ey,ew,eh);
+  if(tr){x.fillStyle='#111110';x.fillRect(M+ew+20,ey,tw,eh);const r=Math.min(tw/tr.naturalWidth,eh/tr.naturalHeight);x.drawImage(tr,M+ew+20+(tw-tr.naturalWidth*r)/2,ey+(eh-tr.naturalHeight*r)/2,tr.naturalWidth*r,tr.naturalHeight*r);}else cover(x,IMG.cam,M+ew+20,ey,tw,eh);
+  x.font='400 21px '+C_KR;x.fillStyle=C_GRAY;x.fillText('Fig. 1 — EP.01 도주 순간, 도로변 CCTV',M,ey+eh+32);x.fillText('Fig. 2 — 승민 동선',M+ew+20,ey+eh+32);
+  const ey2=ey+eh+52,eh2=150,hw=(CW-20)/2;cover(x,IMG.cam,M,ey2,hw,eh2,.3);cover(x,IMG.hill,M+hw+20,ey2,hw,eh2,.6);
+  x.fillStyle='rgba(0,0,0,.6)';x.fillRect(M,ey2+eh2-34,hw,34);x.fillRect(M+hw+20,ey2+eh2-34,hw,34);x.fillStyle='#F2F1ED';x.font='600 19px "KJF Mono",monospace';x.fillText('EP.02  CAM1 · 편의점',M+12,ey2+eh2-11);x.fillText('EP.03  주유소 · 20L',M+hw+32,ey2+eh2-11);
+  const sy=ey2+eh2+44;x.fillStyle=C_INK;x.fillRect(M,sy,CW,2);
+  const cols=[['총 시간',fmt(T.time),''],['훔친 기름',String(T.L),'L'],['들킨 횟수',String(T.caught),'회']],cw=CW/3;
+  cols.forEach(([l,v,u],i)=>{const cx=M+cw*i+(i?24:0);if(i){x.fillStyle=C_LINE;x.fillRect(M+cw*i,sy+22,2,140);}
+    x.fillStyle=C_GRAY;x.font='500 24px '+C_KR;x.textAlign='left';x.fillText(l,cx,sy+54);x.fillStyle=C_INK;x.font='400 108px '+C_SERIF;x.fillText(v,cx-2,sy+154);
+    if(u){const nw=x.measureText(v).width;x.font=u==='L'?'400 108px '+C_SERIF:'700 38px '+C_KR;x.fillText(u,cx+nw+(u==='L'?2:8),sy+154);}});
+  const fy=H-124;x.fillStyle=C_LINE;x.fillRect(M,fy,CW,2);x.fillStyle=C_LIVE;x.beginPath();x.arc(M+7,fy+56,7,0,TAU);x.fill();
+  x.fillStyle=C_INK;x.font='900 36px '+C_KR;x.fillText('#기름도둑챌린지',M+28,fy+68);x.textAlign='right';x.font='500 24px '+C_SANS;x.fillText('akimjungsoofilm.com',W-M,fy+50);x.fillStyle=C_GRAY;x.fillText('@a_kimjungsoo_film',W-M,fy+84);x.textAlign='left';
+  CERT=await new Promise(r=>{try{c.toBlob(b=>r(b),'image/png');}catch(e){r(null);}});
+  const img=$('#certImg');img.alt='기름도둑 인증서 카드. '+nick+', '+g.g+'등급 '+g.name+', 총 시간 '+fmt(T.time)+', 기름 '+T.L+'L, 들킨 횟수 '+T.caught+'회';
+  if(CERT){if(CERTURL)URL.revokeObjectURL(CERTURL);CERTURL=URL.createObjectURL(CERT);img.src=CERTURL;}else img.src=c.toDataURL('image/png');
+  btn.disabled=false;btn.firstChild.textContent='인증서 발급';$('#scrResult').hidden=true;$('#scrCert').hidden=false;$('#scrCert').scrollTop=0;
+}
+let DL=null;try{const u=window.claude&&window.claude.use&&window.claude.use('downloads');if(u&&u.then)u.then(n=>{DL=n;}).catch(()=>{});}catch(e){}
+$('#saveBtn').addEventListener('click',async()=>{
+  const manual=document.body.classList.contains('touch')?'카드 이미지를 길게 눌러 저장해 주세요':'카드 이미지를 우클릭해서 저장해 주세요';
+  if(!CERT){toast(manual,3.4);return;}
+  if(DL){try{const r=await DL.save({filename:'oil-thief-certificate.png',data:CERT});if(!r||r.status==='saved')toast('저장했습니다 · #기름도둑챌린지',3);return;}catch(e){}}
+  try{const a=document.createElement('a');a.href=CERTURL;a.download='oil-thief-certificate.png';document.body.appendChild(a);a.click();a.remove();}catch(e){}
+  toast('저장이 안 되면 '+manual,3.6);
+});
+
+/* ---------- loop ---------- */
+let last=0,fn=0;
+function frame(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;G.t+=dt;fn++;
+  try{
+    if(!G.paused&&!CAUGHT&&G.upd)G.upd(dt);
+    if(G.draw&&!$('#stage').hidden&&(G.scene==='ep2'||G.scene==='ep3'))G.draw();
+    msgTick(dt);if(fn%3===0&&!$('#stage').hidden)grainTick();
+  }catch(e){console.error(e);}
+  requestAnimationFrame(frame);
+}
+window.__fmv={e2(){return {b:E2.bottle,hold:IN.hold,ph:E2.phase,vio:E2.vio,st:E2.aunt&&E2.aunt.st,pos:E2.phase===2?e2BottlePos():0,bag:e2Bag()};},bot(){if(G.scene==='ep2'){const A=E2.aunt;if(!A)return 0;if(E2.phase===1)return A.st===0&&A.t>.3?1:0;if(E2.phase===3){const p=pathAt(E2.s-10),q=pathAt(E2.s-30);const fut=Math.max(0,E2.s-14);const hid=HIDE2.some(h=>Math.abs(h.s-E2.s)<h.r);return(!inCone(p[0],p[1])&&!inCone(q[0],q[1]))?1:(hid?0:1);}return 1;}if(G.scene==='ep3'){const A=E3.aunt;if(E3.phase<3)return A.st===0&&A.t>.35?1:(E3.phase===1&&BUSH3.some(b=>E3.x>b[0]&&E3.x<b[1]-20)?1:0);const C=E3.cop,x=E3.x+25,a=(A.st>=1)&&Math.sign(x-A.x)===A.face&&Math.abs(x-A.x)<440,c=Math.sign(x-C.x)===C.face&&Math.abs(x-C.x)<380||(C.st==='look'&&C.t<.6&&Math.sign(x-C.x)===-C.face&&Math.abs(x-C.x)<380);if(!a&&!c)return 1;return inCover3(E3.x)?0:(inCover3(E3.x+20)?1:0);}return 0;},state:()=>({scene:G.scene,ep2:E2.phase,s2:E2.s,ep3:E3.phase,x3:E3.x,g3:E3.gauge,caught:!!CAUGHT,rec:Object.keys(REC.ep)}),
+  win(n){if(n===2){E2.s=0;E2.phase=3;}if(n===3){E3.x=2900;E3.phase=3;}},
+  set(o){Object.assign(o.e===3?E3:E2,o.v);},godAunt(){if(E2.aunt)E2.aunt.t=99,E2.aunt.st=0;if(E3.aunt)E3.aunt.t=99,E3.aunt.st=0;}};
+$('#boot').hidden=true;showTitle();auMute(AU.on);requestAnimationFrame(t=>{last=t;frame(t);});
+}
+</script>
+</body></html>
