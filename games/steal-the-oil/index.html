@@ -293,7 +293,7 @@ function dateStr(d){d=d||new Date();return d.getFullYear()+'.'+String(d.getMonth
 function mkC(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function setT(id,v){const el=typeof id==='string'?$(id):id;if(el&&el._v!==v){el._v=v;el.textContent=v;}}
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-const ALL=/[?&#]all=1/.test(location.search+location.hash);
+const ALL=true; // 테스트: 모든 에피소드 열림
 const REC=LS.get('oilfmv.v1')||{ep:{},nick:''};function saveRec(){LS.set('oilfmv.v1',REC);}
 const G={scene:null,paused:false,t:0,upd:null,draw:null,runId:0};
 
