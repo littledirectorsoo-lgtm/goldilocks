@@ -461,7 +461,8 @@ function ep1Drive(mode,run){
     const f=showFrame('drive');f.contentWindow.postMessage({cmd:'start',mode},'*');
     EP1.on=d=>{if(run!==G.runId)return;
       if(d.type==='nogl'){toast('이 기기는 3D 운전을 건너뜁니다',2.6);mode==='arrive'?ep1Sneak(run):ep1End(run);}
-      if(d.type==='parked'&&mode==='arrive'){EP1.R.drive+=d.time||0;ep1Sneak(run);}
+      if(d.type==='arcade'){EP1.R.arcade=(EP1.R.arcade||0)+(d.bonus||0);}
+      if(d.type==='parked'&&mode==='arrive'){EP1.R.drive+=Math.max(0,(d.time||0)-(EP1.R.arcade||0)*.5);ep1Sneak(run);}
       if(d.type==='done'&&mode==='chase'){EP1.R.drive+=d.time||0;EP1.R.caught+=d.caught||0;ep1End(run);}};
   },mode==='arrive'?20000:8000);
 }

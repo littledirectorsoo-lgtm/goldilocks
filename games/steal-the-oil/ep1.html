@@ -557,7 +557,7 @@ SZ.addEventListener('pointermove',e=>{
 function stickEnd(e){if(e.pointerId!==IN.stick.id)return;IN.stick.on=false;IN.stick.x=IN.stick.y=0;SB_.hidden=true;}
 SZ.addEventListener('pointerup',stickEnd);SZ.addEventListener('pointercancel',stickEnd);SZ.addEventListener('lostpointercapture',stickEnd);
 const AB=$('#actBtn');
-AB.addEventListener('pointerdown',e=>{e.preventDefault();auInit();if(e.pointerType==='touch')setTouch(true);IN.actB=1;try{AB.setPointerCapture(e.pointerId);}catch(_){}});
+AB.addEventListener('pointerdown',e=>{e.preventDefault();auInit();if(e.pointerType==='touch')setTouch(true);IN.actB=1;IN.actLatch=1;try{AB.setPointerCapture(e.pointerId);}catch(_){}});
 const actUp=()=>{IN.actB=0;};
 AB.addEventListener('pointerup',actUp);AB.addEventListener('pointercancel',actUp);AB.addEventListener('lostpointercapture',actUp);
 AB.addEventListener('contextmenu',e=>e.preventDefault());
@@ -815,7 +815,7 @@ function updPlay(dt){
   if(c===S&&!SI.active)S.pose='stand';
   updOther(dt);
   if(G.ctrl==='y'||!SI.active){}
-  const down=!!(IN.actK||IN.actB),pressed=down&&!IN.prevAct;IN.prevAct=down;
+  const down=!!(IN.actK||IN.actB||IN.actLatch),pressed=down&&!IN.prevAct;IN.prevAct=down;IN.actLatch=0;
   const a=ctxAction();doAction(a,down,pressed,dt);
   updSiphon(dt,down&&a&&a.id==='siphon');
   if(G.stage===0&&dist(S.x,S.y,TRUCK.x,TRUCK.y)<190){G.stage=1;hint('블랙박스는 트럭 정면만 찍는다 · 옆문으로',4,'bb');}
@@ -1863,6 +1863,68 @@ if(EMB){document.body.classList.add('emb');
     if(d.cmd==='dbg'&&window.__oilthief)window.__oilthief.dbg(d.c);});
 }
 {const H=window.claude&&window.claude.hot;if(H&&H.ready){try{H.ready(boot);}catch(e){boot({});}}else boot((H&&H.data)||{});}
+
+/* ================= 11 TRACE — 흔적과 원상복구 (감독님 아이디어) =================
+   기름을 뽑으면 흔적이 남는다: 트럭에 꽂힌 호스(열린 주유구), 바닥 기름 자국, 블랙박스를 가린 신문지.
+   순찰 경찰이 트럭 근처에서 흔적을 보면 '비상 상황'(경보·감시 강화) → 경찰은 흔적을 직접 원상복구(호스 치우기·자국 덮기·신문지 떼기)하느라 시간을 쓴다.
+   플레이어는 경찰이 오기 전에 직접 원상복구하거나, 경찰이 복구하는 틈을 타 빠져나간다. */
+const TR={hose:false,spill:0,alarm:0,seenCD:0,disc:0,fixed:0};
+function traces(){const L=[];if(TR.hose&&!SI.active)L.push('hose');if(G.covered)L.push('cover');if(TR.spill>0)L.push('spill');return L;}
+const TRN={hose:'트럭에 꽂힌 호스',cover:'블랙박스 신문지',spill:'바닥 기름 자국'};
+const TRP={hose:()=>({x:TANK.x+10,y:TANK.y+18}),spill:()=>({x:TANK.x+8,y:TANK.y+22}),cover:()=>({x:DOOR.x+16,y:DOOR.y+10})};
+/* 리셋 */
+const _resetGame=resetGame;resetGame=function(){_resetGame();TR.hose=false;TR.spill=0;TR.alarm=0;TR.seenCD=0;TR.disc=0;TR.fixed=0;for(const c of COPS){c.fixQ=null;}trHud();};
+/* 행동: 호스 꽂기 → 흔적, 원상복구 행동 추가 */
+const _ctxAction=ctxAction;ctxAction=function(){const a=_ctxAction();if(G.mode!=='play'||G.ctrl!=='s'||SI.active)return a;
+  const nearT=dist(S.x,S.y,TANK.x,TANK.y)<40,nearD=dist(S.x,S.y,DOOR.x,DOOR.y)<40;const copNear=COPS.some(c=>c.st!=='chat'&&dist(c.x,c.y,TANK.x,TANK.y)<420);
+  if(nearT&&TR.hose&&(G.L>=20||copNear))return{id:'unhose',label:'호스 빼기',sub:'원상복구',go:true};
+  if(nearT&&!TR.hose&&TR.spill>0&&(!a||a.id!=='hose'||G.L>=20))return{id:'cleanup',label:'자국 덮기',sub:'눈으로 · 누르고 있기',hold:true,go:true};
+  if(nearD&&G.covered&&G.L>=20)return{id:'uncover',label:'신문지 떼기',sub:'원상복구 · 누르고 있기',hold:true,go:true};
+  if(nearD&&!G.covered&&G.stage>=2)return{id:'cover',label:'가리기',sub:'누르고 있기',hold:true,go:true};
+  return a;};
+const _doAction=doAction;doAction=function(a,down,pressed,dt){
+  if(a&&a.id==='hose'&&pressed){TR.hose=true;}
+  if(a&&a.id==='unhose'&&pressed){TR.hose=false;SFX.tick&&SFX.tick();noise(TANK.x,TANK.y,50,false);say('승민','(호스를 빼고 캡을 닫는다)',1.6);toast('원상복구: 호스 빼기',1.8);trHud();return;}
+  if(a&&a.id==='cleanup'){if(down){TR.cp=(TR.cp||0)+dt/.8;if(TR.cp>=1){TR.cp=0;TR.spill=0;SFX.step&&SFX.step('snow',false);toast('원상복구: 기름 자국 덮기',1.8);trHud();}}else TR.cp=Math.max(0,(TR.cp||0)-dt*1.5);G.coverP=TR.cp||0;return;}
+  if(a&&a.id==='uncover'){if(down){TR.up=(TR.up||0)+dt/.6;if(TR.up>=1){TR.up=0;G.covered=false;SFX.paper&&SFX.paper();toast('원상복구: 신문지 떼기',1.8);trHud();}}else TR.up=Math.max(0,(TR.up||0)-dt*1.5);G.coverP=TR.up||0;return;}
+  if(a&&a.id==='cover'&&G.stage>=2&&down){G.coverP+=dt/0.9;if(G.coverP>=1){G.covered=true;G.coverP=0;SFX.paper&&SFX.paper();trHud();}return;}
+  _doAction(a,down,pressed,dt);};
+const _updSiphon=updSiphon;updSiphon=function(dt,down){_updSiphon(dt,down);if(SI.flow&&G.L>.5&&!TR.spill){TR.spill=1;trHud();}};
+/* 탐지: 원상복구 중인 경찰은 손전등을 아래로, 비상 상황이면 감시 강화 */
+const _detectors=detectors;detectors=function(){const D=_detectors();for(const d of D){if(d.cop&&d.cop.st==='fix'){d.half=.3;d.range=80;d.rate*=.6;}else if(TR.alarm>0){d.rate*=1.35;d.range*=1.15;}}return D;};
+/* 경찰: 흔적 발견 → 비상 → 원상복구 */
+function trDiscover(c,L){TR.alarm=16;TR.disc++;TR.seenCD=6;SFX.alert&&SFX.alert();G.shake=.3;G.flash=.25;
+  const line={hose:'뭐야, 호스가 꽂혀 있잖아!',cover:'블랙박스를 누가 가려 놨어!',spill:'바닥에 기름이…?'}[L[0]];say(c.name,line,2.6);toast('비상 상황! 경찰이 흔적을 발견했다',2.8);hint('경찰이 흔적을 원상복구하는 동안 빠져나가거나 숨으세요',4.2,'trfix');
+  c.st='fix';c.fixQ=L.slice();c.fixT=0;c.fixArr=false;
+  for(const o of COPS)if(o!==c&&o.st!=='chat'&&o.st!=='fix')investigate(o,TANK.x+40,TANK.y+60);trHud();}
+const _updCop=updCop;updCop=function(c,dt){
+  if(c.st==='fix'){const k=c.fixQ&&c.fixQ[0];if(!k){c.st='ret';c.fixQ=null;_updCop(c,dt);return;}
+    const p=TRP[k]();const d=dist(c.x,c.y,p.x,p.y);
+    if(d>10){const dx=p.x-c.x,dy=p.y-c.y,ox=c.x,oy=c.y;c.x+=dx/d*58*dt;c.y+=dy/d*58*dt;resolve(c);c.spd=Math.hypot(c.x-ox,c.y-oy)/dt;c.face=rotTo(c.face,Math.atan2(dy,dx),dt*3);c.walkPh+=c.spd*dt*.21;c.stuckT=(c.spd<10)?(c.stuckT||0)+dt:0;if(c.stuckT>2){c.x=p.x;c.y=p.y;}}
+    else{c.spd=0;if(!c.fixArr){c.fixArr=true;c.fixT=0;say(c.name,{hose:'(호스를 빼서 치운다) 이게 뭐야, 참…',cover:'(신문지를 뗀다)',spill:'(발로 눈을 덮는다)'}[k],2.2);}
+      c.fixT+=dt;c.face=rotTo(c.face,Math.atan2(TANK.y-c.y,TANK.x-c.x),dt*3);c.walkPh+=dt*2;
+      if(c.fixT>3.4){if(k==='hose')TR.hose=false;if(k==='cover')G.covered=false;if(k==='spill')TR.spill=0;TR.fixed++;c.fixQ.shift();c.fixArr=false;trHud();if(!c.fixQ.length){say(c.name,'원상복구 끝. 주변 다시 살펴봐!',2);c.st='inv';c.inv={x:TANK.x+30,y:TANK.y+80};c.invT=0;c.invLook=0;}}}
+    return;}
+  _updCop(c,dt);
+  if(G.mode!=='play'||c.st==='chat'||c.st==='alert'||TR.seenCD>0)return;
+  const L=traces();if(!L.length)return;const d=dist(c.x,c.y,TANK.x,TANK.y);
+  if(d<150&&Math.abs(angDiff(c.face,Math.atan2(TANK.y-c.y,TANK.x-c.x)))<1.3&&!blocked(c.x,c.y,TANK.x+6,TANK.y+14))trDiscover(c,L);};
+/* 매 프레임: 경보 시간·HUD */
+const _updWorld=updWorld;updWorld=function(dt){_updWorld(dt);if(TR.alarm>0){TR.alarm-=dt;if(TR.alarm<=0)trHud();}if(TR.seenCD>0)TR.seenCD-=dt;};
+/* 그림: 남겨 둔 호스·열린 캡, 바닥 기름 자국, 원상복구 중 표시 */
+const _drawGroundFx=drawGroundFx;drawGroundFx=function(x,V){_drawGroundFx(x,V);
+  if(TR.spill>0){x.save();x.globalAlpha=.55;x.fillStyle='#2a2016';x.beginPath();x.ellipse(TANK.x+8,TANK.y+24,13,7,.3,0,TAU);x.fill();x.globalAlpha=.35;x.fillStyle='#5a3a6a';x.beginPath();x.ellipse(TANK.x+5,TANK.y+22,5,2.5,.3,0,TAU);x.fill();x.restore();}
+  if(TR.hose&&!SI.active){drawHose(x,G.t,false);}
+  for(const c of COPS)if(c.st==='fix'&&c.fixArr){x.save();x.translate(c.x,c.y-34);x.fillStyle='rgba(11,11,10,.75)';rr(x,-24,-9,48,16,4);x.fill();x.fillStyle='#ECE6D8';x.font='700 9px "KJF Sans",sans-serif';x.textAlign='center';x.fillText('원상복구 중',0,2);x.fillStyle='#E05110';x.fillRect(-20,5,40*clamp(c.fixT/3.4,0,1),2);x.restore();}};
+/* HUD: 흔적 칩 + 비상 */
+function trHud(){let el=document.getElementById('trc');if(!el){el=document.createElement('div');el.id='trc';el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:none;z-index:8;font:900 13px/1 "KJF Sans",sans-serif';document.body.appendChild(el);}
+  const L=traces();let h='';if(TR.alarm>0)h+='<span style="background:#c8281e;color:#fff;padding:6px 10px;border-radius:999px;animation:trb .6s steps(2) infinite">비상 상황</span>';
+  for(const k of L)h+='<span style="background:rgba(11,11,10,.72);color:#ECE6D8;border:1.5px solid #E05110;padding:5px 9px;border-radius:999px">흔적 · '+TRN[k]+'</span>';
+  if(!document.getElementById('trbk')){const st=document.createElement('style');st.id='trbk';st.textContent='@keyframes trb{50%{opacity:.5}}';document.head.appendChild(st);}
+  el.innerHTML=G.mode==='play'?h:'';}
+setInterval(()=>{try{trHud();}catch(e){}},700);
+window.__tr={TR,traces,get S(){return S;},COPS,TANK,G,SI,exitSiphon,ctxAction,setCop(i,x,y,f){const c=COPS[i];c.x=x;c.y=y;c.face=f;c.st='patrol';}};
+
 }
 </script>
 </html>
