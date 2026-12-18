@@ -30,6 +30,7 @@ body.rot{position:fixed;left:0;top:0;width:100vh;height:100vw;transform-origin:0
 #rotP .ph{width:74px;height:124px;border:5px solid #ECE6D8;border-radius:16px;position:relative;animation:rotPh 2.2s cubic-bezier(.6,0,.3,1) infinite}#rotP .ph:after{content:"";position:absolute;left:50%;bottom:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#E05110}
 @keyframes rotPh{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
 #rotP button{margin-top:8px;font:900 20px/1 var(--kr);padding:18px 34px;border:0;border-radius:999px;background:#E05110;color:#fff;min-height:58px}
+#objRow,#hint{display:none!important}
 #hud{position:fixed;left:var(--gl);right:var(--gr);top:var(--gt);pointer-events:none;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.7)}
 #osd{display:flex;gap:9px;align-items:center;font:600 12px/1 var(--osd);letter-spacing:.06em;color:rgba(255,255,255,.82)}
 #osd .rec{width:7px;height:7px;border-radius:50%;background:#ff3b2f;animation:blink 1.25s steps(1) infinite}
@@ -75,6 +76,7 @@ body.cine #lb1,body.cine #lb2{height:9vh}
 <div id="stamp" hidden><div><h2>들켰다</h2><p id="stampW">경찰차에 따라잡혔다</p></div></div>
 <div id="lb1"></div><div id="lb2"></div><div id="fade"></div>
 <script src="lib/three.min.js"></script>
+<script src="lib/post.js"></script>
 <script>
 "use strict";
 /* ================= 01 CORE (3D 운전 전용 — opening3d 04_core 에서 필요한 부분만 복사) ================= */
@@ -686,7 +688,7 @@ function frame(ts){
     if(G.mode==='drive'){const sp=clamp(Math.abs(DRV.v)/25,0,1);const nd=$('#gN');if(nd)nd.setAttribute('transform','rotate('+(-120+sp*240).toFixed(1)+' 50 50)');const ga=$('#gA');if(ga)ga.setAttribute('stroke-dasharray',(sp*209).toFixed(0)+' 400');}
     setT('#spd',Math.round(Math.abs(DRV.v)*3.6)+' km/h');setT('#clk',hms((G.clock0||0)+(G.t0?(performance.now()-G.t0)/1000:0)));
     if(SUN){SUN.position.set(CAM.lx+W3.sunDir.x*60,W3.sunDir.y*60,CAM.lz+W3.sunDir.z*60);SUN.target.position.set(CAM.lx,0,CAM.lz);}
-    applyCam();R3.render(SCENE,CAMERA);
+    applyCam();if(typeof drvRender==='function')drvRender(dt);else R3.render(SCENE,CAMERA);
   }catch(e){console.error(e);}
   requestAnimationFrame(frame);
 }
@@ -844,6 +846,28 @@ function build2DGround(){if(W3.g2d)return;
   for(const [bx,by,br] of BU){const p=w2d(bx,by);const r=br/M2.k;for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(r*(.35+Math.random()*.25),1),bushM);s.position.set(p.x+(Math.random()-.5)*r,r*.25,p.z+(Math.random()-.5)*r);s.scale.y=.6;s.castShadow=true;SCENE.add(s);}}
 }
 const _arcBuild=arcBuild;arcBuild=function(){_arcBuild();build2DGround();if(W3.park){W3.park.position.set(PARK.x,.06,PARK.z);W3.park.rotation.z=PI/2;}};
+
+/* ---------- 2D 감시 화면과 같은 CRT 후처리 + 저녁 청회색 그레이딩 ---------- */
+const DPOST={comp:null,pass:null,t:0};
+function drvPostInit(){if(DPOST.comp||!THREE.EffectComposer)return;try{const c=new THREE.EffectComposer(R3);c.addPass(new THREE.RenderPass(SCENE,CAMERA));
+  const p=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},tm:{value:0},MO:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float tm,MO;varying vec2 v;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec2 bar(vec2 u,float k){vec2 c=u*2.-1.;float r=dot(c,c);c*=(1.+k*r)/(1.+k*2.);return c*.5+.5;}
+vec3 smp(vec2 u){if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec3(0.);return texture2D(tDiffuse,u).rgb;}
+void main(){vec2 u=v;u.x+=(sin(u.y*17.+tm*2.9)*.6+sin(u.y*5.-tm*1.3)*.4)*.0003;float K=.075,CA=.0038;
+ vec3 c=vec3(smp(bar(u,K+CA)).r,smp(bar(u,K)).g,smp(bar(u,K-CA)).b);float l=dot(c,vec3(.299,.587,.114));
+ c=mix(vec3(l),c,.8)*mix(vec3(.88,.96,1.08),vec3(1.08,1.,.88),smoothstep(.15,.7,l));c=mix(c,vec3(l)*vec3(.9,1.,.95),MO);
+ vec2 q=v*2.-1.;float r=dot(q,q);c*=1.-.55*smoothstep(.3,2.,r);
+ float n=h(gl_FragCoord.xy*.731+fract(tm*7.13)*91.7)-.5;c+=n*.068*(1.2-l*.8);
+ c*=1.-.06*(.5+.5*sin(gl_FragCoord.y*3.14159/1.5));float rb=fract(tm*.07);c*=1.-.035*(1.-smoothstep(0.,.05,abs(v.y-(1.-rb))));
+ vec2 bu=abs(bar(v,K)*2.-1.);vec2 e=max(bu-vec2(.94,.92),0.);c*=1.-smoothstep(.85,1.,length(e)/.06);if(bu.x>1.||bu.y>1.)c=vec3(0.);
+ gl_FragColor=vec4(c,1.);}`});
+  c.addPass(p);DPOST.comp=c;DPOST.pass=p;drvPostSize();}catch(e){DPOST.comp=null;}}
+function drvPostSize(){if(DPOST.comp){DPOST.comp.setPixelRatio(R3.getPixelRatio());DPOST.comp.setSize(VW,VH);}}
+function drvRender(dt){if(!DPOST.comp)drvPostInit();DPOST.t+=dt||.016;if(DPOST.comp){DPOST.pass.uniforms.tm.value=DPOST.t;DPOST.comp.render();}else R3.render(SCENE,CAMERA);}
+resize=(function(o){return function(){o();drvPostSize();};})(resize);
+hint=function(){};
 try{boot();}catch(e){console.error(e);noGL('3D 초기화 오류');}
 </script>
 </body></html>
