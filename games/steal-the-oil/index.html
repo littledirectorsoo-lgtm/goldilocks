@@ -224,10 +224,10 @@ body.full #scrCert{padding:0;justify-content:center;background:#000}body.full #s
 <div id="tcard"><span id="tcK"></span><img src="img/oil_logo_tex.png" alt="기름도둑"><span id="tcT"></span><span id="tcS"></span></div>
 <section id="scrTitle" class="scr" aria-label="기름을 훔쳐라 시작 화면" hidden>
  <header class="thd"><img class="logo" src="img/logo_black.png" alt="A KIMJUNGSOO FILM"><div class="ttR"><span class="lab chal">Official Game</span><button class="ibtn" id="muteBtn" aria-label="소리 끄기"><svg class="on" width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 5h3l4-3v12l-4-3H2z" fill="currentColor"/><path d="M12 5c1.2 1.4 1.2 4.6 0 6M14.5 3c2.2 2.6 2.2 7.4 0 10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><svg class="off" width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 5h3l4-3v12l-4-3H2z" fill="currentColor"/><path d="M12 5l5 6M17 5l-5 6" stroke="currentColor" stroke-width="1.5"/></svg></button><claude-share></claude-share></div></header>
- <figure class="tph"><img class="still0" src="img/oil_hero.jpg" alt="빈 주차장을 가로질러 파란 트럭으로 달려가는 남매, 〈기름도둑〉 스틸"><h1 class="wm"><img src="img/oil_logo_tex.png" alt="기름도둑" width="1200" height="305"><span class="we">Oil Thief — Official Game</span></h1><figcaption><span>Oil Thief, 2026</span><span>© A Kimjungsoo Film</span></figcaption></figure>
+ <figure class="tph"><img class="still0" src="img/oil_hero_v2.jpg" alt="빈 주차장을 가로질러 파란 트럭으로 달려가는 남매, 〈기름도둑〉 스틸"><h1 class="wm"><img src="img/oil_logo_tex.png" alt="기름도둑" width="1200" height="305"><span class="we">Oil Thief — Official Game</span></h1><figcaption><span>Oil Thief, 2026</span><span>© A Kimjungsoo Film</span></figcaption></figure>
  <div class="tbd">
   <div class="tinfo"><span class="lab">A Kimjungsoo Film — Official Game · <span class="nw">기름을 훔쳐라</span></span><p class="tsub">에너지를 독점한 기업 <span class="nw">‘골디락스’가</span> 국가를 대신하는 세상. 영화 속 장면으로 들어가 남매의 하루를 직접 훔쳐 보세요.</p></div>
-  <aside class="tick"><div class="tt"><span class="lab">Interactive · 3 Episodes · 8–10 min</span>트럭 · 편의점 · 주유소<br>실제 영화 장면 위에서 플레이합니다.</div><div class="perf"></div><div class="bot"><button id="startBtn"><span>에피소드 선택</span><i>→</i></button><div class="tmeta lab"><span id="bestLine"></span><span>Sound on</span></div></div></aside>
+  <aside class="tick"><div class="tt"><span class="lab">Interactive · 3 Episodes · 약 10분</span>트럭 · 편의점 · 주유소<br>영화 장면에서 이어지는 세 개의 잠입 게임.</div><div class="perf"></div><div class="bot"><button id="startBtn"><span>에피소드 선택</span><i>→</i></button><div class="tmeta lab"><span id="bestLine"></span><span>Sound on</span></div></div></aside>
  </div>
 </section>
 <div id="crDlg" hidden style="position:fixed;inset:0;z-index:60;background:rgba(11,11,10,.86);display:flex;align-items:center;justify-content:center;padding:20px"><div style="max-width:560px;width:100%;max-height:86vh;overflow:auto;background:#ECE6D8;color:#0B0B0A;padding:26px 24px;border-top:6px solid #E05110;font:500 15px/1.6 var(--kr,sans-serif)">
@@ -239,7 +239,7 @@ body.full #scrCert{padding:0;justify-content:center;background:#000}body.full #s
 <section id="scrEp" class="scr" hidden>
  <div class="ew">
   <div class="ehd"><img src="img/logo_black.png" alt="A KIMJUNGSOO FILM"><span class="lab">기름을 훔쳐라 — Official Game</span></div>
-  <h2 class="eh2">Episodes.<small>순서대로 열립니다 · 하나당 2–3분</small></h2>
+  <h2 class="eh2">Episodes.<small>어느 에피소드부터 해도 돼요 · 하나당 약 3–4분</small></h2>
   <ul id="epList"></ul>
   <div class="efoot"><button class="btn" id="epBack">처음 화면</button><button class="btn" id="crBtn">크레딧</button><button class="btn ink" id="epRes" hidden>최종 기록 · 인증서<i>9:16</i></button></div>
  </div>
@@ -438,7 +438,7 @@ $('#muteBtn').addEventListener('click',e=>{e.stopPropagation();auInit();auMute(!
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.scene&&document.body.classList.contains('play')&&!G.paused)togglePause(true);if(AU.c){if(document.hidden)AU.c.suspend().catch(()=>{});else AU.c.resume().catch(()=>{});}});
 /* ================= 03 EP.01 「트럭」 — 영화 조각 → 3D 도착 운전 → 기존 2D 게임(탑다운 CCTV) → 3D 추격 → 타이틀 조각 ================= */
 const FR={ready:{},wait:{}};
-function frameEl(name){let f=$('#fr_'+name);if(!f){f=document.createElement('iframe');f.id='fr_'+name;f.title={drive:'3D 운전',ep1:'트럭 잠입',ep2:'편의점 2.5D',ep3:'주유소 2.5D'}[name]||name;f.src=name+'.html';f.setAttribute('allow','autoplay; fullscreen');f.hidden=true;FR.ready[name]=false;$('#frames').appendChild(f);}return f;}
+function frameEl(name){let f=$('#fr_'+name);if(!f){f=document.createElement('iframe');f.id='fr_'+name;f.setAttribute('allow','fullscreen; autoplay; screen-orientation');f.allowFullscreen=true;f.title={drive:'3D 운전',ep1:'트럭 잠입',ep2:'편의점 2.5D',ep3:'주유소 2.5D'}[name]||name;f.src=name+'.html';f.setAttribute('allow','autoplay; fullscreen');f.hidden=true;FR.ready[name]=false;$('#frames').appendChild(f);}return f;}
 function dropFrame(name){const f=$('#fr_'+name);if(f){f.remove();}FR.ready[name]=false;}
 function whenReady(name,fn,tmo){const f=frameEl(name);if(FR.ready[name]){fn(true);return;}let done=false;const go=ok=>{if(done)return;done=true;fn(ok);};FR.wait[name]=go;setTimeout(()=>go(false),tmo||15000);}
 function showFrame(name){for(const f of document.querySelectorAll('#frames iframe'))f.hidden=f.id!=='fr_'+name;const f=$('#fr_'+name);document.body.classList.add('inframe');$('#exitBtn').hidden=false;setTimeout(()=>{try{f.focus();f.contentWindow.focus();}catch(e){}},50);return f;}
@@ -598,14 +598,14 @@ async function makeCert(){
   const ey=ny+300,eh=300,tw=206,ew=CW-tw-20;
   if(st1)cover(x,st1,M,ey,ew,eh);else cover(x,IMG.film,M,ey,ew,eh);
   if(tr){x.fillStyle='#111110';x.fillRect(M+ew+20,ey,tw,eh);const r=Math.min(tw/tr.naturalWidth,eh/tr.naturalHeight);x.drawImage(tr,M+ew+20+(tw-tr.naturalWidth*r)/2,ey+(eh-tr.naturalHeight*r)/2,tr.naturalWidth*r,tr.naturalHeight*r);}else cover(x,IMG.cam,M+ew+20,ey,tw,eh);
-  x.font='400 21px '+C_KR;x.fillStyle=C_GRAY;x.fillText('Fig. 1 — EP.01 도주 순간, 도로변 CCTV',M,ey+eh+32);x.fillText('Fig. 2 — 승민 동선',M+ew+20,ey+eh+32);
-  const ey2=ey+eh+52,eh2=150,hw=(CW-20)/2;cover(x,IMG.cam,M,ey2,hw,eh2,.3);cover(x,IMG.hill,M+hw+20,ey2,hw,eh2,.6);
+  x.font='400 21px '+C_KR;x.fillStyle=C_GRAY;x.fillText('Fig. 1 — EP.01 도주 순간, 도로변 CCTV',M,ey+eh+32);x.fillText(tr?'Fig. 2 — 승민 동선':'Fig. 2 — 〈기름도둑〉 스틸',M+ew+20,ey+eh+32);
+  const ey2=ey+eh+52,eh2=96,hw=(CW-20)/2;cover(x,IMG.cam,M,ey2,hw,eh2,.3);cover(x,IMG.hill,M+hw+20,ey2,hw,eh2,.6);
   x.fillStyle='rgba(0,0,0,.6)';x.fillRect(M,ey2+eh2-34,hw,34);x.fillRect(M+hw+20,ey2+eh2-34,hw,34);x.fillStyle='#F2F1ED';x.font='600 19px "KJF Mono",monospace';x.fillText('EP.02  CAM1 · 편의점',M+12,ey2+eh2-11);x.fillText('EP.03  주유소 · 20L',M+hw+32,ey2+eh2-11);
   const sy=ey2+eh2+44;x.fillStyle=C_INK;x.fillRect(M,sy,CW,2);
   const cols=[['총 시간',fmt(T.time),''],['훔친 기름',String(T.L),'L'],['들킨 횟수',String(T.caught),'회']],cw=CW/3;
-  cols.forEach(([l,v,u],i)=>{const cx=M+cw*i+(i?24:0);if(i){x.fillStyle=C_LINE;x.fillRect(M+cw*i,sy+22,2,140);}
-    x.fillStyle=C_GRAY;x.font='500 24px '+C_KR;x.textAlign='left';x.fillText(l,cx,sy+54);x.fillStyle=C_INK;x.font='400 108px '+C_SERIF;x.fillText(v,cx-2,sy+154);
-    if(u){const nw=x.measureText(v).width;x.font=u==='L'?'400 108px '+C_SERIF:'700 38px '+C_KR;x.fillText(u,cx+nw+(u==='L'?2:8),sy+154);}});
+  cols.forEach(([l,v,u],i)=>{const cx=M+cw*i+(i?24:0);if(i){x.fillStyle=C_LINE;x.fillRect(M+cw*i,sy+20,2,124);}
+    x.fillStyle=C_GRAY;x.font='500 24px '+C_KR;x.textAlign='left';x.fillText(l,cx,sy+48);x.fillStyle=C_INK;x.font='400 96px '+C_SERIF;x.fillText(v,cx-2,sy+136);
+    if(u){const nw=x.measureText(v).width;x.font=u==='L'?'400 96px '+C_SERIF:'700 34px '+C_KR;x.fillText(u,cx+nw+(u==='L'?2:8),sy+136);}});
   const fy=H-124;x.fillStyle=C_LINE;x.fillRect(M,fy,CW,2);x.fillStyle=C_LIVE;x.beginPath();x.arc(M+7,fy+56,7,0,TAU);x.fill();
   x.fillStyle=C_INK;x.font='900 36px '+C_KR;x.fillText('#기름도둑챌린지',M+28,fy+68);x.textAlign='right';x.font='500 24px '+C_SANS;x.fillText('akimjungsoofilm.com',W-M,fy+50);x.fillStyle=C_GRAY;x.fillText('@a_kimjungsoo_film',W-M,fy+84);x.textAlign='left';
   CERT=await new Promise(r=>{try{c.toBlob(b=>r(b),'image/png');}catch(e){r(null);}});

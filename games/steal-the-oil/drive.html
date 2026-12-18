@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;background:var(--night);color:#fff;overflow:hidde
 .tb:after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid #ECE6D8;opacity:0;transform:scale(.86);transition:opacity .25s,transform .25s;pointer-events:none}
 .tb.on{transform:scale(.92);border-color:#ECE6D8}.tb.on:after{opacity:.9;transform:scale(1);transition:opacity .04s,transform .1s}
 #bL{left:var(--gl);bottom:calc(var(--gb) + 20px)}#bR{left:calc(var(--gl) + 98px);bottom:calc(var(--gb) + 20px)}
-#bB{right:calc(var(--gr) + 120px);width:78px;height:78px;bottom:calc(var(--gb) + 8px)}
+#bB{right:calc(var(--gr) + 16px);width:78px;height:78px;bottom:calc(var(--gb) + 156px)}
 #bA{right:var(--gr);width:110px;height:110px;bottom:calc(var(--gb) + 30px);background:radial-gradient(circle at 50% 36%,rgba(240,96,32,.78),rgba(170,52,8,.85));border-color:#FFB08A}
 #bA svg{width:42px;height:42px}#bA span{font-size:15px}
 #bA.on{background:radial-gradient(circle at 50% 36%,rgba(255,130,70,.95),rgba(200,70,14,.95));box-shadow:0 0 30px rgba(240,96,32,.8)}#bA.on:after{border-color:#FFD2B8}
@@ -55,8 +55,8 @@ body.cine #lb1,body.cine #lb2{height:9vh}
 <div id="objRow"><span id="objK">EP.01</span><span id="objT">공터의 트럭 옆, 주황 구역에 세우기</span></div>
 <div id="meters"><span id="gauge"><svg viewBox="0 0 100 100" width="74" height="74" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="rgba(11,11,10,.55)" stroke="rgba(236,230,216,.25)" stroke-width="2"/><path d="M18.9 68A36 36 0 1 1 81.1 68" fill="none" stroke="rgba(236,230,216,.18)" stroke-width="6" stroke-linecap="round"/><path id="gA" d="M18.9 68A36 36 0 1 1 81.1 68" fill="none" stroke="#E05110" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 400"/><line id="gN" x1="50" y1="50" x2="50" y2="20" stroke="#ECE6D8" stroke-width="3" stroke-linecap="round" transform="rotate(-120 50 50)"/><circle cx="50" cy="50" r="4" fill="#ECE6D8"/></svg><span id="spd">0 km/h</span></span><span id="gapW" hidden><span>경찰차</span><i id="gapB"><i id="gapF"></i></i><span id="gapN">40m</span></span></div>
 <div id="hint" hidden></div></div>
-<div id="keys"><b>↑·W</b> 엑셀 · <b>↓·S</b> 브레이크 · <b>←→·AD</b> 조향</div>
-<div id="ctl"><button class="tb" id="bL" aria-label="왼쪽으로 핸들"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M21 7L11 17l10 10" fill="none" stroke="#ECE6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>왼쪽</span></button><button class="tb" id="bR" aria-label="오른쪽으로 핸들"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M13 7l10 10-10 10" fill="none" stroke="#ECE6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>오른쪽</span></button><button class="tb" id="bB" aria-label="브레이크"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="6" y="11" width="22" height="13" rx="3" fill="none" stroke="#ECE6D8" stroke-width="2.6"/><path d="M10 15.5h14M10 19.5h14" stroke="#ECE6D8" stroke-width="2" stroke-linecap="round"/><path d="M17 24v6" stroke="#ECE6D8" stroke-width="2.6"/></svg><span>브레이크</span></button><button class="tb" id="bA" aria-label="엑셀"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="11" y="4" width="12" height="21" rx="3" fill="#ECE6D8"/><path d="M13.5 8.5h7M13.5 12.5h7M13.5 16.5h7M13.5 20.5h7" stroke="#B8400A" stroke-width="1.6" stroke-linecap="round"/><path d="M17 25v6" stroke="#ECE6D8" stroke-width="2.6"/></svg><span>엑셀</span></button></div>
+<div id="keys"><b>↑·W</b> 액셀 · <b>↓·S</b> 브레이크 · <b>←→·AD</b> 조향</div>
+<div id="ctl"><button class="tb" id="bL" aria-label="왼쪽으로 핸들"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M21 7L11 17l10 10" fill="none" stroke="#ECE6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>왼쪽</span></button><button class="tb" id="bR" aria-label="오른쪽으로 핸들"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M13 7l10 10-10 10" fill="none" stroke="#ECE6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>오른쪽</span></button><button class="tb" id="bB" aria-label="브레이크"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="6" y="11" width="22" height="13" rx="3" fill="none" stroke="#ECE6D8" stroke-width="2.6"/><path d="M10 15.5h14M10 19.5h14" stroke="#ECE6D8" stroke-width="2" stroke-linecap="round"/><path d="M17 24v6" stroke="#ECE6D8" stroke-width="2.6"/></svg><span>브레이크</span></button><button class="tb" id="bA" aria-label="액셀"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="11" y="4" width="12" height="21" rx="3" fill="#ECE6D8"/><path d="M13.5 8.5h7M13.5 12.5h7M13.5 16.5h7M13.5 20.5h7" stroke="#B8400A" stroke-width="1.6" stroke-linecap="round"/><path d="M17 25v6" stroke="#ECE6D8" stroke-width="2.6"/></svg><span>액셀</span></button></div>
 <div id="stamp" hidden><div><h2>들켰다</h2><p id="stampW">경찰차에 따라잡혔다</p></div></div>
 <div id="lb1"></div><div id="lb2"></div><div id="fade"></div>
 <script src="lib/three.min.js"></script>
@@ -206,13 +206,13 @@ function buildWorld(){
   makeTextures();
   const SC=SCENE;
   SC.background=new THREE.Color('#5b5a6c');
-  SC.fog=new THREE.Fog('#6a6878',26,240);
+  SC.fog=new THREE.Fog('#64666c',26,240);
   /* sky dome with soft gradient */
   {const g=new THREE.SphereGeometry(900,24,12),m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{bw:{value:BW?1:0}},
      vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-     fragmentShader:'uniform float bw;varying vec3 vp;void main(){float h=clamp(vp.y,0.,1.);vec3 hz=vec3(.52,.50,.58),zen=vec3(.20,.21,.32);vec3 c=mix(hz,zen,pow(h,.55));float s=max(0.,dot(vp,normalize(vec3(-.5,.42,.74))));c+=vec3(1.,.62,.36)*pow(s,10.)*.35;float g=dot(c,vec3(.299,.587,.114));c=mix(c,vec3(g*1.04),bw);gl_FragColor=vec4(c,1.);}'});
+     fragmentShader:'uniform float bw;varying vec3 vp;void main(){float h=clamp(vp.y,0.,1.);vec3 hz=vec3(.5,.5,.52),zen=vec3(.23,.24,.28);vec3 c=mix(hz,zen,pow(h,.55));float s=max(0.,dot(vp,normalize(vec3(-.5,.42,.74))));c+=vec3(1.,.7,.5)*pow(s,10.)*.12;float g=dot(c,vec3(.299,.587,.114));c=mix(c,vec3(g*1.04),bw);gl_FragColor=vec4(c,1.);}'});
    const sky=new THREE.Mesh(g,m);sky.renderOrder=-1;SC.add(sky);W3.sky=sky;}
-  HEMI=new THREE.HemisphereLight('#b8bcd8','#3a3444',.62);SC.add(HEMI);
+  HEMI=new THREE.HemisphereLight('#b8bcc8','#3a3a40',.62);SC.add(HEMI);
   SUN=new THREE.DirectionalLight('#ffb27a',.55);SUN.castShadow=true;SUN.shadow.mapSize.set(Q3.shadow,Q3.shadow);
   const sc=SUN.shadow.camera;sc.left=-22;sc.right=22;sc.top=22;sc.bottom=-22;sc.near=1;sc.far=160;SUN.shadow.bias=-.0006;SUN.shadow.normalBias=.03;
   SC.add(SUN);SC.add(SUN.target);W3.sunDir=new THREE.Vector3(-.62,.3,.72).normalize();
@@ -551,7 +551,7 @@ function startDrive(kind){
   else{CAR.x=-30;CAR.z=-17.6;CAR.dir=PI;DRV.v=6;W3.park.visible=false;W3.pcar.visible=true;PCAR.x=CAR.x+30;PCAR.z=-18.2;PCAR.dir=PI;
     DRV.crumbs.push([PCAR.x,PCAR.z],[CAR.x+6,CAR.z]);setT('#objK','추격');setT('#objT','경찰차를 따돌려라 · 서쪽 국도 끝까지');$('#gapW').hidden=false;G.clock0=17*3600+52*60;}
   placeCarX();CAM.fov=baseFov();CAM.top=0;driveCam(1);document.body.classList.remove('cine');for(const id of ['#hud','#ctl','#keys'])$(id).style.opacity='';$('#fade').style.opacity=0;
-  hint(document.body.classList.contains('touch')?'오른쪽 주황 버튼 엑셀 · 왼쪽 ◀ ▶ 조향':'↑ 엑셀 · ↓ 브레이크 · ←→ 조향',3.6);
+  hint(document.body.classList.contains('touch')?'오른쪽 주황 버튼 액셀 · 왼쪽 ◀ ▶ 조향':'↑ 액셀 · ↓ 브레이크 · ←→ 조향',3.6);
   if(kind==='chase'&&AU.c)SFX.start&&SFX.start();
 }
 function updDrive(dt){

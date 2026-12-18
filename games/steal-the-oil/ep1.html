@@ -6,6 +6,12 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 body.emb #scrTitle{display:none!important}body.emb claude-share,body.emb claude-comment{display:none!important}
+/* 허브 2.5D 디자인 시스템과 통일: 반투명 원형 버튼·주황 행동 버튼·실선 스틱 */
+#stickGhost{border:2px solid rgba(236,230,216,.55)!important;background:radial-gradient(circle at 50% 38%,rgba(30,27,24,.38),rgba(8,7,6,.6))}
+#actBtn{border-radius:50%!important;background:radial-gradient(circle at 50% 36%,rgba(240,96,32,.8),rgba(170,52,8,.88))!important;border:2px solid #FFB08A!important;color:#fff!important}
+#actBtn.off{background:radial-gradient(circle at 50% 38%,rgba(30,27,24,.38),rgba(8,7,6,.6))!important;border-color:rgba(236,230,216,.55)!important}
+#swBtn{border-radius:999px!important;background:rgba(11,11,10,.62)!important;border:2px solid rgba(236,230,216,.55)!important;color:#ECE6D8!important}
+body.emb canvas{filter:saturate(.62) contrast(1.04)}
 
 @font-face{font-family:"KJF Sans";src:url("fonts/kjf-sans-400.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"KJF Sans";src:url("fonts/kjf-sans-500.woff2") format("woff2");font-weight:500 600;font-display:swap}
@@ -280,7 +286,7 @@ body.full #certImg{max-height:100vh;max-height:100svh;max-width:100vw;border:0;c
 <button id="skipBtn" hidden>SKIP ›</button>
 <section id="scrTitle" class="scr" aria-label="기름을 훔쳐라 시작 화면">
  <header class="thd"><img class="logo" src="img/logo_black.png" alt="A KIMJUNGSOO FILM"><div class="ttR"><span class="lab chal">Mini Game 01</span><button class="ibtn" id="muteBtn" aria-label="소리 끄기"><svg class="on" width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 5h3l4-3v12l-4-3H2z" fill="currentColor"/><path d="M12 5c1.2 1.4 1.2 4.6 0 6M14.5 3c2.2 2.6 2.2 7.4 0 10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><svg class="off" width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 5h3l4-3v12l-4-3H2z" fill="currentColor"/><path d="M12 5l5 6M17 5l-5 6" stroke="currentColor" stroke-width="1.5"/></svg></button><claude-share></claude-share><claude-comment></claude-comment></div></header>
- <figure class="tph"><img class="still0" src="img/oil_hero.jpg" alt="빈 주차장을 가로질러 파란 트럭으로 달려가는 남매, 〈기름도둑〉 스틸"><h1 class="wm" id="wm"><img src="img/oil_logo_tex.png" alt="기름도둑" width="1200" height="305"><span class="we">Oil Thief</span></h1><figcaption><span>Oil Thief, 2026</span><span>© A Kimjungsoo Film</span></figcaption></figure>
+ <figure class="tph"><img class="still0" src="img/oil_hero_v2.jpg" alt="빈 주차장을 가로질러 파란 트럭으로 달려가는 남매, 〈기름도둑〉 스틸"><h1 class="wm" id="wm"><img src="img/oil_logo_tex.png" alt="기름도둑" width="1200" height="305"><span class="we">Oil Thief</span></h1><figcaption><span>Oil Thief, 2026</span><span>© A Kimjungsoo Film</span></figcaption></figure>
  <div class="tbd">
   <div class="tinfo"><span class="lab">A Kimjungsoo Film — Mini Game 01 · <span class="nw">기름을 훔쳐라</span></span><p class="tsub">에너지를 독점한 기업 <span class="nw">‘골디락스’가</span> 국가를 대신하는 세상. 기름은 이제 돈보다 귀하다.</p></div>
   <aside class="tick"><div class="tt"><span class="lab">Steal the Oil · 3–5 min</span>영화의 오프닝 속 남매가 되어<br>트럭의 기름을 훔쳐 도주하세요.</div><div class="perf"></div><div class="bot"><button id="startBtn"><span class="t-touch">터치해서 시작</span><span class="t-key">시작하기</span><i class="t-key">Enter →</i><i class="t-touch">→</i></button><div class="tmeta lab"><span id="bestLine" hidden></span><span>Sound on</span></div></div></aside>
@@ -1642,7 +1648,7 @@ function updHUD(){
    - img/oil_logo_white.png : 흰색 — 예비(사진 위 작은 크기)
    로고를 바꿀 때는 같은 이름의 파일만 교체하면 타이틀·인증서에 함께 반영됩니다. */
 const OIL_LOGO_SRC='img/oil_logo_black.png';
-const IMG={};for(const [k,src] of [['black','img/logo_black.png'],['still','img/oil_hero.jpg'],['oil',OIL_LOGO_SRC]]){const im=new Image();im.src=src;IMG[k]=im;}
+const IMG={};for(const [k,src] of [['black','img/logo_black.png'],['still','img/oil_hero_v2.jpg'],['oil',OIL_LOGO_SRC]]){const im=new Image();im.src=src;IMG[k]=im;}
 const imgReady=im=>!im||im.complete?Promise.resolve():new Promise(r=>{im.onload=im.onerror=()=>r();});
 const C_KR='"KJF Sans","Noto Sans KR","Apple SD Gothic Neo",sans-serif',C_SANS='"Inter Tight","KJF Sans",sans-serif',C_SERIF='"Instrument Serif","KJF Serif",Georgia,serif',C_KSERIF='"KJF Serif","Noto Serif KR",Georgia,serif';
 const C_INK='#0B0B0A',C_GRAY='#7D7B76',C_LINE='#E4E3DF',C_LIVE='#E0410F';
