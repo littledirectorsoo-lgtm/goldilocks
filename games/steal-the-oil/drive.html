@@ -550,8 +550,8 @@ let carT=2;
 function updTraffic(dt){
   carT-=dt;
   if(carT<=0&&G.mode==='drive'){
-    if(DRV.kind==='arrive'){if(CAR.x<-120){if(Math.random()<.6)spawnCar(false,CAR.x+150,13);else spawnCar(true,CAR.x+70,8+Math.random()*3);}carT=2.6+Math.random()*2.2;}
-    else{if(Math.random()<.55)spawnCar(true,CAR.x-190,15);else spawnCar(false,CAR.x-130,9+Math.random()*3);carT=2.6+Math.random()*2;}}
+    if(DRV.kind==='arrive'){if(CAR.x<-120){if(Math.random()<.6)spawnCar(false,CAR.x+210,13);else spawnCar(true,CAR.x+120,10+Math.random()*4);}carT=1.8+Math.random()*1.5;}
+    else{if(Math.random()<.55)spawnCar(true,CAR.x-240,15);else spawnCar(false,CAR.x-170,11+Math.random()*4);carT=1.9+Math.random()*1.4;}}
   W3.traffic.forEach(v=>{if(!v.on)return;v.x+=Math.cos(v.dir)*v.v*dt;v.m.position.set(v.x,0,v.z);v.m.rotation.y=-v.dir;if(Math.abs(v.x-CAR.x)>260){v.on=false;v.m.visible=false;}});
 }
 
@@ -592,7 +592,7 @@ function updDrive(dt){
     if(dist(CAR.x,CAR.z,PARK.x,PARK.z)<2.6&&Math.abs(DRV.v)<2)parked();
   }else updChase(dt);
 }
-function driveCam(k){const a=VW/VH,c=Math.cos(CAR.dir),s=Math.sin(CAR.dir),B=a<1?11:10.2,H=a<1?5.6:4.7;CAM.fov=lerp(CAM.fov,baseFov()+(DRV.kind==='chase'?4:0)+clamp(Math.abs(DRV.v)/22,0,1)*7,.1);if(Math.abs(DRV.v)>16)CAM.shake=Math.max(CAM.shake,.04*(Math.abs(DRV.v)-16)/10);
+function driveCam(k){const a=VW/VH,c=Math.cos(CAR.dir),s=Math.sin(CAR.dir),B=(a<1?11:10.2)+clamp(Math.abs(DRV.v)/40,0,1)*1.2,H=a<1?5.6:4.7;CAM.fov=lerp(CAM.fov,baseFov()+(DRV.kind==='chase'?4:0)+clamp(Math.abs(DRV.v)/36,0,1)*11,.1);if(Math.abs(DRV.v)>25)CAM.shake=Math.max(CAM.shake,.05*(Math.abs(DRV.v)-25)/15);
   camTo(CAR.x-c*B,H,CAR.z-s*B,CAR.x+c*6,.9,CAR.z+s*6,k);}
 /* 주차 → 카메라가 차 위로 올라가 똑바로 내려다봄(2D 탑다운 CCTV 화면과 매치) */
 function parked(){
@@ -607,14 +607,14 @@ function parked(){
 /* chase: the patrol car follows the player's own breadcrumb trail */
 function updChase(dt){
   DRV.crT-=dt;if(DRV.crT<=0){DRV.crT=.12;DRV.crumbs.push([CAR.x,CAR.z]);}
-  if(DRV.t>2.2){let need=Math.min(DRV.gap>45?30:DRV.gap>20?24.5:23,(DRV.t-2.2)*7)*dt;
+  if(DRV.t>1.2){let need=Math.min(DRV.gap>60?58:DRV.gap>28?41:33,(DRV.t-1.2)*15)*dt;
     while(need>0&&DRV.pi<DRV.crumbs.length){const b=DRV.crumbs[DRV.pi],dx=b[0]-PCAR.x,dz=b[1]-PCAR.z,l=Math.hypot(dx,dz);if(l<=need){PCAR.x=b[0];PCAR.z=b[1];DRV.pi++;need-=l;}else{PCAR.x+=dx/l*need;PCAR.z+=dz/l*need;PCAR.dir=rotTo(PCAR.dir,Math.atan2(dz,dx),dt*4);need=0;}}}
   const C=DRV.crumbs;let g=0,px=PCAR.x,pz=PCAR.z;for(let i=DRV.pi;i<C.length;i++){g+=dist(px,pz,C[i][0],C[i][1]);px=C[i][0];pz=C[i][1];}g+=dist(px,pz,CAR.x,CAR.z);DRV.gap=g;
   W3.pcar.position.set(PCAR.x,0,PCAR.z);W3.pcar.rotation.y=-PCAR.dir;
   $('#gapF').style.transform='scaleX('+clamp(1-g/50,0,1).toFixed(3)+')';setT('#gapN',Math.max(0,Math.round(g))+'m');
   if(DRV.t>2.2)hint('경찰차를 따돌려라 · 앞차는 빈 차선으로 추월',3.4,'chase');
   if(DRV.t>3&&g<4){chaseCaught();return;}
-  if(CAR.x<-700||(DRV.t>46&&g>10))chaseWon();
+  if(CAR.x<-700||(DRV.t>34&&g>10))chaseWon();
 }
 function chaseCaught(){
   DRV.caught++;G.mode='stamp';SFX.alert&&SFX.alert();SFX.thunk();CAM.shake=.8;$('#stamp').hidden=false;DRV.v=0;
@@ -622,7 +622,7 @@ function chaseCaught(){
 }
 function chaseWon(){
   G.mode='cine';DRV.cine=0;document.body.classList.add('cine');$('#hint').hidden=true;const fx=CAR.x-42,fz=-16.4;
-  G.cineFn=(dt,t)=>{DRV.v=Math.min(24,DRV.v+4*dt);CAR.x+=Math.cos(CAR.dir)*DRV.v*dt;CAR.z=lerp(CAR.z,-21.8,dt);CAR.dir=rotTo(CAR.dir,PI,dt);placeCarX();
+  G.cineFn=(dt,t)=>{DRV.v=Math.min(34,DRV.v+5*dt);CAR.x+=Math.cos(CAR.dir)*DRV.v*dt;CAR.z=lerp(CAR.z,-21.8,dt);CAR.dir=rotTo(CAR.dir,PI,dt);placeCarX();
     PCAR.x+=Math.cos(PCAR.dir)*Math.max(0,14-t*8)*dt;W3.pcar.position.set(PCAR.x,0,PCAR.z);
     CAM.fov=baseFov();camTo(fx,.45,fz,CAR.x,.8,CAR.z,1);if(AU.c&&AU.eng)auSet(AU.eng.g.gain,Math.max(0,.2-t*.06),.2);
     if(t>2.6&&!DRV.done){DRV.done=true;$('#fade').style.transition='opacity .5s';$('#fade').style.opacity=1;setTimeout(()=>post({type:'done',caught:DRV.caught,time:(performance.now()-G.t0)/1000}),520);}};
@@ -676,16 +676,17 @@ function updSnow(dt){const a=W3.snow.geometry.attributes.position.array;for(let 
 /* ---------- loop ---------- */
 let last=0;
 function frame(ts){
-  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;G.t+=dt;
+  /* 실제 경과 시간(상한 0.2초)을 1/50초 이하로 나눠 여러 번 갱신 — 느린 폰에서도 슬로모션이 되지 않는다 */
+  const dt=clamp((ts-last)/1000||0,0,.2);last=ts;const sn=Math.max(1,Math.ceil(dt*50)),sd=dt/sn;
   try{
-    if(G.mode==='drive'){updTraffic(dt);updDrive(dt);}
-    else if(G.mode==='cine'){DRV.cine+=dt;G.cineFn(dt,DRV.cine);}
+    for(let i=0;i<sn;i++){G.t+=sd;if(G.mode==='drive'){updTraffic(sd);updDrive(sd);}else if(G.mode==='cine'){DRV.cine+=sd;G.cineFn(sd,DRV.cine);}}
+    if(typeof drvTier==='function')drvTier(dt);
     if(CAM.shake>0)CAM.shake=Math.max(0,CAM.shake-dt*1.6);
     if(hintT>0){hintT-=dt;if(hintT<=0)$('#hint').hidden=true;}
     if(W3.pl){const on=W3.pcar.visible,f=Math.sin(G.t*14)>0;W3.pl[0].intensity=on&&f?2.4:0;W3.pl[1].intensity=on&&!f?2.4:0;const u=W3.pcar.userData;if(u.lr){u.lr.visible=f;u.lb.visible=!f;}}
     if(W3.snow)updSnow(dt);
     if(W3.tail){const br=G.mode==='drive'&&driveIn().brk;for(const t of W3.tail){t.material.opacity=br?1:.55;t.scale.setScalar(br?1.1:.7);}W3.tailPool.material.opacity=br?.4:.15;}
-    if(G.mode==='drive'){const sp=clamp(Math.abs(DRV.v)/25,0,1);const nd=$('#gN');if(nd)nd.setAttribute('transform','rotate('+(-120+sp*240).toFixed(1)+' 50 50)');const ga=$('#gA');if(ga)ga.setAttribute('stroke-dasharray',(sp*209).toFixed(0)+' 400');}
+    if(G.mode==='drive'){const sp=clamp(Math.abs(DRV.v)/42,0,1);const nd=$('#gN');if(nd)nd.setAttribute('transform','rotate('+(-120+sp*240).toFixed(1)+' 50 50)');const ga=$('#gA');if(ga)ga.setAttribute('stroke-dasharray',(sp*209).toFixed(0)+' 400');}
     setT('#spd',(typeof ARC!=='undefined'&&ARC.rev?'R · ':'')+Math.round(Math.abs(DRV.v)*3.6)+' km/h');setT('#clk',hms((G.clock0||0)+(G.t0?(performance.now()-G.t0)/1000:0)));
     if(SUN){SUN.position.set(CAM.lx+W3.sunDir.x*60,W3.sunDir.y*60,CAM.lz+W3.sunDir.z*60);SUN.target.position.set(CAM.lx,0,CAM.lz);}
     applyCam();if(typeof drvRender==='function')drvRender(dt);else R3.render(SCENE,CAMERA);
@@ -742,29 +743,35 @@ function target(){return DRV.kind==='arrive'?{x:PARK.x,z:PARK.z}:{x:-700,z:-20};
 function pop(txt,sub){const p=$('#pop');p.innerHTML='<b>'+txt+'</b>'+(sub?'<small>'+sub+'</small>':'');p.hidden=false;p.style.animation='none';void p.offsetWidth;p.style.animation='';ARC.popT=1.1;}
 function bonus(sec,txt){ARC.tl+=sec;ARC.score+=sec;pop(txt,'+'+sec+'초');SFX.bonus&&SFX.bonus();try{navigator.vibrate&&navigator.vibrate(18);}catch(e){}if(DRV.kind==='chase'){ARC.slowP=Math.max(ARC.slowP,1.6);}}
 const _startDrive=startDrive;
-startDrive=function(kind){arcBuild();_startDrive(kind);ARC.on=true;ARC.rev=false;ARC.rT=0;ARC.tl=kind==='arrive'?42:50;ARC.score=0;ARC.vx=Math.cos(CAR.dir)*DRV.v;ARC.vz=Math.sin(CAR.dir)*DRV.v;ARC.y=0;ARC.vy=0;ARC.nm.clear();ARC.driftT=0;ARC.slowP=0;ARC.hitCD=0;
+startDrive=function(kind){arcBuild();_startDrive(kind);ARC.on=true;ARC.rev=false;ARC.rT=0;ARC.st=0;ARC.tl=kind==='arrive'?32:28;ARC.score=0;ARC.vx=Math.cos(CAR.dir)*DRV.v;ARC.vz=Math.sin(CAR.dir)*DRV.v;ARC.y=0;ARC.vy=0;ARC.nm.clear();ARC.driftT=0;ARC.slowP=0;ARC.hitCD=0;
   const tg=target();W3.beacon.position.set(tg.x,0,tg.z);W3.beacon.visible=true;W3.arrow.visible=true;$('#arcT').hidden=false;
   if(!document.body.classList.contains('touch'))hint('↑ 액셀 · ↓ 브레이크 · 브레이크+방향 = 드리프트 · 주황 화살표를 따라가세요',4);
   else hint('오른쪽 액셀 · 브레이크+조향 = 드리프트 · 주황 화살표를 따라가세요',4);};
 /* 아케이드 물리 */
 updDrive=function(dt){
-  DRV.t+=dt;const I=driveIn(),vmax=DRV.kind==='chase'?30:25;
-  let sp=Math.hypot(ARC.vx,ARC.vz);const fx=Math.cos(CAR.dir),fz=Math.sin(CAR.dir);let fwd=ARC.vx*fx+ARC.vz*fz;
+  DRV.t+=dt;const I=driveIn(),vmax=DRV.kind==='chase'?42:38;
+  let sp=Math.hypot(ARC.vx,ARC.vz);const fx=Math.cos(CAR.dir),fz=Math.sin(CAR.dir);let fwd=ARC.vx*fx+ARC.vz*fz;const f00=fwd;
   const air=ARC.y>.02;
   if(!air){
     /* 후진 기어: 거의 멈춘 상태에서 브레이크를 0.15초 누르면 R */
     if(I.brk&&!I.acc&&Math.abs(fwd)<.4){ARC.rT=(ARC.rT||0)+dt;if(ARC.rT>.15&&!ARC.rev){ARC.rev=true;SFX.beepR&&SFX.beepR();}}else if(!I.brk)ARC.rT=0;
     if(ARC.rev&&I.acc&&fwd>-.3)ARC.rev=false;
-    if(ARC.rev){if(I.brk)fwd=Math.max(-9,fwd-12*dt);else if(I.acc)fwd=Math.min(0,fwd+20*dt);else fwd*=1-Math.min(1,dt*1.2);ARC.bpT=(ARC.bpT||0)-dt;if(fwd<-.5&&ARC.bpT<=0){ARC.bpT=.55;SFX.beepR&&SFX.beepR();}}
-    else if(I.acc)fwd=Math.min(vmax,fwd+(fwd<0?18:13)*dt);else if(I.brk)fwd=fwd>0?Math.max(0,fwd-(I.steer?9:20)*dt):fwd;else fwd*=1-Math.min(1,dt*.35);
-    const drift=I.brk&&I.steer&&fwd>8;
-    CAR.dir+=I.steer*dt*(drift?2.9:2.2)*clamp(Math.abs(fwd)/5,0,1)*Math.sign(fwd||1);
+    if(ARC.rev){if(I.brk)fwd=Math.max(-12,fwd-16*dt);else if(I.acc)fwd=Math.min(0,fwd+32*dt);else fwd*=1-Math.min(1,dt*1.2);ARC.bpT=(ARC.bpT||0)-dt;if(fwd<-.5&&ARC.bpT<=0){ARC.bpT=.55;SFX.beepR&&SFX.beepR();}}
+    else if(I.acc)fwd=Math.min(vmax,fwd+(fwd<0?28:22*(1-.72*Math.pow(clamp(fwd/vmax,0,1),1.5)))*dt);else if(I.brk)fwd=fwd>0?Math.max(0,fwd-(I.steer?14:32)*dt):fwd;else fwd*=1-Math.min(1,dt*.35);
+    const drift=I.brk&&I.steer&&fwd>12;
+    /* 조향: 누르는 순간 확 꺾이지 않게 짧게 따라붙고, 빠를수록 둔하게(터치는 더 둔하게) */
+    const tch=document.body.classList.contains('touch');ARC.st=lerp(ARC.st||0,I.steer,1-Math.exp(-(I.steer?(tch?9:12):16)*dt));
+    const hs=lerp(1,tch?.56:.64,clamp((Math.abs(fwd)-14)/24,0,1));
+    CAR.dir+=ARC.st*dt*(drift?2.9:2.2)*hs*clamp(Math.abs(fwd)/5,0,1)*Math.sign(fwd||1);
     /* 핸들 안 잡으면 도로 방향으로 살짝 정렬(넓은 직선에서 조향 쉽게) */
-    if(!I.steer&&inRoad(CAR.x,CAR.z)&&Math.abs(fwd)>4){const rd=Math.abs(angDiff(CAR.dir,0))<PI/2?0:PI;CAR.dir=rotTo(CAR.dir,rd,dt*.35);}
+    if(!I.steer&&inRoad(CAR.x,CAR.z)&&Math.abs(fwd)>4){const rd=Math.abs(angDiff(CAR.dir,0))<PI/2?0:PI;CAR.dir=rotTo(CAR.dir,rd,dt*lerp(.35,.8,clamp((Math.abs(fwd)-14)/24,0,1)));}
     const nfx=Math.cos(CAR.dir),nfz=Math.sin(CAR.dir);
-    const grip=drift?1.4:8;const tvx=nfx*fwd,tvz=nfz*fwd;ARC.vx=lerp(ARC.vx,tvx,1-Math.exp(-grip*dt));ARC.vz=lerp(ARC.vz,tvz,1-Math.exp(-grip*dt));
+    const grip=drift?1.4:8;/* 접지력은 옆으로 미끄러지는 성분에만 — 예전엔 가속·제동에도 걸려 60fps에서 실제 힘이 설정값의 1/8이었다 */
+    {const f1=ARC.vx*nfx+ARC.vz*nfz,l0=ARC.vz*nfx-ARC.vx*nfz,dA=Math.abs(fwd)-Math.abs(f00),sg=fwd<0?-1:1,l1=l0*Math.exp(-grip*dt);let f2=f1+sg*dA;
+      if(Math.abs(l0)<Math.abs(f1)){const s1=Math.max(0,Math.hypot(ARC.vx,ARC.vz)*(drift?1-.22*dt:1)+dA);f2=sg*Math.sqrt(Math.max(0,s1*s1-l1*l1));}
+      ARC.vx=nfx*f2-nfz*l1;ARC.vz=nfz*f2+nfx*l1;}
     sp=Math.hypot(ARC.vx,ARC.vz);ARC.slip=sp>1?Math.abs(angDiff(Math.atan2(ARC.vz,ARC.vx),CAR.dir)):0;
-    if(ARC.slip>.3&&sp>9){ARC.driftT+=dt;if(Math.random()<dt*20)smoke();}else{if(ARC.driftT>.9)bonus(Math.min(3,1+Math.floor(ARC.driftT)),'DRIFT! 드리프트');ARC.driftT=0;}
+    if(ARC.slip>.3&&sp>13){ARC.driftT+=dt;if(Math.random()<dt*20)smoke();}else{if(ARC.driftT>.9)bonus(Math.min(3,1+Math.floor(ARC.driftT)),'DRIFT! 드리프트');ARC.driftT=0;}
   }
   DRV.v=ARC.vx*Math.cos(CAR.dir)+ARC.vz*Math.sin(CAR.dir);
   const px=CAR.x,pz=CAR.z;let nx=CAR.x+ARC.vx*dt,nz=CAR.z+ARC.vz*dt;
@@ -777,24 +784,24 @@ updDrive=function(dt){
   for(const k of [1.25,-1.25]){const p={x:CAR.x+c*k,z:CAR.z+s*k,r:.95};
     for(const o of COL){if(o.off||o===W3.carCol||o.walk)continue;const q={x:p.x,z:p.z,r:p.r};resolveOne(q,o);const ddx=q.x-p.x,ddz=q.z-p.z;if(ddx||ddz){CAR.x+=ddx;CAR.z+=ddz;p.x=q.x;p.z=q.z;const l=Math.hypot(ddx,ddz)||1,nX=ddx/l,nZ=ddz/l,vn=ARC.vx*nX+ARC.vz*nZ;if(vn<0){ARC.vx-=1.5*vn*nX;ARC.vz-=1.5*vn*nZ;ARC.vx*=.85;ARC.vz*=.85;arcHit(sp);}}}}
   /* 점프 */
-  if(!air){for(const bx of BUMPS){if(Math.abs(CAR.x-bx)<1.4&&inRoad(CAR.x,CAR.z)&&sp>11&&!ARC.jumped){ARC.vy=4.2+sp*.08;ARC.y=.03;ARC.jumped=bx;SFX.thunk();}}}
+  if(!air){for(const bx of BUMPS){if(Math.abs(CAR.x-bx)<1.4&&inRoad(CAR.x,CAR.z)&&sp>16&&!ARC.jumped){ARC.vy=4.1+sp*.05;ARC.y=.03;ARC.jumped=bx;SFX.thunk();}}}
   if(ARC.y>0){ARC.vy-=18*dt;ARC.y+=ARC.vy*dt;if(ARC.y<=0){ARC.y=0;ARC.vy=0;CAM.shake=.35;SFX.thunk();if(ARC.jumped){bonus(2,'JUMP! 점프');}ARC.jumped=0;}}
   /* 트래픽: 충돌 튕김 + 니어미스 */
   for(const v of W3.traffic){if(!v.on)continue;const dx=v.x-CAR.x,dz=v.z-CAR.z;
     if(Math.abs(dx)<4.2&&Math.abs(dz)<1.9){if(!v.hit){v.hit=1;ARC.vx*=.45;ARC.vz*=.45;CAR.z+=CAR.z<v.z?-.4:.4;CAM.shake=.6;SFX.horn();SFX.thunk();hint(DRV.kind==='chase'?'부딪히면 느려진다 · 빈 차선으로':'반대 차선 조심',2.2);}}
-    else{v.hit=0;if(Math.abs(dx)<3&&Math.abs(dz)<3.4&&Math.abs(dz)>=1.9&&sp>12&&!ARC.nm.has(v)){ARC.nm.add(v);bonus(2,'NEAR MISS! 아슬아슬');}}
+    else{v.hit=0;if(Math.abs(dx)<3&&Math.abs(dz)<3.4&&Math.abs(dz)>=1.9&&sp>18&&!ARC.nm.has(v)){ARC.nm.add(v);bonus(2,'NEAR MISS! 아슬아슬');}}
     if(Math.abs(dx)>30)ARC.nm.delete(v);}
   /* 전봇대 스치기 */
-  ARC.poleCD=(ARC.poleCD||0)-dt;if(CAR.z>ROADZ1-1.2&&sp>14&&ARC.poleCD<=0){const pm=((CAR.x%50)+50)%50;if(pm<2||pm>48){ARC.poleCD=1.2;bonus(1,'NEAR MISS! 전봇대');}}
+  ARC.poleCD=(ARC.poleCD||0)-dt;if(CAR.z>ROADZ1-1.2&&sp>21&&ARC.poleCD<=0){const pm=((CAR.x%50)+50)%50;if(pm<2||pm>48){ARC.poleCD=1.2;bonus(1,'NEAR MISS! 전봇대');}}
   ARC.hitCD=Math.max(0,ARC.hitCD-dt);
   placeCarX();
-  if(AU.c&&AU.eng){auSet(AU.eng.g.gain,.06+Math.abs(DRV.v)/vmax*.18,.1);auSet(AU.eng.o.frequency,38+Math.abs(DRV.v)*3.4+(ARC.slip>.3?25:0),.08);}
-  driveCam(1-Math.exp(-dt*5));
+  if(AU.c&&AU.eng){auSet(AU.eng.g.gain,.06+Math.abs(DRV.v)/vmax*.18,.1);auSet(AU.eng.o.frequency,38+Math.abs(DRV.v)*2.3+(ARC.slip>.3?25:0),.08);}
+  driveCam(1-Math.exp(-dt*6.5));
   arcHud(dt,sp);
   if(DRV.kind==='arrive'){
     W3.park.material.opacity=.3+Math.sin(G.t*5)*.15;
     if(CAR.x>-110)hint('트럭이 보이는 공터 맞은편 · 왼쪽 갓길 주황 구역에 세우기',3.4,'park');
-    if(dist(CAR.x,CAR.z,PARK.x,PARK.z)<2.8&&sp<3)parked();
+    if(dist(CAR.x,CAR.z,PARK.x,PARK.z)<3.2&&sp<4)parked();
   }else updChase(dt);
 };
 function arcHit(sp){if(ARC.hitCD>0)return;ARC.hitCD=.45;if(sp>4){CAM.shake=Math.min(.5,.1+sp*.02);SFX.thunk();}}
@@ -807,11 +814,12 @@ function arcHud(dt,sp){
   const t=Math.ceil(ARC.tl);setT('#arcN',String(t));if(ARC.rev)setT('#spd','R · '+Math.round(Math.abs(DRV.v)*3.6)+' km/h');$('#arcT').classList.toggle('low',ARC.tl<10);
   const tg=target();const d=dist(CAR.x,CAR.z,tg.x,tg.z);setT('#arcD',(DRV.kind==='arrive'?'공터까지 ':'탈출 지점까지 ')+Math.round(d)+'m');
   const ar=W3.arrow;if(ar){const cx=CAMERA.position.x,cz=CAMERA.position.z;const dirx=CAR.x-cx,dirz=CAR.z-cz,l=Math.hypot(dirx,dirz)||1;
-    ar.position.set(CAR.x+dirx/l*3.2,(ARC.y||0)+2.55,CAR.z+dirz/l*3.2);const ang=Math.atan2(tg.x-ar.position.x,tg.z-ar.position.z);ar.rotation.set(0,0,0);ar.rotateY(ang+PI);ar.rotateX(d<30?-.75:.3);ar.position.y+=Math.sin(G.t*4)*.08;ar.scale.setScalar(d<20?1.2:1.65);}
+    ar.position.set(CAR.x+dirx/l*3.2,(ARC.y||0)+3.75,CAR.z+dirz/l*3.2);const ang=Math.atan2(tg.x-ar.position.x,tg.z-ar.position.z);ar.rotation.set(0,0,0);ar.rotateY(ang+PI);ar.rotateX(d<30?-.75:.3);ar.position.y+=Math.sin(G.t*4)*.08;ar.scale.setScalar(d<30?.72:.98);const op=damp3(ar.userData.o===undefined?1:ar.userData.o,d<30?.38:1,dt);ar.userData.o=op;ar.children.forEach((c,i)=>{c.material.transparent=true;c.material.opacity=op*(i?1:.8);c.material.depthWrite=op>.95;});}
   if(W3.beacon)W3.beacon.material.uniforms.c.value.setStyle(d<30?'#ff7a3a':'#E05110');
-  const sl=$('#spdl');if(sl)sl.style.opacity=clamp((sp-15)/12,0,.55).toFixed(2);
+  const sl=$('#spdl');if(sl)sl.style.opacity=clamp((sp-22)/16,0,.55).toFixed(2);
   if(ARC.popT>0){ARC.popT-=dt;if(ARC.popT<=0)$('#pop').hidden=true;}
 }
+const damp3=(a,b,dt)=>a+(b-a)*(1-Math.exp(-5*(dt||.016)));
 /* 도주: 니어미스·드리프트로 경찰차 지연 */
 const _updChase=updChase;
 updChase=function(dt){if(ARC.slowP>0){ARC.slowP-=dt;const keep=DRV.t;DRV.t=Math.max(2.21,DRV.t);const pi=DRV.pi,x=PCAR.x,z=PCAR.z;_updChase(dt*.45);return;}_updChase(dt);};
@@ -869,8 +877,15 @@ void main(){vec2 u=v;u.x+=(sin(u.y*17.+tm*2.9)*.6+sin(u.y*5.-tm*1.3)*.4)*.0003;f
  gl_FragColor=vec4(c,1.);}`});
   c.addPass(p);DPOST.comp=c;DPOST.pass=p;drvPostSize();}catch(e){DPOST.comp=null;}}
 function drvPostSize(){if(DPOST.comp){DPOST.comp.setPixelRatio(R3.getPixelRatio());DPOST.comp.setSize(VW,VH);}}
-function drvRender(dt){if(!DPOST.comp)drvPostInit();DPOST.t+=dt||.016;if(DPOST.comp){DPOST.pass.uniforms.tm.value=DPOST.t;DPOST.comp.render();}else R3.render(SCENE,CAMERA);}
+function drvRender(dt){if(!DPOST.comp)drvPostInit();DPOST.t+=dt||.016;if(DPOST.comp&&!DPOST.off){DPOST.pass.uniforms.tm.value=DPOST.t;DPOST.comp.render();}else R3.render(SCENE,CAMERA);}
 resize=(function(o){return function(){o();drvPostSize();};})(resize);
+/* 저사양 자동 강등: 최근 프레임이 계속 느리면 한 단계씩 — 해상도 → 눈·그림자 → CRT 후처리·가로등 실시간 빛 */
+const TIER={n:3,acc:0,k:0,skip:20};
+function drvTier(dt){if(G.mode!=='drive'||document.hidden)return;if(TIER.skip>0){TIER.skip--;return;}TIER.acc+=dt;TIER.k++;if(TIER.acc<1.2)return;const ms=TIER.acc/TIER.k*1000;TIER.acc=0;TIER.k=0;TIER.ms=ms;if(ms>30&&TIER.n>0)setTier(TIER.n-1);}
+function setTier(n){TIER.n=n;TIER.skip=12;if(n<=2){R3.setPixelRatio(Math.min(Q3.dpr,n<=1?.75:1));}
+  if(n<=1){if(W3.snow)W3.snow.geometry.setDrawRange(0,500);if(SUN)SUN.castShadow=false;}
+  if(n<=0){SCENE.traverse(o=>{if(o.isPointLight&&!(W3.pl||[]).includes(o))o.visible=false;});DPOST.off=true;}
+  resize();}
 hint=function(){};
 if(typeof SFX!=='undefined'&&!SFX.beepR)SFX.beepR=function(){try{tone({f:1180,dur:.12,vol:.05,type:'square'});}catch(e){}};
 /* ---------- 2D 본 게임과 같은 차량: 덤프트럭(머스터드 캡·회색 적재함·흙/눈·은색 연료탱크·3축) / 픽업(파란 캡·회색 짐칸·빨간 말통 3개) / 경찰 SUV ---------- */
@@ -881,14 +896,14 @@ const SM=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r===undefine
 makeTruck=function(){/* 영화 고증: 파란 1톤 캡오버 화물트럭 (2D 스프라이트와 같은 발자국·방향) */const g=new THREE.Group();const S=PXM;const hw=36*S;
   for(const sy of [-62,58])for(const s of [-1,1])vwheel(g,-sy*S,s*(hw+.02),.48,.4);
   vbox(g,150*S,.32,(hw*2-20*S),-(19)*S,.72,0,SM('#16171a',.8));
-  const blue=SM('#1f4f9e',.4,.2);const cy0=-104,cy1=-50,cl=(cy1-cy0)*S,cxm=-(cy0+cy1)/2*S;
+  const PB=(c,r)=>{const m=SM(c,r,0);m.envMapIntensity=.28;return m;};const blue=PB('#0d3488',.46);const cy0=-104,cy1=-50,cl=(cy1-cy0)*S,cxm=-(cy0+cy1)/2*S;
   vbox(g,cl,1.55,hw*2-2*S,cxm,1.62,0,blue);vbox(g,cl*.86,.75,hw*2-6*S,cxm-.12,2.75,0,blue);
   const gl=SM('#121820',.06,.6);vbox(g,.06,.7,hw*2-10*S,-cy0*S+.01,2.55,0,gl);for(const s of [-1,1]){vbox(g,cl*.7,.55,.04,cxm,2.6,s*(hw-.02),gl);vbox(g,cl*.85,.1,.03,cxm,1.55,s*(hw+.001),new THREE.MeshBasicMaterial({color:'#e9ecef'}));}
   for(const s of [-1,1]){vbox(g,.08,.2,.3,-cy0*S+.03,1.15,s*(hw-.35),new THREE.MeshBasicMaterial({color:'#efe7d0'}));vbox(g,.2,.32,.06,-(cy0+6)*S,2.7,s*(hw+.32),SM('#151515',.6));}
   vbox(g,.12,.3,hw*2,-cy0*S+.05,.82,0,SM('#1d2328',.6));
-  const by0=-46,by1=98,bl=(by1-by0)*S,bx=-(by0+by1)/2*S;const bed=SM('#4a5058',.75,.2),side=SM('#22457e',.5,.2);
-  vbox(g,bl,.12,hw*2,bx,1.05,0,bed);for(const s of [-1,1])vbox(g,bl,.45,.08,bx,1.33,s*(hw-.04),side);vbox(g,.08,.45,hw*2,bx-bl/2,1.33,0,side);vbox(g,.1,.9,hw*2,bx+bl/2,1.55,0,SM('#1d2f4c',.5,.3));
-  {const fr=SM('#2a3a52',.45,.5);for(const fx of [bx-bl/2+.08,bx+bl/2-.08])for(const s of [-1,1])vbox(g,.07,1.5,.07,fx,1.85,s*(hw-.06),fr);for(const s of [-1,1])vbox(g,bl,.07,.07,bx,2.6,s*(hw-.06),fr);for(const fx of [bx-bl/2+.08,bx,bx+bl/2-.08])vbox(g,.07,.07,hw*2-.1,fx,2.6,0,fr);}
+  const by0=-46,by1=98,bl=(by1-by0)*S,bx=-(by0+by1)/2*S;const bed=PB('#262b33',.85),side=PB('#0f3076',.55);
+  vbox(g,bl,.12,hw*2,bx,1.05,0,bed);for(const s of [-1,1])vbox(g,bl,.45,.08,bx,1.33,s*(hw-.04),side);vbox(g,.08,.45,hw*2,bx-bl/2,1.33,0,side);vbox(g,.1,.9,hw*2,bx+bl/2,1.55,0,PB('#0e2a66',.55));
+  {const fr=PB('#16294a',.6);for(const fx of [bx-bl/2+.08,bx+bl/2-.08])for(const s of [-1,1])vbox(g,.07,1.5,.07,fx,1.85,s*(hw-.06),fr);for(const s of [-1,1])vbox(g,bl,.07,.07,bx,2.6,s*(hw-.06),fr);for(const fx of [bx-bl/2+.08,bx,bx+bl/2-.08])vbox(g,.07,.07,hw*2-.1,fx,2.6,0,fr);}
   for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(.34,.44,.24),SM('#dcd8cc',.6));c.position.set(bx+bl/2-.5-i*.42,1.33,-hw+.5+(i%2)*.3);c.castShadow=true;g.add(c);}
   const tk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,44*S,18),SM('#8d9296',.35,.7));tk.rotation.z=PI/2;tk.position.set(18*S,.75,(hw+.1));tk.castShadow=true;g.add(tk);
   for(const s of [-1,1])vbox(g,.08,.14,.2,-by1*S-.02,1.0,s*(hw-.3),new THREE.MeshBasicMaterial({color:'#7a1a14'}));
