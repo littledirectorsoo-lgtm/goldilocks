@@ -102,10 +102,13 @@ claude-share,claude-comment{--claude-height:38px;--claude-radius:0;--claude-colo
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}#flash.on{opacity:.85;transition:none}
 #frames{position:absolute;inset:0}#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+body.col #frames{background:radial-gradient(ellipse 60% 90% at 50% 50%,#12161f,#05060a 75%)}body.col #frames iframe{box-shadow:0 0 0 1px #ece6d81f,0 0 80px #000}
+.ort{display:inline-block;vertical-align:-3px;margin-left:8px;border:1.6px solid currentColor;border-radius:3px;opacity:.75}.ort.v{width:10px;height:17px}.ort.h{width:17px;height:10px;vertical-align:0}
 #clipSkip{position:absolute;right:var(--gr);bottom:calc(var(--gb) + 8px);height:40px;padding:0 14px;background:rgba(8,8,7,.5);border:1px solid rgba(255,255,255,.35);font:500 12px/1 var(--sans);letter-spacing:.14em;color:#fff;z-index:6}
 #clipTag{position:absolute;left:var(--gl);bottom:calc(var(--gb) + 14px);font:500 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75);z-index:6}
 #exitBtn{position:absolute;z-index:8;right:var(--gr);top:calc(var(--gt) + 0px);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(8,7,6,.5);border:2px solid rgba(236,230,216,.5);color:#ECE6D8;font:700 22px/1 var(--sans);box-shadow:0 3px 10px rgba(0,0,0,.4)}
 body.inframe #exitBtn{top:calc(var(--gt) + 64px);right:calc(var(--gr) + 2px)}
+@media (max-aspect-ratio:62/100){body.inframe #exitBtn{top:calc(var(--gt) + 104px)}}
 /* ---------- HUD (2D 게임 OSD 스타일) ---------- */
 #hud{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s;z-index:5}
 body.play #hud{opacity:1;visibility:visible;transition:opacity .4s}
@@ -440,11 +443,15 @@ $('#muteBtn').addEventListener('click',e=>{e.stopPropagation();auInit();auMute(!
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.scene&&document.body.classList.contains('play')&&!G.paused)togglePause(true);if(AU.c){if(document.hidden)AU.c.suspend().catch(()=>{});else AU.c.resume().catch(()=>{});}});
 /* ================= 03 EP.01 「트럭」 — 영화 조각 → 3D 도착 운전 → 기존 2D 게임(탑다운 CCTV) → 3D 추격 → 타이틀 조각 ================= */
 const FR={ready:{},wait:{}};
-function frameEl(name){let f=$('#fr_'+name);if(!f){f=document.createElement('iframe');f.id='fr_'+name;f.setAttribute('allow','fullscreen; autoplay; screen-orientation');f.allowFullscreen=true;f.title={drive:'3D 운전',ep1:'트럭 잠입',ep2:'편의점 2.5D',ep3:'주유소 2.5D'}[name]||name;f.src=name+'.html';f.setAttribute('allow','autoplay; fullscreen');f.hidden=true;FR.ready[name]=false;$('#frames').appendChild(f);}return f;}
+function frameEl(name){let f=$('#fr_'+name);if(!f){f=document.createElement('iframe');f.id='fr_'+name;f.setAttribute('allow','fullscreen; autoplay; screen-orientation');f.allowFullscreen=true;f.title={drive:'3D 운전',ep1:'트럭 잠입',ep2:'편의점 2.5D',ep3:'주유소 2.5D'}[name]||name;f.src=name+'.html';f.setAttribute('allow','autoplay; fullscreen');f.hidden=true;FR.ready[name]=false;$('#frames').appendChild(f);fitCol();}return f;}
+/* EP.01 은 처음부터 끝까지 세로. 가로 화면·PC 에서는 가운데에 세로로 놓고 양옆은 어둡게. 낮은 가로 화면(휴대폰)에서는 통째로 줄여 단추까지 다 보이게 */
+function fitCol(){const W=innerWidth,H=innerHeight;for(const n of ['ep1','drive']){const f=$('#fr_'+n);if(!f)continue;const s=f.style;if(W<=H*.62){s.width=s.height='100%';s.left=s.top='0';s.transform='';continue;}const h=Math.max(H,694),w=Math.round(h*.5625),k=H/h;s.width=w+'px';s.height=h+'px';s.left=((W-w*k)/2).toFixed(1)+'px';s.top='0';s.transformOrigin='0 0';s.transform=k<1?'scale('+k.toFixed(4)+')':'';}
+ document.body.classList.toggle('col',W>H*.62&&!!document.querySelector('#fr_ep1:not([hidden]),#fr_drive:not([hidden])'));}
+addEventListener('resize',fitCol);
 function dropFrame(name){const f=$('#fr_'+name);if(f){f.remove();}FR.ready[name]=false;}
 function whenReady(name,fn,tmo){const f=frameEl(name);if(FR.ready[name]){fn(true);return;}let done=false;const go=ok=>{if(done)return;done=true;fn(ok);};FR.wait[name]=go;setTimeout(()=>go(false),tmo||15000);}
-function showFrame(name){for(const f of document.querySelectorAll('#frames iframe'))f.hidden=f.id!=='fr_'+name;const f=$('#fr_'+name);document.body.classList.add('inframe');$('#exitBtn').hidden=false;setTimeout(()=>{try{f.focus();f.contentWindow.focus();}catch(e){}},50);return f;}
-function hideFrames(){for(const f of document.querySelectorAll('#frames iframe'))f.hidden=true;document.body.classList.remove('inframe');}
+function showFrame(name){for(const f of document.querySelectorAll('#frames iframe'))f.hidden=f.id!=='fr_'+name;const f=$('#fr_'+name);document.body.classList.add('inframe');fitCol();$('#exitBtn').hidden=false;setTimeout(()=>{try{f.focus();f.contentWindow.focus();}catch(e){}},50);return f;}
+function hideFrames(){for(const f of document.querySelectorAll('#frames iframe'))f.hidden=true;document.body.classList.remove('inframe','col');}
 addEventListener('message',e=>{const d=e.data||{};if(!d||!d.src)return;const f=$('#fr_'+d.src);if(!f||e.source!==f.contentWindow)return;
   if(d.type==='ready'){FR.ready[d.src]=true;if(FR.wait[d.src]){const w=FR.wait[d.src];FR.wait[d.src]=null;w(true);}try{f.contentWindow.postMessage({cmd:'mute',on:AU.on},'*');}catch(_){}}
   if(d.type==='sound'){auMute(!!d.on);return;}
@@ -526,7 +533,7 @@ function showEp(focusN){
   for(const e of EPS){const r=REC.ep[e.n],lock=!unlocked(e.n),li=document.createElement('li');li.className='ep'+(lock?' lock':'');
     li.innerHTML='<figure><img alt=""><span></span></figure><div class="eb"><h3></h3><p></p><div class="er"><span class="rec"></span></div></div>';
     li.querySelector('img').src=e.img;li.querySelector('img').alt=e.k+' '+e.t+' 영화 장면';li.querySelector('figure span').textContent=e.k+' · '+e.who;
-    const h=li.querySelector('h3');h.textContent=e.t;const em=document.createElement('em');em.textContent=e.en;h.appendChild(em);li.querySelector('p').textContent=e.d;
+    const h=li.querySelector('h3');h.textContent=e.t;const em=document.createElement('em');em.textContent=e.en;h.appendChild(em);const ot=document.createElement('i');ot.className='ort '+(e.n===1?'v':'h');ot.setAttribute('aria-label',e.n===1?'세로 화면':'가로 화면');h.appendChild(ot);li.querySelector('p').textContent=e.d;
     li.querySelector('.rec').textContent=lock?'이전 에피소드를 먼저':r?'클리어 · '+fmt(r.time)+' · 들킴 '+r.caught+'회':'';
     const b=document.createElement('button');b.className='btn'+(!lock&&!r&&(focusN===e.n||!focusN)?' ink':'');b.innerHTML='<span></span><i>Play</i>';b.firstChild.textContent=lock?'잠김':r?'다시 하기':'시작';b.disabled=lock;
     b.addEventListener('click',()=>{auInit();e.start();});li.querySelector('.er').prepend(b);ul.appendChild(li);}
