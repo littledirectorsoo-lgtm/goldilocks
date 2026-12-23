@@ -72,7 +72,7 @@ body.cine #lb1,body.cine #lb2{height:9vh}
 <div id="meters"><span id="gauge"><svg viewBox="0 0 100 100" width="74" height="74" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="rgba(11,11,10,.55)" stroke="rgba(236,230,216,.25)" stroke-width="2"/><path d="M18.9 68A36 36 0 1 1 81.1 68" fill="none" stroke="rgba(236,230,216,.18)" stroke-width="6" stroke-linecap="round"/><path id="gA" d="M18.9 68A36 36 0 1 1 81.1 68" fill="none" stroke="#E05110" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 400"/><line id="gN" x1="50" y1="50" x2="50" y2="20" stroke="#ECE6D8" stroke-width="3" stroke-linecap="round" transform="rotate(-120 50 50)"/><circle cx="50" cy="50" r="4" fill="#ECE6D8"/></svg><span id="spd">0 km/h</span></span><span id="gapW" hidden><span>경찰차</span><i id="gapB"><i id="gapF"></i></i><span id="gapN">40m</span></span></div>
 <div id="hint" hidden></div></div>
 <div id="keys"><b>↑·W</b> 액셀 · <b>↓·S</b> 브레이크 · <b>←→·AD</b> 조향</div>
-<div id="ctl"><button class="tb" id="bL" aria-label="왼쪽으로 핸들"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M21 7L11 17l10 10" fill="none" stroke="#ECE6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>왼쪽</span></button><button class="tb" id="bR" aria-label="오른쪽으로 핸들"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M13 7l10 10-10 10" fill="none" stroke="#ECE6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>오른쪽</span></button><button class="tb" id="bB" aria-label="브레이크"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="6" y="11" width="22" height="13" rx="3" fill="none" stroke="#ECE6D8" stroke-width="2.6"/><path d="M10 15.5h14M10 19.5h14" stroke="#ECE6D8" stroke-width="2" stroke-linecap="round"/><path d="M17 24v6" stroke="#ECE6D8" stroke-width="2.6"/></svg><span>브레이크</span></button><button class="tb" id="bA" aria-label="액셀"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="11" y="4" width="12" height="21" rx="3" fill="#ECE6D8"/><path d="M13.5 8.5h7M13.5 12.5h7M13.5 16.5h7M13.5 20.5h7" stroke="#B8400A" stroke-width="1.6" stroke-linecap="round"/><path d="M17 25v6" stroke="#ECE6D8" stroke-width="2.6"/></svg><span>액셀</span></button></div>
+<div id="ctl"><button class="tb" id="bL" aria-label="왼쪽으로 핸들"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M21 7L11 17l10 10" fill="none" stroke="#ECE6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>왼쪽</span></button><button class="tb" id="bR" aria-label="오른쪽으로 핸들"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M13 7l10 10-10 10" fill="none" stroke="#ECE6D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>오른쪽</span></button><button class="tb" id="bB" aria-label="브레이크"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="6" y="11" width="22" height="13" rx="3" fill="none" stroke="#ECE6D8" stroke-width="2.6"/><path d="M10 15.5h14M10 19.5h14" stroke="#ECE6D8" stroke-width="2" stroke-linecap="round"/><path d="M17 24v6" stroke="#ECE6D8" stroke-width="2.6"/></svg><span>브레이크·R</span></button><button class="tb" id="bA" aria-label="액셀"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="11" y="4" width="12" height="21" rx="3" fill="#ECE6D8"/><path d="M13.5 8.5h7M13.5 12.5h7M13.5 16.5h7M13.5 20.5h7" stroke="#B8400A" stroke-width="1.6" stroke-linecap="round"/><path d="M17 25v6" stroke="#ECE6D8" stroke-width="2.6"/></svg><span>액셀</span></button></div>
 <div id="stamp" hidden><div><h2>들켰다</h2><p id="stampW">경찰차에 따라잡혔다</p></div></div>
 <div id="lb1"></div><div id="lb2"></div><div id="fade"></div>
 <script src="lib/three.min.js"></script>
@@ -96,7 +96,7 @@ function setT(id,v){const el=typeof id==='string'?$(id):id;if(el&&el._v!==v){el.
 function hms(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/3600)%24).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 const ROADZ=[-24,-16];
 const APRON={x0:-46,x1:46,z0:-15.4,z1:24};
-const TRUCK={x:14,z:-6,dir:0,L:5.0,W:1.8};
+const TRUCK={x:14,z:-5.6,dir:PI,L:8.6,W:2.9};   /* = 2D 덤프트럭 (795,430)·앞이 +y → 3D -x, 크기 200x72px ÷ 22.5px/m */
 const CAR={x:-26,z:14,dir:-PI/2,L:4.6,W:1.9};
 const CCTV={x:20.2,y:6.6,z:-12.6,base:2.5,amp:.62,a:2.5,half:.27,range:27};
 const BBOX={x:16.35,y:1.86,z:-6,a:0,half:.62,range:17};
@@ -686,7 +686,7 @@ function frame(ts){
     if(W3.snow)updSnow(dt);
     if(W3.tail){const br=G.mode==='drive'&&driveIn().brk;for(const t of W3.tail){t.material.opacity=br?1:.55;t.scale.setScalar(br?1.1:.7);}W3.tailPool.material.opacity=br?.4:.15;}
     if(G.mode==='drive'){const sp=clamp(Math.abs(DRV.v)/25,0,1);const nd=$('#gN');if(nd)nd.setAttribute('transform','rotate('+(-120+sp*240).toFixed(1)+' 50 50)');const ga=$('#gA');if(ga)ga.setAttribute('stroke-dasharray',(sp*209).toFixed(0)+' 400');}
-    setT('#spd',Math.round(Math.abs(DRV.v)*3.6)+' km/h');setT('#clk',hms((G.clock0||0)+(G.t0?(performance.now()-G.t0)/1000:0)));
+    setT('#spd',(typeof ARC!=='undefined'&&ARC.rev?'R · ':'')+Math.round(Math.abs(DRV.v)*3.6)+' km/h');setT('#clk',hms((G.clock0||0)+(G.t0?(performance.now()-G.t0)/1000:0)));
     if(SUN){SUN.position.set(CAM.lx+W3.sunDir.x*60,W3.sunDir.y*60,CAM.lz+W3.sunDir.z*60);SUN.target.position.set(CAM.lx,0,CAM.lz);}
     applyCam();if(typeof drvRender==='function')drvRender(dt);else R3.render(SCENE,CAMERA);
   }catch(e){console.error(e);}
@@ -729,7 +729,7 @@ function arcBuild(){
   for(const z of [-24.1,-16.0]){const g2=rg.clone();g2.translate(-600,.011,z);const m2=new THREE.Mesh(g2,new THREE.MeshLambertMaterial({color:'#5a5c60',map:t}));m2.receiveShadow=true;SCENE.add(m2);}
   /* 차 디테일: 범퍼·번호판·뒷유리·사이드미러 */
   {const bm=new THREE.MeshStandardMaterial({color:'#18191c',roughness:.6}),pl=new THREE.MeshBasicMaterial({color:'#e8e6dc'}),gl=new THREE.MeshStandardMaterial({color:'#121820',roughness:.05,metalness:.7});
-   for(const c of [W3.car,W3.pcar,...W3.traffic.map(t=>t.m)]){for(const x of [2.27,-2.27]){const bb=new THREE.Mesh(new THREE.BoxGeometry(.14,.2,1.86),bm);bb.position.set(x,.42,0);c.add(bb);const p=new THREE.Mesh(new THREE.PlaneGeometry(.5,.13),pl);p.position.set(x*1.03,.5,0);p.rotation.y=x>0?PI/2:-PI/2;c.add(p);}
+   for(const c of [...W3.traffic.map(t=>t.m)]){for(const x of [2.27,-2.27]){const bb=new THREE.Mesh(new THREE.BoxGeometry(.14,.2,1.86),bm);bb.position.set(x,.42,0);c.add(bb);const p=new THREE.Mesh(new THREE.PlaneGeometry(.5,.13),pl);p.position.set(x*1.03,.5,0);p.rotation.y=x>0?PI/2:-PI/2;c.add(p);}
      const rg=new THREE.Mesh(new THREE.PlaneGeometry(.6,1.6),gl);rg.position.set(-1.78,1.22,0);rg.rotation.set(0,-PI/2,0);rg.rotateX(-.55);c.add(rg);
      for(const z of [-.98,.98]){const mr=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.14),bm);mr.position.set(.7,1.02,z);c.add(mr);}}}
   /* 차선 넓힘: 옛 가장자리선 덮고 바깥으로 새 가장자리선 + 눈 쌓인 갓길 둔덕 */
@@ -742,7 +742,7 @@ function target(){return DRV.kind==='arrive'?{x:PARK.x,z:PARK.z}:{x:-700,z:-20};
 function pop(txt,sub){const p=$('#pop');p.innerHTML='<b>'+txt+'</b>'+(sub?'<small>'+sub+'</small>':'');p.hidden=false;p.style.animation='none';void p.offsetWidth;p.style.animation='';ARC.popT=1.1;}
 function bonus(sec,txt){ARC.tl+=sec;ARC.score+=sec;pop(txt,'+'+sec+'초');SFX.bonus&&SFX.bonus();try{navigator.vibrate&&navigator.vibrate(18);}catch(e){}if(DRV.kind==='chase'){ARC.slowP=Math.max(ARC.slowP,1.6);}}
 const _startDrive=startDrive;
-startDrive=function(kind){arcBuild();_startDrive(kind);ARC.on=true;ARC.tl=kind==='arrive'?42:50;ARC.score=0;ARC.vx=Math.cos(CAR.dir)*DRV.v;ARC.vz=Math.sin(CAR.dir)*DRV.v;ARC.y=0;ARC.vy=0;ARC.nm.clear();ARC.driftT=0;ARC.slowP=0;ARC.hitCD=0;
+startDrive=function(kind){arcBuild();_startDrive(kind);ARC.on=true;ARC.rev=false;ARC.rT=0;ARC.tl=kind==='arrive'?42:50;ARC.score=0;ARC.vx=Math.cos(CAR.dir)*DRV.v;ARC.vz=Math.sin(CAR.dir)*DRV.v;ARC.y=0;ARC.vy=0;ARC.nm.clear();ARC.driftT=0;ARC.slowP=0;ARC.hitCD=0;
   const tg=target();W3.beacon.position.set(tg.x,0,tg.z);W3.beacon.visible=true;W3.arrow.visible=true;$('#arcT').hidden=false;
   if(!document.body.classList.contains('touch'))hint('↑ 액셀 · ↓ 브레이크 · 브레이크+방향 = 드리프트 · 주황 화살표를 따라가세요',4);
   else hint('오른쪽 액셀 · 브레이크+조향 = 드리프트 · 주황 화살표를 따라가세요',4);};
@@ -752,7 +752,11 @@ updDrive=function(dt){
   let sp=Math.hypot(ARC.vx,ARC.vz);const fx=Math.cos(CAR.dir),fz=Math.sin(CAR.dir);let fwd=ARC.vx*fx+ARC.vz*fz;
   const air=ARC.y>.02;
   if(!air){
-    if(I.acc)fwd=Math.min(vmax,fwd+(fwd<0?18:13)*dt);else if(I.brk)fwd=fwd>0?Math.max(0,fwd-(I.steer?9:20)*dt):Math.max(-5,fwd-6*dt);else fwd*=1-Math.min(1,dt*.35);
+    /* 후진 기어: 거의 멈춘 상태에서 브레이크를 0.15초 누르면 R */
+    if(I.brk&&!I.acc&&Math.abs(fwd)<.4){ARC.rT=(ARC.rT||0)+dt;if(ARC.rT>.15&&!ARC.rev){ARC.rev=true;SFX.beepR&&SFX.beepR();}}else if(!I.brk)ARC.rT=0;
+    if(ARC.rev&&I.acc&&fwd>-.3)ARC.rev=false;
+    if(ARC.rev){if(I.brk)fwd=Math.max(-9,fwd-12*dt);else if(I.acc)fwd=Math.min(0,fwd+20*dt);else fwd*=1-Math.min(1,dt*1.2);ARC.bpT=(ARC.bpT||0)-dt;if(fwd<-.5&&ARC.bpT<=0){ARC.bpT=.55;SFX.beepR&&SFX.beepR();}}
+    else if(I.acc)fwd=Math.min(vmax,fwd+(fwd<0?18:13)*dt);else if(I.brk)fwd=fwd>0?Math.max(0,fwd-(I.steer?9:20)*dt):fwd;else fwd*=1-Math.min(1,dt*.35);
     const drift=I.brk&&I.steer&&fwd>8;
     CAR.dir+=I.steer*dt*(drift?2.9:2.2)*clamp(Math.abs(fwd)/5,0,1)*Math.sign(fwd||1);
     /* 핸들 안 잡으면 도로 방향으로 살짝 정렬(넓은 직선에서 조향 쉽게) */
@@ -800,10 +804,10 @@ placeCarX=function(){W3.car.position.set(CAR.x,ARC.y||0,CAR.z);W3.car.rotation.y
 /* HUD: 큰 카운트다운·남은 거리·화살표·스피드 라인·팝업 */
 function arcHud(dt,sp){
   if(G.mode==='drive'){ARC.tl=Math.max(0,ARC.tl-dt);if(ARC.tl<=0&&!ARC.over){ARC.over=1;pop('TIME OVER','보너스 없이 계속');}}
-  const t=Math.ceil(ARC.tl);setT('#arcN',String(t));$('#arcT').classList.toggle('low',ARC.tl<10);
+  const t=Math.ceil(ARC.tl);setT('#arcN',String(t));if(ARC.rev)setT('#spd','R · '+Math.round(Math.abs(DRV.v)*3.6)+' km/h');$('#arcT').classList.toggle('low',ARC.tl<10);
   const tg=target();const d=dist(CAR.x,CAR.z,tg.x,tg.z);setT('#arcD',(DRV.kind==='arrive'?'공터까지 ':'탈출 지점까지 ')+Math.round(d)+'m');
   const ar=W3.arrow;if(ar){const cx=CAMERA.position.x,cz=CAMERA.position.z;const dirx=CAR.x-cx,dirz=CAR.z-cz,l=Math.hypot(dirx,dirz)||1;
-    ar.position.set(CAR.x+dirx/l*3.2,(ARC.y||0)+2.55,CAR.z+dirz/l*3.2);const ang=Math.atan2(tg.x-ar.position.x,tg.z-ar.position.z);ar.rotation.set(0,0,0);ar.rotateY(ang);ar.rotateX(.35);ar.position.y+=Math.sin(G.t*4)*.08;ar.scale.setScalar(d<20?1.2:1.65);}
+    ar.position.set(CAR.x+dirx/l*3.2,(ARC.y||0)+2.55,CAR.z+dirz/l*3.2);const ang=Math.atan2(tg.x-ar.position.x,tg.z-ar.position.z);ar.rotation.set(0,0,0);ar.rotateY(ang+PI);ar.rotateX(d<30?-.75:.3);ar.position.y+=Math.sin(G.t*4)*.08;ar.scale.setScalar(d<20?1.2:1.65);}
   if(W3.beacon)W3.beacon.material.uniforms.c.value.setStyle(d<30?'#ff7a3a':'#E05110');
   const sl=$('#spdl');if(sl)sl.style.opacity=clamp((sp-15)/12,0,.55).toFixed(2);
   if(ARC.popT>0){ARC.popT-=dt;if(ARC.popT<=0)$('#pop').hidden=true;}
@@ -868,6 +872,43 @@ function drvPostSize(){if(DPOST.comp){DPOST.comp.setPixelRatio(R3.getPixelRatio(
 function drvRender(dt){if(!DPOST.comp)drvPostInit();DPOST.t+=dt||.016;if(DPOST.comp){DPOST.pass.uniforms.tm.value=DPOST.t;DPOST.comp.render();}else R3.render(SCENE,CAMERA);}
 resize=(function(o){return function(){o();drvPostSize();};})(resize);
 hint=function(){};
+if(typeof SFX!=='undefined'&&!SFX.beepR)SFX.beepR=function(){try{tone({f:1180,dur:.12,vol:.05,type:'square'});}catch(e){}};
+/* ---------- 2D 본 게임과 같은 차량: 덤프트럭(머스터드 캡·회색 적재함·흙/눈·은색 연료탱크·3축) / 픽업(파란 캡·회색 짐칸·빨간 말통 3개) / 경찰 SUV ---------- */
+const PXM=1/22.5;   /* 2D px → m, 스프라이트 (sx,sy) → 모델 (x=-sy, z=sx) */
+function vbox(g,w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
+function vwheel(g,x,z,r,w){const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,18),new THREE.MeshStandardMaterial({color:'#111214',roughness:.85}));t.rotation.x=PI/2;t.position.set(x,r,z);t.castShadow=true;g.add(t);const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.5,r*.5,w+.02,12),new THREE.MeshStandardMaterial({color:'#7c8084',roughness:.4,metalness:.6}));h.rotation.x=PI/2;h.position.copy(t.position);g.add(h);}
+const SM=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?.7:r,metalness:m||0});
+makeTruck=function(){const g=new THREE.Group();const S=PXM;const hw=36*S;
+  for(const sy of [-70,43,73])for(const s of [-1,1])vwheel(g,-sy*S,s*(hw+.05),.5,.42);
+  vbox(g,158*S,.35,(hw*2-18*S),-(19)*S,.75,0,SM('#18181a',.8));
+  const cab=SM('#c08a3a',.55,.1);vbox(g,54*S,1.7,hw*2-2*S,72*S,1.85,0,cab);vbox(g,48*S,.7,hw*2-8*S,74*S,3.0,0,cab);
+  const gl=SM('#121820',.08,.6);vbox(g,.06,.55,hw*2-10*S,99*S+.02,2.75,0,gl);for(const s of [-1,1])vbox(g,40*S,.5,.04,74*S,2.8,s*(hw-.02),gl);
+  for(const s of [-1,1]){vbox(g,.08,.22,.14,99*S+.04,1.5,s*(hw-.25),new THREE.MeshBasicMaterial({color:'#efe7d0'}));vbox(g,.2,.3,.06,93*S,2.9,s*(hw+.3),SM('#151515',.6));}
+  const bedM=SM('#56524b',.75,.15);const bl=132*S,bx=-32*S;vbox(g,bl,.18,hw*2,bx,1.05,0,bedM);for(const s of [-1,1])vbox(g,bl,1.05,.1,bx,1.6,s*(hw-.05),bedM);vbox(g,.1,1.05,hw*2,bx-bl/2,1.6,0,bedM);vbox(g,.12,1.3,hw*2,bx+bl/2,1.72,0,bedM);
+  const dirt=new THREE.Mesh(new THREE.SphereGeometry(1,20,10,0,TAU,0,PI/2),SM('#7a6c58',.95));dirt.scale.set(bl*.46,.55,hw*.9);dirt.position.set(bx,1.15,0);g.add(dirt);
+  const snow=new THREE.Mesh(new THREE.SphereGeometry(1,20,10,0,TAU,0,PI/2),SM('#e6eaf0',.9));snow.scale.set(bl*.38,.5,hw*.72);snow.position.set(bx-.2,1.22,0);g.add(snow);
+  const tk=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,44*S,18),SM('#cfd3d6',.25,.8));tk.rotation.z=PI/2;tk.position.set(18*S,.85,(hw+.12));tk.castShadow=true;g.add(tk);
+  vbox(g,28*S,.4,.3,20*S,.85,-(hw+.12),SM('#2b2d2f',.6));
+  return g;};
+const _makeCar=makeCar;
+makeCar=function(color,police){
+  if(color==='#3a3e44'){const g=new THREE.Group();const S=PXM,hw=27*S;
+    for(const sy of [-40,37])for(const s of [-1,1])vwheel(g,-sy*S,s*(hw-.05),.36,.3);
+    const blue=SM('#56769a',.35,.35);vbox(g,44*S,.75,hw*2,37*S,.9,0,blue);vbox(g,30*S,.55,hw*2-.12,33*S,1.55,0,blue);
+    const gl=SM('#121820',.06,.6);vbox(g,.05,.42,hw*2-.2,46*S,1.55,0,gl);vbox(g,.05,.38,hw*2-.2,19*S,1.55,0,gl);for(const s of [-1,1])vbox(g,26*S,.38,.04,33*S,1.55,s*(hw-.04),gl);
+    const bed=SM('#5a5e62',.6,.2);const bl=72*S,bx=-22*S;vbox(g,bl,.15,hw*2,bx,.62,0,SM('#393d41',.7));for(const s of [-1,1])vbox(g,bl,.5,.08,bx,.95,s*(hw-.04),bed);vbox(g,.08,.5,hw*2,bx-bl/2,.95,0,bed);
+    for(const [sx,sy] of [[-17,33],[-6,33],[15,29]]){vbox(g,.36,.42,.22,-sy*S,.92,sx*S,SM('#8e2a1f',.5));vbox(g,.06,.06,.06,-sy*S-.12,1.15,sx*S,SM('#191919',.6));}
+    const tire=new THREE.Mesh(new THREE.TorusGeometry(.28,.1,8,18),SM('#111',.8));tire.rotation.x=PI/2;tire.position.set(-6*S,.78,14*S);g.add(tire);
+    const hose=new THREE.Mesh(new THREE.TorusGeometry(.17,.03,6,16),SM('#8b7a52',.7));hose.rotation.x=PI/2;hose.position.set(-8*S,.74,-15*S);g.add(hose);
+    for(const s of [-1,1]){vbox(g,.06,.12,.3,59*S,.85,s*(hw-.3),new THREE.MeshBasicMaterial({color:'#e6e0cf'}));vbox(g,.06,.12,.26,-59*S,.85,s*(hw-.3),new THREE.MeshBasicMaterial({color:'#7a1a14'}));vbox(g,.18,.12,.12,50*S,1.45,s*(hw+.12),SM('#15171a',.6));}
+    return g;}
+  if(police){const g=new THREE.Group();const S=PXM,hw=24*S,hl=50*S;
+    for(const sy of [-33,30])for(const s of [-1,1])vwheel(g,-sy*S,s*(hw-.05),.36,.28);
+    const body=SM('#1b2026',.35,.45);vbox(g,hl*2,.9,hw*2,0,.95,0,body);vbox(g,hl*1.25,.6,hw*2-.1,-.2,1.7,0,body);
+    const gl=SM('#0a0e12',.06,.6);vbox(g,.05,.45,hw*2-.2,.58,1.7,0,gl);for(const s of [-1,1])vbox(g,hl*1.1,.42,.04,-.2,1.72,s*(hw-.04),gl);
+    const r=new THREE.Mesh(new THREE.BoxGeometry(.26,.13,.5),new THREE.MeshBasicMaterial({color:'#ff2a22'})),bl=new THREE.Mesh(new THREE.BoxGeometry(.26,.13,.5),new THREE.MeshBasicMaterial({color:'#2a5bff'}));r.position.set(.2,2.08,-.28);bl.position.set(.2,2.08,.28);g.add(r,bl);g.userData.lr=r;g.userData.lb=bl;
+    return g;}
+  return _makeCar(color,police);};
 try{boot();}catch(e){console.error(e);noGL('3D 초기화 오류');}
 </script>
 </body></html>
