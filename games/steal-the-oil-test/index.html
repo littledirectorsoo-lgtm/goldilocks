@@ -309,7 +309,7 @@ const REC=LS.get('oilfmv.v1')||{ep:{},nick:''};function saveRec(){LS.set('oilfmv
 const G={scene:null,paused:false,t:0,upd:null,draw:null,runId:0};
 
 /* ---------- audio: 원본 소리 없이 전부 WebAudio 합성 ---------- */
-const AU={c:null,on:LS.get('oilthief.mute')!==true};
+const AU={c:null,on:LS.get('oilthief.snd0')!==true};
 function auInit(){
   if(AU.c){if(AU.c.state!=='running')AU.c.resume().catch(()=>{});return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -323,7 +323,7 @@ function auInit(){
   }catch(e){AU.c=null;}
 }
 function auSet(p,v,tc){if(!AU.c||!p)return;try{p.setTargetAtTime(v,AU.c.currentTime,tc||.1);}catch(e){}}
-function auMute(on){AU.on=!!on;LS.set('oilthief.mute',!AU.on);if(AU.m)auSet(AU.m.gain,AU.on?.9:0,.05);$('#muteBtn').classList.toggle('muted',!AU.on);setT('#soundBtn',AU.on?'소리 끄기':'소리 켜기');
+function auMute(on){AU.on=!!on;LS.set('oilthief.snd0',!AU.on);if(AU.m)auSet(AU.m.gain,AU.on?.9:0,.05);$('#muteBtn').classList.toggle('muted',!AU.on);setT('#soundBtn',AU.on?'소리 끄기':'소리 켜기');
   for(const f of document.querySelectorAll('#frames iframe'))try{f.contentWindow.postMessage({cmd:'mute',on:AU.on},'*');}catch(e){}}
 function amb(o){if(!AU.c)return;auSet(AU.wind.g.gain,o.wind||0,.6);auSet(AU.hiss.g.gain,o.hiss||0,.4);auSet(AU.hum.g.gain,o.hum||0,.4);auSet(AU.room.g.gain,o.room||0,.6);if(o.siph!==undefined)auSet(AU.siph.g.gain,o.siph,.08);}
 function burst(o){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(o.at||0),d=o.dur||.1;const s=c.createBufferSource();s.buffer=o.brown?AU.brown:AU.noise;const f=c.createBiquadFilter();f.type=o.type||'bandpass';f.frequency.value=o.f||1000;f.Q.value=o.q||1;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.vol||.1,t+(o.att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(AU.bus);s.start(t,Math.random()*1.5,d+.05);}
@@ -447,6 +447,8 @@ function showFrame(name){for(const f of document.querySelectorAll('#frames ifram
 function hideFrames(){for(const f of document.querySelectorAll('#frames iframe'))f.hidden=true;document.body.classList.remove('inframe');}
 addEventListener('message',e=>{const d=e.data||{};if(!d||!d.src)return;const f=$('#fr_'+d.src);if(!f||e.source!==f.contentWindow)return;
   if(d.type==='ready'){FR.ready[d.src]=true;if(FR.wait[d.src]){const w=FR.wait[d.src];FR.wait[d.src]=null;w(true);}try{f.contentWindow.postMessage({cmd:'mute',on:AU.on},'*');}catch(_){}}
+  if(d.type==='sound'){auMute(!!d.on);return;}
+  if(d.type==='restart'){const n=+(G.scene||'ep1').slice(2)||1;stopAll();EPS[n-1].start();return;}
   if(G.scene==='ep1'&&EP1.on)EP1.on(d);
   if((G.scene==='ep2'||G.scene==='ep3')&&typeof EP25!=='undefined'&&EP25.on)EP25.on(d);});
 
@@ -480,7 +482,7 @@ function ep1End(run){
   hideFrames();dropFrame('drive');dropFrame('ep1');$('#exitBtn').hidden=true;EP1.on=null;
   playClip('e1_title',{tag:'〈기름도둑〉 — 타이틀',u:640},()=>{if(run!==G.runId)return;
     const R=EP1.R,total=(performance.now()-R.t0)/1000;
-    tcard('EP.01 COMPLETE','트럭','기름을 싣고 국도 끝으로 사라졌다.',2.8,()=>epDone(1,{time:R.time+R.drive,total,L:R.L,caught:R.caught,still:R.still,track:R.track,caseNo:R.caseNo}));});
+    tcard('EP.01 COMPLETE','트럭','기름을 싣고, 불을 끄고, 국도 끝으로.',2.8,()=>epDone(1,{time:R.time+R.drive,total,L:R.L,caught:R.caught,still:R.still,track:R.track,caseNo:R.caseNo}));});
 }
 /* ================= 04 EP.02·EP.03 — 영화 조각 → 2.5D 사이드뷰(ep2.html / ep3.html, iframe) ================= */
 const EP25={on:null};
@@ -498,7 +500,7 @@ function startEP2(){
   G.scene='ep2';const run=++G.runId;enterStage();hudPlay(false);frameEl('ep2');amb({room:.05});preload(['e2_cctv']);
   playClip('e2_door',{tag:'〈기름도둑〉 — 마트 유리문',u:640},()=>{if(run!==G.runId)return;
     playClip('e2_cctv',{tag:'〈기름도둑〉 — 마트 CCTV',u:820},()=>{if(run!==G.runId)return;flash();
-      ep25(2,run,d=>{hideFrames();dropFrame('ep2');$('#exitBtn').hidden=true;epDone(2,{time:d.time||0,caught:d.caught||0,item:1});});});});
+      ep25(2,run,d=>{hideFrames();dropFrame('ep2');$('#exitBtn').hidden=true;tcard('EP.02 COMPLETE','편의점','마지막 남은 올리브유 한 병.',2.8,()=>epDone(2,{time:d.time||0,caught:d.caught||0,item:1}));});});});
 }
 const EP3_WIP=false;
 function startEP3(){
@@ -507,13 +509,13 @@ function startEP3(){
   playClip('e3_hill',{tag:'〈기름도둑〉 — 덤불 언덕',u:600},()=>{if(run!==G.runId)return;flash();
     ep25(3,run,d=>{hideFrames();dropFrame('ep3');$('#exitBtn').hidden=true;amb({wind:.06});
       setTimeout(()=>{if(run!==G.runId)return;playClip('e3_legs',{tag:'〈기름도둑〉 — 양손의 말통',u:640},()=>{if(run!==G.runId)return;
-        tcard('EP.03 COMPLETE','주유소',d.tier===0?'거의 빈 통. 불은 아직 켜져 있다.':d.tier===1?'반쯤 찬 통을 혼자 들고.':'둘이서 함께 들어야 할 만큼.',2.8,()=>epDone(3,{time:d.time||0,caught:d.caught||0,L:d.oil===undefined?20:Math.max(1,Math.round(d.oil/5))}));});},300);});});
+        tcard('EP.03 COMPLETE','공원주유소',d.tier===0?'거의 빈 통. 불은 아직 켜져 있다.':d.tier===1?'반쯤 찬 통을 혼자 들고.':'둘이서 함께 들어야 할 만큼.',2.8,()=>epDone(3,{time:d.time||0,caught:d.caught||0,L:d.oil===undefined?20:Math.max(1,Math.round(d.oil/5))}));});},300);});});
 }
 /* ================= 06 FLOW — 타이틀 · 에피소드 선택 · 결과 · 9:16 인증서 · 루프 ================= */
 const EPS=[
- {n:1,k:'EP.01',t:'트럭',en:'The Truck',who:'승민',img:'clips/e1_title_end.jpg',d:'국도를 달려 공터로. 블랙박스를 가리고 트럭의 기름을 뽑아 경찰을 따돌린다.',start:()=>startEP1()},
- {n:2,k:'EP.02',t:'편의점',en:'The Store',who:'유림',img:'stills/s_cam1.jpg',d:'비 오는 밤의 마트. 거대한 아주머니 몰래 진열대 사이를 숨어 다니며 높은 선반의 올리브유 한 병.',start:()=>startEP2()},
- {n:3,k:'EP.03',t:'주유소',en:'The Station',who:'승민',img:'clips/e3_hill.jpg',d:'덤불 언덕을 기어 내려가 주유 중인 차에서 기름을 빼고, 손전등을 든 경찰을 피해 들판으로.',start:()=>startEP3()}];
+ {n:1,k:'EP.01',t:'트럭',en:'The Truck',who:'승민',img:'clips/e1_title_end.jpg',d:'눈 덮인 공터의 트럭. 경찰보다 그림자가 먼저 다가온다.',start:()=>startEP1()},
+ {n:2,k:'EP.02',t:'편의점',en:'The Store',who:'유림',img:'stills/s_cam1.jpg',d:'불 꺼진 가게. 선반 너머의 아줌마 몰래, 마지막 남은 올리브유 한 병.',start:()=>startEP2()},
+ {n:3,k:'EP.03',t:'공원주유소',en:'The Station',who:'승민',img:'clips/e3_hill.jpg',d:'공원주유소의 흰 차. 많이 담을수록 무겁고, 불은 하나씩 꺼진다.',start:()=>startEP3()}];
 function hideScreens(){for(const id of ['scrTitle','scrEp','scrResult','scrCert','scrPause','scrCaught'])$('#'+id).hidden=true;document.body.classList.remove('full');}
 function enterStage(){hideScreens();$('#stage').hidden=false;layout();G.upd=null;G.draw=null;G.paused=false;CAUGHT=null;clearCv();$('#frImg').hidden=false;$('#exitBtn').hidden=true;$('#camBtn').hidden=true;$('#actBtn').hidden=false;$('#sub').hidden=true;$('#hint').hidden=true;auInit();}
 function stopAll(){G.runId++;G.scene=null;G.upd=null;G.draw=null;CLIPEND=null;CAUGHT=null;try{$('#vid').pause();}catch(e){}hudPlay(false);hideFrames();dropFrame('drive');dropFrame('ep1');dropFrame('ep2');dropFrame('ep3');if(typeof EP25!=='undefined')EP25.on=null;$('#tcard').classList.remove('on');$('#clipSkip').hidden=true;$('#clipTag').hidden=true;$('#exitBtn').hidden=true;amb({});G.paused=false;}
@@ -545,16 +547,16 @@ $('#restartBtn').addEventListener('click',()=>{togglePause(false);const n=G.scen
 /* ---------- results ---------- */
 function totals(){const E=REC.ep,t=[1,2,3].reduce((a,n)=>a+((E[n]&&E[n].time)||0),0),L=((E[1]&&E[1].L)||0)+((E[3]&&E[3].L)||0),c=[1,2,3].reduce((a,n)=>a+((E[n]&&E[n].caught)||0),0);return{time:t,L:Math.round(L),caught:c};}
 function gradeOf(r){
-  if(r.caught===0&&r.L>=60)return{g:'S',name:'유령',next:'최고 등급입니다. 이제 시간을 줄여 보세요.'};
-  if(r.caught<=2&&r.L>=55)return{g:'A',name:'기름도둑',next:'S등급: 세 에피소드 합계 들킴 0회 · 기름 60L 이상'};
-  if(r.caught<=5)return{g:'B',name:'좀도둑',next:'A등급: 들킴 2회 이하 · 기름 55L 이상'};
-  return{g:'C',name:'현행범',next:'B등급: 세 에피소드 합계 들킴 5회 이하'};}
+  if(r.caught<=2&&r.L>=60)return{g:'S',name:'유령',next:'최고 등급입니다. 이제 시간을 줄여 보세요.'};
+  if(r.caught<=6&&r.L>=45)return{g:'A',name:'기름도둑',next:'S등급: 세 에피소드 합계 들킴 2회 이하 · 기름 60L 이상'};
+  if(r.caught<=12)return{g:'B',name:'좀도둑',next:'A등급: 들킴 6회 이하 · 기름 45L 이상'};
+  return{g:'C',name:'현행범',next:'B등급: 세 에피소드 합계 들킴 12회 이하'};}
 function caseNo(){const d=new Date(),p=n=>String(n).padStart(2,'0');return 'OT-'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+(1000+Math.floor(Math.random()*9000));}
 function showResults(){
   stopAll();hideScreens();$('#stage').hidden=true;const T=totals(),g=gradeOf(T),E=REC.ep;REC.case=REC.case||caseNo();saveRec();
   const im=$('#rStill');if(E[1]&&E[1].still){im.src=E[1].still;setT('#rCap','Fig. 1 — EP.01 도주 순간, 도로변 CCTV');}else{im.src='clips/e1_title_end.jpg';setT('#rCap','Fig. 1 — 〈기름도둑〉 스틸');}
   setT('#rCase','Case '+REC.case);const ul=$('#rEps');ul.textContent='';
-  for(const e of EPS){const r=E[e.n]||{},li=document.createElement('li'),b=document.createElement('b');b.textContent=e.k+' '+e.t;const s=document.createElement('span');s.textContent=r.time?fmt(r.time)+' · '+(e.n===2?'올리브유 1병':(r.L||0)+'L')+' · 들킴 '+(r.caught||0)+'회':'—';li.append(b,s);ul.appendChild(li);}
+  for(const e of EPS){const r=E[e.n]||{},li=document.createElement('li'),b=document.createElement('b');b.textContent=e.k+' '+e.t;const s=document.createElement('span');s.textContent=r.time?fmt(r.time)+' · '+(e.n===2?'올리브유 1병':'기름 '+(r.L||0)+'L')+' · 들킴 '+(r.caught||0)+'회':'—';li.append(b,s);ul.appendChild(li);}
   setT('#rT',fmt(T.time));setT('#rL',T.L+'L');{const rc=$('#rC');rc.textContent=String(T.caught);const u=document.createElement('small');u.textContent='회';rc.appendChild(u);}
   setT('#rGL',g.g);setT('#rGname',g.g+'등급 · '+g.name);setT('#rGnext',g.next);$('#nick').value=REC.nick||'';
   $('#scrResult').hidden=false;$('#scrResult').scrollTop=0;

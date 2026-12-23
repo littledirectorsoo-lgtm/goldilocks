@@ -483,7 +483,7 @@ function auInit(){
   }catch(e){AU.c=null;}
 }
 function auSet(p,v,tc){if(!AU.c||!p)return;try{p.setTargetAtTime(v,AU.c.currentTime,tc||.08);}catch(e){}}
-function auMute(on){AU.on=!!on;LS.set('oilthief.mute',!AU.on);if(AU.c&&AU.m)auSet(AU.m.gain,AU.on?.85:0,.05);const sb=$('#soundBtn');if(sb&&sb.firstChild)sb.firstChild.textContent=AU.on?'소리 끄기':'소리 켜기';const mb=$('#muteBtn');if(mb){mb.classList.toggle('muted',!AU.on);mb.setAttribute('aria-label',AU.on?'소리 끄기':'소리 켜기');}}
+function auMute(on){AU.on=!!on;LS.set('oilthief.snd0',!AU.on);if(AU.c&&AU.m)auSet(AU.m.gain,AU.on?.85:0,.05);const sb=$('#soundBtn');if(sb&&sb.firstChild)sb.firstChild.textContent=AU.on?'소리 끄기':'소리 켜기';const mb=$('#muteBtn');if(mb){mb.classList.toggle('muted',!AU.on);mb.setAttribute('aria-label',AU.on?'소리 끄기':'소리 켜기');}}
 function burst(o){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(o.at||0),dur=o.dur||.1;const s=c.createBufferSource();s.buffer=AU.noise;const fl=c.createBiquadFilter();fl.type=o.type||'bandpass';fl.frequency.value=o.f||1000;fl.Q.value=o.q||1;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,o.vol||.2),t+(o.att||.004));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(AU.bus);if(o.rv){const sg=c.createGain();sg.gain.value=o.rv;g.connect(sg);sg.connect(AU.rv);}s.start(t,Math.random()*1.5,dur+.05);}
 function tone(o){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(o.at||0),dur=o.dur||.3;const os=c.createOscillator();os.type=o.type||'sine';os.frequency.setValueAtTime(o.f||440,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+dur);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,o.vol||.2),t+(o.att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+dur);let n=os;if(o.lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;os.connect(f);n=f;}n.connect(g);g.connect(AU.bus);if(o.rv){const sg=c.createGain();sg.gain.value=o.rv;g.connect(sg);sg.connect(AU.rv);}
   if(o.vib){const lf=c.createOscillator();lf.frequency.value=o.vib;const lg=c.createGain();lg.gain.value=o.vd||60;lf.connect(lg);lg.connect(os.frequency);lf.start(t);lf.stop(t+dur+.05);}os.start(t);os.stop(t+dur+.05);}
@@ -575,7 +575,7 @@ function inputVec(){
   if(IN.stick.on){let x=IN.stick.x,y=IN.stick.y,m=Math.hypot(x,y);if(m<0.14)return{x:0,y:0,m:0};return{x:x/m,y:y/m,m:Math.min(1,m)};}
   let x=IN.right-IN.left,y=IN.down-IN.up,l=Math.hypot(x,y);if(!l)return{x:0,y:0,m:0};return{x:x/l,y:y/l,m:IN.shift?1:0.62};
 }
-AU.on=!LS.get('oilthief.mute');{const mb=$('#muteBtn');mb.classList.toggle('muted',!AU.on);mb.setAttribute('aria-label',AU.on?'소리 끄기':'소리 켜기');const sb=$('#soundBtn');if(sb.firstChild)sb.firstChild.textContent=AU.on?'소리 끄기':'소리 켜기';}
+AU.on=!LS.get('oilthief.snd0');{const mb=$('#muteBtn');mb.classList.toggle('muted',!AU.on);mb.setAttribute('aria-label',AU.on?'소리 끄기':'소리 켜기');const sb=$('#soundBtn');if(sb.firstChild)sb.firstChild.textContent=AU.on?'소리 끄기':'소리 켜기';}
 
 /* ---------- messages ---------- */
 const MSG={q:[],cur:null,t:0}, HNT={q:[],cur:null,t:0,done:{}};
@@ -1861,7 +1861,7 @@ function embEscape(){
 if(EMB){document.body.classList.add('emb');
   addEventListener('message',e=>{const d=e.data||{};
     if(d.cmd==='start'){$('#scrTitle').hidden=true;startGame(true);}
-    if(d.cmd==='mute'){try{auInit();auMute(!d.on);}catch(_){}}
+    if(d.cmd==='mute'){try{auInit();auMute(!!d.on);}catch(_){}}
     if(d.cmd==='dbg'&&window.__oilthief)window.__oilthief.dbg(d.c);});
 }
 {const H=window.claude&&window.claude.hot;if(H&&H.ready){try{H.ready(boot);}catch(e){boot({});}}else boot((H&&H.data)||{});}
@@ -2215,10 +2215,10 @@ const UI2={know:{},cur:'',up:0,idle:0,k:'',best:1e9,force:0,el:null,ph:''};
 body:not(.play) .tb{display:none}`;document.head.appendChild(st);
  const add=h=>{const d=document.createElement('div');d.innerHTML=h;while(d.firstChild)$('#app').appendChild(d.firstChild);};add('<div id="ic"></div><div id="bk"></div><div id="lite"></div><button id="pz" class="tb" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="hp" class="tb" aria-label="조작 다시 보기"><svg viewBox="0 0 24 24"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="pm"><nav><button id="p1">계속하기</button><button id="p2">방금 지점부터 다시</button><button id="p3">처음부터 다시</button><button id="p4"><span>화면 흔들림</span></button><button id="p5"><span>소리 켬</span></button></nav><div id="pc"></div></div>');
  $('#pz').onclick=()=>togglePause();$('#hp').onclick=()=>{UI2.force=1;};$('#p1').onclick=()=>togglePause(false);$('#p2').onclick=()=>{togglePause(false);if(UT.on){UT.on=0;utShow(0);}G.lastCatch={x:S.x,y:S.y,who:G.ctrl};G.mode='caught';respawn();};$('#p3').onclick=()=>{togglePause(false);UI2.know={};startGame(true);};
- $('#p4').onclick=e=>{UI2.calm=!UI2.calm;e.currentTarget.classList.toggle('sel',!!UI2.calm);e.currentTarget.querySelector('span').textContent=UI2.calm?'흔들림 줄임':'화면 흔들림';};$('#p5').onclick=e=>{auInit();auMute(!!AU.on);e.currentTarget.classList.toggle('sel',!AU.on);e.currentTarget.querySelector('span').textContent=AU.on?'소리 켬':'소리 끔';};
+ UI2.calm=!!LS.get('oilthief.calm');const dr=UI2.dr=()=>{$('#p4').classList.toggle('sel',!!UI2.calm);$('#p4 span').textContent=UI2.calm?'흔들림 줄임':'화면 흔들림';$('#p5').classList.toggle('sel',!AU.on);$('#p5 span').textContent=AU.on?'소리 켬':'소리 끔';};$('#p4').onclick=()=>{UI2.calm=!UI2.calm;LS.set('oilthief.calm',UI2.calm);dr();};$('#p5').onclick=()=>{auInit();auMute(!AU.on);try{if(EMB)embPost({type:'sound',on:AU.on});}catch(e){}dr();};
  addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='KeyH'||e.code==='Tab')){e.preventDefault();UI2.force=1;}});
  const sv=(b,k)=>{let q=b.querySelector('.aw');if(!q){q=document.createElementNS('http://www.w3.org/2000/svg','svg');q.setAttribute('class','aw');q.setAttribute('viewBox','0 0 64 64');b.appendChild(q);}if(q._k!==k){q._k=k;q.innerHTML=GW[k];}};UI2.sv=sv;sv($('#swBtn'),'swap');sv($('#actBtn'),'act');}
-{const _t=togglePause;togglePause=function(f){_t(f);$('#pm').classList.toggle('on',!!G.paused);if(G.paused){const r=(a,t)=>'<li><svg class="hw '+a[0]+'" viewBox="0 0 68 52">'+GI[a[0]](a[1])+'</svg><span>'+t+'</span></li>';$('#pc').innerHTML='<ul>'+r(['walk','r'],'움직이기')+r(['act'],'손으로 하기')+r(['hold'],'누르고 있기 = 뽑기 · 숨 참기')+'<li><svg class="wh" viewBox="0 0 64 64">'+GW.swap+'</svg><span>승민 · 유림 바꾸기'+(GI.t()?'':' (Q)')+'</span></li></ul>';}};
+{const _t=togglePause;togglePause=function(f){_t(f);$('#pm').classList.toggle('on',!!G.paused);if(G.paused){UI2.dr();const r=(a,t)=>'<li><svg class="hw '+a[0]+'" viewBox="0 0 68 52">'+GI[a[0]](a[1])+'</svg><span>'+t+'</span></li>';$('#pc').innerHTML='<ul>'+r(['walk','r'],'움직이기')+r(['act'],'손으로 하기')+r(['hold'],'누르고 있기 = 뽑기 · 숨 참기')+'<li><svg class="wh" viewBox="0 0 64 64">'+GW.swap+'</svg><span>승민 · 유림 바꾸기'+(GI.t()?'':' (Q)')+'</span></li></ul>';}};
  hint=function(){};toast=function(){};
  const _h=updHUD;updHUD=function(){_h();const a=ctxAction();UI2.sv($('#actBtn'),a&&UIA[a.id]?UIA[a.id][1]:'act');$('#swBtn').classList.toggle('hint',G.switchPulse>0&&!UI2.know.swap);};
  const _s=doSwitch;doSwitch=function(){UI2.know.swap=1;_s();};}
