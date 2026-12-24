@@ -167,7 +167,7 @@ const SEE=(()=>{let el=null,wy=null,wt=0,op=0;const IC={eye:'<path d="M4 32c8-14
  return{IC,mark(sx,sy,ang,q,dt){el=el||D('see','<svg viewBox="-75 -75 150 150"><path d="M50-24A56 56 0 0150 24" stroke="#0b0d0dcc" stroke-width="11"/><path class="f" pathLength="100" stroke-width="6"/><path class="t" d="M62-7l9 7-9 7" stroke-width="4"/></svg>');op+=((q>.04?Math.min(1,.35+q*1.2):0)-op)*(1-Math.exp(-(q>.04?16:6)*dt));el.style.opacity=op.toFixed(2);if(op<.02)return;const a=Math.min(1,q)*.45+.03,X=r=>56*Math.cos(r),Y=r=>56*Math.sin(r),c=q>.72?'#ff3a24':q>.38?'#ff8a3a':'#efe6cf',f=el.querySelector('.f');f.setAttribute('d','M'+X(-a).toFixed(1)+' '+Y(-a).toFixed(1)+'A56 56 0 01'+X(a).toFixed(1)+' '+Y(a).toFixed(1));f.setAttribute('stroke',c);el.querySelector('.t').setAttribute('stroke',c);el.style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px) rotate('+(ang*57.2958).toFixed(1)+'deg)';},
   why(k,fix,ms){wy=wy||D('why','<div></div>');wy.innerHTML='<svg class="r" viewBox="0 0 64 64">'+IC[k]+'</svg>'+(fix?'<svg class="a" viewBox="0 0 22 34"><path d="M5 5l12 12L5 29"/></svg>'+fix:'');wy.dataset.k=k;wy.classList.add('on');clearTimeout(wt);wt=setTimeout(()=>wy.classList.remove('on'),ms||7000);if(el)el.style.opacity=op=0;},/* 다시 시작한 뒤 잠깐 더 보여 주고 거둔다 */done(){if(!wy||!wy.classList.contains('on'))return;clearTimeout(wt);wt=setTimeout(()=>wy.classList.remove('on'),1500);}};})();
 
-/* ================= 03 AUDIO — synthesized foley, no beeps ================= */
+/* ================= 03 AUDIO — recorded files only (snd1) ================= */
 const AU={c:null,m:null,on:true};
 function impulse(c,dur,decay){const n=Math.round(c.sampleRate*dur),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)*.6;}return b;}
 function auInit(){
@@ -179,56 +179,21 @@ function auInit(){
     AU.m=c.createGain();AU.m.gain.value=AU.on?.50*(SET.vol||SET.v0):0;AU.lp=c.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=18000;AU.lp.Q.value=.6;
     AU.bus=c.createGain();AU.bus.connect(AU.lp);AU.lp.connect(comp);comp.connect(AU.m);AU.m.connect(c.destination);
     AU.rv=c.createConvolver();AU.rv.buffer=impulse(c,2.4,2.8);const rg=c.createGain();rg.gain.value=.3;AU.rv.connect(rg);rg.connect(AU.lp);
-    const len=c.sampleRate*2,wb=c.createBuffer(1,len,c.sampleRate),wd=wb.getChannelData(0);for(let i=0;i<len;i++)wd[i]=Math.random()*2-1;AU.noise=wb;
-    const bb=c.createBuffer(1,len,c.sampleRate),bd=bb.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;bd[i]=l*3.5;}AU.brown=bb;
-    const loop=(buf,type,f,q,g)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=Math.random();const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=c.createGain();gn.gain.value=g;s.connect(fl);fl.connect(gn);gn.connect(AU.bus);s.start(0,Math.random()*1.5);return{f:fl,g:gn};};
-    AU.wind=loop(bb,'lowpass',380,.7,.09);AU.whis=loop(wb,'bandpass',980,7,.003);
-    AU.siph=loop(wb,'bandpass',700,1.1,0);AU.tire=loop(wb,'bandpass',1400,.7,0);
-    {const eo=c.createOscillator();eo.type='sawtooth';eo.frequency.value=46;const ef=c.createBiquadFilter();ef.type='lowpass';ef.frequency.value=240;const eg=c.createGain();eg.gain.value=0;eo.connect(ef);ef.connect(eg);eg.connect(AU.bus);eo.start();AU.eng={o:eo,g:eg};}
-    {const o=c.createOscillator();o.type='sawtooth';o.frequency.value=33;const sh=c.createWaveShaper(),cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*2.2);}sh.curve=cv;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=150;f.Q.value=.9;const g=c.createGain();g.gain.value=0;o.connect(sh);sh.connect(f);f.connect(g);g.connect(AU.bus);o.start();
-      const rs=c.createBufferSource();rs.buffer=wb;rs.loop=true;const rf=c.createBiquadFilter();rf.type='bandpass';rf.frequency.value=520;rf.Q.value=2.4;const ra=c.createGain();ra.gain.value=.5;const rgn=c.createGain();rgn.gain.value=0;const lfo=c.createOscillator();lfo.type='square';lfo.frequency.value=16.5;const ld=c.createGain();ld.gain.value=.5;lfo.connect(ld);ld.connect(ra.gain);rs.connect(rf);rf.connect(ra);ra.connect(rgn);rgn.connect(AU.bus);rs.start();lfo.start();AU.idle={g,r:rgn};}
-    {const g=c.createGain();g.gain.value=0;for(const f of [55,82.4,110.3]){const o=c.createOscillator();o.type='sine';o.frequency.value=f+(Math.random()-.5)*.6;const og=c.createGain();og.gain.value=f>100?.35:1;o.connect(og);og.connect(g);o.start();}g.connect(AU.bus);AU.drone={g};}
+    /* 바람·흡입·바퀴·엔진 손잡이. 소리는 foley1 이 녹음 고리를 읽은 뒤에만 난다 */
+    const knob=()=>{const f=c.createBiquadFilter(),g=c.createGain();g.gain.value=0;return{f,g,o:{frequency:f.frequency},r:c.createGain()};};for(const k of ['wind','whis','siph','tire','eng','idle','drone'])AU[k]=knob();
   }catch(e){AU.c=null;}
 }
 function auSet(p,v,tc){if(!AU.c||!p)return;try{p.setTargetAtTime(v,AU.c.currentTime,tc||.08);}catch(e){}}
 function auMute(on){AU.on=!!on;LS.set('oilthief.snd0',!AU.on);if(AU.c&&AU.m)auSet(AU.m.gain,AU.on?.50*(SET.vol||SET.v0):0,.05);const sb=$('#soundBtn');if(sb&&sb.firstChild)sb.firstChild.textContent=AU.on?'소리 끄기':'소리 켜기';const mb=$('#muteBtn');if(mb){mb.classList.toggle('muted',!AU.on);mb.setAttribute('aria-label',AU.on?'소리 끄기':'소리 켜기');}}
-function burst(o){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(o.at||0),dur=o.dur||.1;const s=c.createBufferSource();s.buffer=AU.noise;const fl=c.createBiquadFilter();fl.type=o.type||'bandpass';fl.frequency.value=o.f||1000;fl.Q.value=o.q||1;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,o.vol||.2),t+(o.att||.004));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(AU.bus);if(o.rv){const sg=c.createGain();sg.gain.value=o.rv;g.connect(sg);sg.connect(AU.rv);}s.start(t,Math.random()*1.5,dur+.05);}
-function tone(o){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(o.at||0),dur=o.dur||.3;const os=c.createOscillator();os.type=o.type||'sine';os.frequency.setValueAtTime(o.f||440,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+dur);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,o.vol||.2),t+(o.att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+dur);let n=os;if(o.lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;os.connect(f);n=f;}n.connect(g);g.connect(AU.bus);if(o.rv){const sg=c.createGain();sg.gain.value=o.rv;g.connect(sg);sg.connect(AU.rv);}
-  if(o.vib){const lf=c.createOscillator();lf.frequency.value=o.vib;const lg=c.createGain();lg.gain.value=o.vd||60;lf.connect(lg);lg.connect(os.frequency);lf.start(t);lf.stop(t+dur+.05);}os.start(t);os.stop(t+dur+.05);}
-const SFX={
-  step(sf,run){const v=run?1:.42;
-    if(sf==='snow'){for(let i=0;i<3;i++)burst({f:2300+Math.random()*1900,q:1.1,dur:.026,vol:.085*v,at:i*.018+Math.random()*.01});burst({f:240,type:'lowpass',dur:.08,vol:.12*v});}
-    else if(sf==='gravel'||sf==='lot'){for(let i=0;i<4;i++)burst({f:3000+Math.random()*2600,q:1.4,dur:.02,vol:.075*v,at:i*.014+Math.random()*.012});burst({f:300,type:'lowpass',dur:.06,vol:.1*v});}
-    else{burst({f:850,type:'lowpass',dur:.05,vol:.13*v});burst({f:2600,q:2,dur:.018,vol:.035*v,at:.005});}},
-  exhale(){burst({f:560,q:.7,dur:.55,vol:.07,att:.08});burst({f:1500,q:.8,dur:.35,vol:.025,att:.05});},
-  cough(){burst({f:520,q:2,dur:.16,vol:.42,rv:.25});burst({f:400,q:2,dur:.2,vol:.36,at:.24,rv:.25});burst({f:180,type:'lowpass',dur:.12,vol:.2});burst({f:180,type:'lowpass',dur:.12,vol:.16,at:.24});},
-  whistle(){tone({f:2850,dur:.42,vol:.06,type:'sine',vib:27,vd:160,att:.02,rv:.35});burst({f:2900,q:3,dur:.4,vol:.025,att:.02});tone({f:2850,dur:.62,vol:.07,type:'sine',vib:29,vd:170,att:.02,at:.52,rv:.35});burst({f:2900,q:3,dur:.6,vol:.03,att:.02,at:.52});},
-  boom(){tone({f:62,f2:30,dur:.75,vol:.5});burst({f:220,type:'lowpass',dur:.5,vol:.26});for(let i=0;i<5;i++)burst({f:3500+Math.random()*3000,type:'highpass',q:.7,dur:.018,vol:.07,at:.02+i*.03+Math.random()*.02});},
-  paper(){for(let i=0;i<10;i++)burst({f:2300+Math.random()*2600,type:'highpass',q:.7,dur:.04,vol:.08,at:i*.06+Math.random()*.02});},
-  thunk(){tone({f:170,f2:105,dur:.26,vol:.28});burst({f:1900,q:7,dur:.14,vol:.05,at:.01,rv:.2});},
-  heart(v){for(const [at,k] of [[0,1],[.19,.72]]){tone({f:64,f2:38,dur:.17,vol:.4*v*k,at});burst({f:110,type:'lowpass',dur:.06,vol:.16*v*k,at});}},
-  tick(){burst({f:1700,q:.6,dur:.12,vol:.045});burst({f:800,q:.7,dur:.1,vol:.035,at:.03});},
-  q(){tone({type:'sawtooth',f:73,f2:69,dur:1,vol:.05,att:.22,lp:420,rv:.25});},
-  alert(){tone({type:'sawtooth',f:55,dur:.9,vol:.09,att:.02,lp:520,rv:.3});tone({type:'sawtooth',f:58.3,dur:.9,vol:.07,att:.02,lp:520});burst({f:300,type:'lowpass',dur:.3,vol:.12});},
-  door(){burst({f:190,type:'lowpass',dur:.22,vol:.32,rv:.2});burst({f:1200,q:3,dur:.06,vol:.05,at:.01});},
-  start(){for(let i=0;i<7;i++)burst({f:430,q:1.2,dur:.06,vol:.11,at:i*.085});tone({type:'sawtooth',f:30,f2:64,dur:1.4,vol:.16,att:.05,lp:300,at:.62});burst({f:260,type:'lowpass',dur:1.2,vol:.1,att:.2,at:.62});},
-  horn(){tone({f:330,dur:.48,vol:.09,type:'square',lp:1500,rv:.2});tone({f:415,dur:.48,vol:.06,type:'square',lp:1500});}
-};
+const SFX={};/* 이름은 foley1.js 에서 */
 function vib(ms){PAD.rum(ms);try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
-function glug(){const f=170+Math.random()*260;burst({f,q:9,dur:.07+Math.random()*.05,vol:.08,att:.01});tone({f:f*.6,f2:f*.38,dur:.07,vol:.03});}
-function radio(v){const c=AU.c,t=c.currentTime;if(!AU.on)return;burst({f:2400,type:'highpass',q:.7,dur:.07,vol:.05*v});
-  const s=c.createBufferSource();s.buffer=AU.noise;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1300;bp.Q.value=2.2;const pk=c.createBiquadFilter();pk.type='peaking';pk.frequency.value=700;pk.gain.value=8;const g=c.createGain();g.gain.value=.0001;
-  s.connect(bp);bp.connect(pk);pk.connect(g);g.connect(AU.bus);const sg=c.createGain();sg.gain.value=.22;g.connect(sg);sg.connect(AU.rv);
-  const dur=1.1+Math.random()*.8;let tt=t+.09;while(tt<t+dur){const sy=.06+Math.random()*.12;g.gain.setValueAtTime(.0001,tt);g.gain.linearRampToValueAtTime(.045*v*(.6+Math.random()*.5),tt+sy*.3);g.gain.linearRampToValueAtTime(.0001,tt+sy);bp.frequency.setValueAtTime(900+Math.random()*900,tt);tt+=sy+Math.random()*.05;}
-  s.start(t,Math.random()*1.2,dur+.3);burst({f:2200,type:'highpass',q:.7,dur:.12,vol:.04*v,at:dur+.1});}
-function distantCar(){const c=AU.c,t=c.currentTime;if(!AU.on)return;const s=c.createBufferSource();s.buffer=AU.brown;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(220,t);f.frequency.linearRampToValueAtTime(540,t+2.4);f.frequency.linearRampToValueAtTime(200,t+5);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.15,t+2.4);g.gain.linearRampToValueAtTime(.0001,t+5.2);s.connect(f);f.connect(g);g.connect(AU.bus);s.start(t);s.stop(t+5.4);}
-
+function glug(){}function radio(v){}function distantCar(){}
 function auVol(){AU.on=SET.vol>0;if(AU.c&&AU.m)auSet(AU.m.gain,AU.on?.50*SET.vol:0,.05);}
 
 /* ================= 03c 폴리: 합성음을 모두 실제 녹음으로 (snd1/list.json) =================
    하나하나 이름으로 튼다. 파일을 아직 못 읽었으면 조용히 넘어간다(합성음으로 돌아가지 않는다) */
 const FO={L:null,B:{},n:{},mu:null,mn:'',lp:{}};
-async function foLoad(){const c=AU.c;if(!c||FO.L)return;FO.L={one:{},loop:{},music:{}};try{const r=await fetch('snd1/list.json');if(!r.ok)return;FO.L=await r.json();}catch(e){return;}
+async function foLoad(){const c=AU.c;if(!c||FO.L)return;FO.L={one:{},loop:{},music:{}};try{const r=await fetch('snd1/list.json');if(!r.ok)return;FO.L=await r.json();/* 가드레일 긁힘: 2편의 쇠 선반 녹음 */FO.L.one.rail=[1,2,3].map(i=>'../base/snd/jam'+i+'.m4a');FO.L.one.bone=[1,2].map(i=>'../base/snd/bone'+i+'.m4a');}catch(e){return;}
   const get=async f=>{try{FO.B[f]=await c.decodeAudioData(await(await fetch('snd1/'+f)).arrayBuffer());}catch(e){}};
   await Promise.all([Promise.all(Object.values(FO.L.loop).map(d=>get(d.f))).then(foLoops),...Object.values(FO.L.music).map(d=>get(d.f)),...Object.values(FO.L.one).flat().map(get)]);}
 function fo(k,v,o){const c=AU.c;if(!c||!AU.on||!FO.L)return;o=o||{};const a=[].concat(FO.L.one[k]||[]);if(!a.length)return;const i=FO.n[k]=((FO.n[k]===undefined?Math.random()*a.length|0:FO.n[k])+1+(Math.random()*Math.max(1,a.length-1)|0))%a.length,b=FO.B[a[i]];if(!b)return;
@@ -911,7 +876,7 @@ updChase=function(dt){if(ARC.slowP>0){ARC.slowP-=dt;const keep=DRV.t;DRV.t=Math.
 const _parked=parked;parked=function(){ARC.on=false;W3.arrow.visible=false;W3.beacon.visible=false;$('#arcT').hidden=true;$('#spdl').style.opacity=0;const bonusT=Math.round(ARC.tl);try{post({type:'arcade',bonus:bonusT,score:ARC.score});}catch(e){}_parked();};
 const _chaseWon=chaseWon;chaseWon=function(){W3.arrow.visible=false;W3.beacon.visible=false;$('#arcT').hidden=true;try{post({type:'arcade',bonus:Math.round(ARC.tl),score:ARC.score,chase:1});}catch(e){}_chaseWon();};
 /* 효과음: 보너스 */
-if(typeof SFX!=='undefined'&&!SFX.bonus)SFX.bonus=function(){try{tone({f:880,f2:1320,dur:.12,vol:.06});tone({f:1320,f2:1760,dur:.16,vol:.05,at:.08});}catch(e){}};
+if(typeof SFX!=='undefined'&&!SFX.bonus)SFX.bonus=function(){fo('tick',1);fo('tick',.8,{at:.09,r:1.2});};
 resize=(function(orig){return function(){VW=innerWidth;VH=innerHeight;if(!R3)return;R3.setSize(VW,VH,false);CAMERA.aspect=VW/VH;CAMERA.updateProjectionMatrix();};})(resize);
 addEventListener('resize',()=>resize());
 /* 1편은 처음부터 끝까지 세로다. 돌리라는 안내도, 화면 회전도 없다 */
@@ -964,7 +929,7 @@ function setTier(n){TIER.n=n;TIER.skip=12;if(n<=2){R3.setPixelRatio(Math.min(Q3.
   if(n<=0){SCENE.traverse(o=>{if(o.isPointLight&&!(W3.pl||[]).includes(o))o.visible=false;});DPOST.off=true;}
   resize();}
 hint=function(){};
-if(typeof SFX!=='undefined'&&!SFX.beepR)SFX.beepR=function(){try{tone({f:1180,dur:.12,vol:.05,type:'square'});}catch(e){}};
+if(typeof SFX!=='undefined'&&!SFX.beepR)SFX.beepR=function(){fo('tick',.6);};
 /* ---------- 2D 본 게임과 같은 차량: 덤프트럭(머스터드 캡·회색 적재함·흙/눈·은색 연료탱크·3축) / 픽업(파란 캡·회색 짐칸·빨간 말통 3개) / 경찰 SUV ---------- */
 const PXM=1/22.5;   /* 2D px → m, 스프라이트 (sx,sy) → 모델 (x=-sy, z=sx) */
 function vbox(g,w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
@@ -1128,7 +1093,7 @@ function dkSign(){if(DK.sg||!W3.car)return;const g=new THREE.Group(),m=(c,r)=>ne
   const ch=DRV.kind==='chase'&&G.mode!=='idle';DK.k+=((DK.off&&ch?1:0)-DK.k)*(1-Math.exp(-(DK.off?9:14)*dt));DK.ad=(DK.ad||0)+((DK.off&&ch?1:0)-(DK.ad||0))*(1-Math.exp(-1.1*dt));
   /* 눈보라 구간 */const bz=ch?clamp(1-Math.abs(CAR.x+395)/120,0,1):0;DK.bz+=((bz>.02?Math.min(1,bz*2.2):0)-DK.bz)*(1-Math.exp(-1.6*dt));
   if(LK.on){SCENE.fog.near=lerp(16,2,DK.bz);SCENE.fog.far=lerp(170,34,DK.bz);const f=lerp(1,1.7-.9*DK.k,DK.bz);SCENE.fog.color.setRGB(.050*f,.058*f,.080*f);SUN.intensity=.20+.16*DK.ad;LK.fm&&(LK.fm.uniforms.ex.value=lerp(1.28,.10+.17*DK.ad,DK.k));{const q=$('#spdl');if(q)q.style.visibility=DK.k>.5?'hidden':'';}W3.snow.material.size=.035+.13*DK.bz;}
-  _r(dt);if(ch)dkMirror(dt);if(AU.c){DK.wT=(DK.wT||0)-dt;if(DK.bz>.2&&DK.wT<=0){DK.wT=.35;burst({f:380+Math.random()*420,q:.8,dur:.7,vol:.10*DK.bz,att:.25});}if(ch&&G.mode==='drive'){DK.hb=(DK.hb||0)-dt;if(DK.hb<=0&&DRV.gap<26){DK.hb=.5;tone({f:62,f2:38,dur:.16,vol:.3});}}}};}
+  _r(dt);if(ch)dkMirror(dt);if(AU.c){DK.wT=(DK.wT||0)-dt;if(DK.wT<=0){DK.wT=.35;const g=.6+.4*Math.random();auSet(AU.wind.g.gain,.09+.26*DK.bz*g,.3);auSet(AU.whis.g.gain,.003+.022*DK.bz*g,.3);}if(ch&&G.mode==='drive'){DK.hb=(DK.hb||0)-dt;if(DK.hb<=0&&DRV.gap<26){DK.hb=.5;fo('heart',.8);}}}};}
 /* 룸미러: 뒤차의 불빛, 그 사이에 선 그림자 */
 function dkMirror(dt){const x=DK.m.getContext('2d'),W=300,H=78,t=G.t,g=clamp(DRV.gap,4,90),L=DK.lost,cx=W*.5+Math.sin(t*.9)*3+(CAR.z-PCAR.z)*1.6+L*Math.sin(t*1.7)*34,s=clamp(17/g,.10,2.6),y=H*.58;x.globalCompositeOperation='source-over';const q=x.createLinearGradient(0,0,0,H);q.addColorStop(0,'#0a0e16');q.addColorStop(.52,'#131a26');q.addColorStop(.56,'#0b0d12');q.addColorStop(1,'#050608');x.fillStyle=q;x.fillRect(0,0,W,H);
  const dim=(1-.72*L)*(1-.5*DK.bz),rb=(t*2.1)%2,R=rb<1?Math.sin(rb*PI):0,B=rb>=1?Math.sin((rb-1)*PI):0,gl=(X,Y,r,c,a)=>{const k=x.createRadialGradient(X,Y,0,X,Y,r);k.addColorStop(0,'rgba('+c+','+a+')');k.addColorStop(.3,'rgba('+c+','+a*.4+')');k.addColorStop(1,'rgba('+c+',0)');x.fillStyle=k;x.fillRect(X-r,Y-r,r*2,r*2);};
@@ -1171,7 +1136,7 @@ function rlStep(dt){if(!RL.on)return;const U=RL.U,s=Math.cos(CAR.dir)>=0?1:-1,k=
 function rlTouch(side,dt,vn){const s=Math.cos(CAR.dir)>=0?1:-1,sp=Math.hypot(ARC.vx,ARC.vz),nw=RL.hit<=0;/* 옆으로 박힌 힘은 길 방향으로 돌려 준다 — 꺾은 채 버텨도 멈추지 않는다 */const vs=Math.abs(ARC.vx)>1.5?Math.sign(ARC.vx):s*(ARC.vx*s<-.2?-1:1);const kp=sp*(1-(nw?Math.min(.14,vn*.014):0))*(1-.16*dt),vz=-side*Math.min(1.5,.18*vn+.25);ARC.vz=vz;ARC.vx=vs*Math.sqrt(Math.max(0,kp*kp-vz*vz));
  {const rd=s>0?0:PI,a=angDiff(CAR.dir,rd),m=.07;if(Math.abs(a)>m){const t=rd+(a>0?1:-1)*m*(Math.abs(angDiff(CAR.dir,rd+(a>0?1:-1)*m))<=Math.abs(a)?1:-1);CAR.dir=rotTo(CAR.dir,t,Math.min(Math.abs(a),dt*(5+vn*.6)));}}
  if(nw){CAM.shake=Math.max(CAM.shake,Math.min(.30,.06+vn*.03));ARC.hitCD=.45;if(vn>2)SFX.thunk();vib(18);}RL.hit=.18;
- if(sp>5){let n=sp>16?3:2;for(const q of RL.spk){if(q.t>0)continue;q.t=.25+Math.random()*.40;q.p=[CAR.x+s*(1.6-3*Math.random()),.35+Math.random()*.5,side>0?RZR-.34:RZL+.34];q.v=[ARC.vx*(.45+.3*Math.random()),1.2+2.6*Math.random(),-side*(.6+2.6*Math.random())];if(--n<=0)break;}RL.sc=(RL.sc||0)-dt;if(RL.sc<=0){RL.sc=.075;burst({f:2300+Math.random()*1500,q:5,dur:.10,vol:.07+.0016*sp});burst({f:520+Math.random()*220,q:1.6,dur:.11,vol:.10});}}}
+ if(sp>5){let n=sp>16?3:2;for(const q of RL.spk){if(q.t>0)continue;q.t=.25+Math.random()*.40;q.p=[CAR.x+s*(1.6-3*Math.random()),.35+Math.random()*.5,side>0?RZR-.34:RZL+.34];q.v=[ARC.vx*(.45+.3*Math.random()),1.2+2.6*Math.random(),-side*(.6+2.6*Math.random())];if(--n<=0)break;}RL.sc=(RL.sc||0)-dt;if(RL.sc<=0){RL.sc=.42;fo('rail',clamp(.35+.02*sp,0,1),{r:1.1});}}}
 {const _d=drvRender;drvRender=function(dt){if(!RL.on&&LK.on&&W3.car)rlBuild();rlStep(dt||.016);_d(dt);};const _u=updDrive;updDrive=function(dt){RL.hit=Math.max(0,RL.hit-dt);_u(dt);};}
 /* ================= 10 UI — 세 편 공통 그림 안내·메뉴 + 2D 에서 이어지는 하강 ================= */
 const GI=(()=>{const cap=(x,y,w,h,s,c)=>`<g class="${c||'kp'}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#0b0d0dcc"/>${s||''}</g>`,ar={r:'M-7 0H7M2-5l5 5-5 5',l:'M7 0H-7M-2-5l-5 5 5 5',u:'M0 7V-7M-5-2l5-5 5 5',d:'M0 7V-7M-5 2l5 5 5-5'},KT=(x,y,s,z)=>`<text x="${x}" y="${y}" text-anchor="middle" style="font:800 ${z||20}px/1 'Noto Sans KR',Arial,sans-serif;fill:#efe6cf;stroke:none;letter-spacing:.02em">${s}</text>`,BAR='<rect x="3" y="42" width="62" height="6" rx="3" fill="#0b0d0dcc" stroke="none"/><rect class="br" x="3" y="42" width="62" height="6" rx="3" fill="#ff8a3a" stroke="none"/>',A=(k,x,y)=>`<path transform="translate(${x} ${y})" d="${ar[k]}"/>`;

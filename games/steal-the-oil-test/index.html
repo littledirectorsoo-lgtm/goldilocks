@@ -313,43 +313,25 @@ const ALL=true; // 테스트: 모든 에피소드 열림
 const REC=LS.get('oilfmv.v1')||{ep:{},nick:''};function saveRec(){LS.set('oilfmv.v1',REC);}
 const G={scene:null,paused:false,t:0,upd:null,draw:null,runId:0};
 
-/* ---------- audio: 원본 소리 없이 전부 WebAudio 합성 ---------- */
-const AU={c:null,on:LS.get('oilthief.snd0')!==true};
+/* ---------- audio: 녹음 파일만 (snd1). 못 읽었으면 조용히 ---------- */
+const AU={c:null,on:LS.get('oilthief.snd0')!==true,B:{},want:{}};
 function auInit(){
   if(AU.c){if(AU.c.state!=='running')AU.c.resume().catch(()=>{});return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{const c=AU.c=new AC();AU.m=c.createGain();AU.m.gain.value=AU.on?.9*(SET.vol||SET.v0):0;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;AU.bus=c.createGain();AU.bus.connect(comp);comp.connect(AU.m);AU.m.connect(c.destination);
-    const len=c.sampleRate*2,wb=c.createBuffer(1,len,c.sampleRate),wd=wb.getChannelData(0);for(let i=0;i<len;i++)wd[i]=Math.random()*2-1;AU.noise=wb;
-    const bb=c.createBuffer(1,len,c.sampleRate),bd=bb.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;bd[i]=l*3.5;}AU.brown=bb;
-    const loop=(buf,type,f,q)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(AU.bus);s.start(0,Math.random());return{g,f:fl};};
-    AU.wind=loop(bb,'lowpass',420,.7);AU.hiss=loop(wb,'highpass',5200,.5);AU.siph=loop(wb,'bandpass',620,1.6);AU.room=loop(bb,'lowpass',180,.5);
-    {const o=c.createOscillator();o.type='sawtooth';o.frequency.value=60;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=180;const g=c.createGain();g.gain.value=0;o.connect(f);f.connect(g);g.connect(AU.bus);o.start();AU.hum={g};}
-    {const lfo=c.createOscillator();lfo.frequency.value=.25;const lg=c.createGain();lg.gain.value=260;lfo.connect(lg);lg.connect(AU.siph.f.frequency);lfo.start();}
+    AU.lp=c.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=16000;AU.wg=c.createGain();AU.wg.gain.value=0;AU.lp.connect(AU.wg);AU.wg.connect(AU.bus);auLoad();
   }catch(e){AU.c=null;}
 }
+async function auLoad(){const c=AU.c,get=async f=>{try{const r=await fetch('snd1/'+f);if(!r.ok)return null;const a=await r.arrayBuffer();return await new Promise((y,n)=>{const p=c.decodeAudioData(a,y,n);p&&p.catch&&p.catch(n);});}catch(e){return null;}};let L;try{L=await(await fetch('snd1/list.json')).json();}catch(e){return;}
+  for(const k of ['tick','paper','thunk','boom','heart'])AU.B[k]=(await Promise.all([].concat(L.one[k]||[]).map(get))).filter(b=>b);
+  const d=L.loop.wind,b=d&&await get(d.f);if(b){const s=c.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=d.ls;s.loopEnd=d.le;s.connect(AU.lp);s.start(0,d.ls);}}
+function play1(k,v,r){const c=AU.c,B=AU.B[k];if(!c||!AU.on||!B||!B.length)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=B[Math.random()*B.length|0];s.playbackRate.value=(r||1)*(.96+Math.random()*.08);g.gain.value=v;s.connect(g);g.connect(AU.bus);s.start();}
 function auSet(p,v,tc){if(!AU.c||!p)return;try{p.setTargetAtTime(v,AU.c.currentTime,tc||.1);}catch(e){}}
 function auMute(on){AU.on=!!on;LS.set('oilthief.snd0',!AU.on);if(AU.m)auSet(AU.m.gain,AU.on?.9*(SET.vol||SET.v0):0,.05);$('#muteBtn').classList.toggle('muted',!AU.on);setT('#soundBtn',AU.on?'소리 끄기':'소리 켜기');
   for(const f of document.querySelectorAll('#frames iframe'))try{f.contentWindow.postMessage({cmd:'mute',on:AU.on},'*');}catch(e){}}
-function amb(o){if(!AU.c)return;auSet(AU.wind.g.gain,o.wind||0,.6);auSet(AU.hiss.g.gain,o.hiss||0,.4);auSet(AU.hum.g.gain,o.hum||0,.4);auSet(AU.room.g.gain,o.room||0,.6);if(o.siph!==undefined)auSet(AU.siph.g.gain,o.siph,.08);}
-function burst(o){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(o.at||0),d=o.dur||.1;const s=c.createBufferSource();s.buffer=o.brown?AU.brown:AU.noise;const f=c.createBiquadFilter();f.type=o.type||'bandpass';f.frequency.value=o.f||1000;f.Q.value=o.q||1;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.vol||.1,t+(o.att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(AU.bus);s.start(t,Math.random()*1.5,d+.05);}
-function tone(o){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(o.at||0),d=o.dur||.3;const os=c.createOscillator();os.type=o.type||'sine';os.frequency.setValueAtTime(o.f||440,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+d);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.vol||.1,t+(o.att||.01));g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(g);g.connect(AU.bus);os.start(t);os.stop(t+d+.05);}
-const SFX={
-  heart(v){for(const [at,k] of [[0,1],[.2,.7]]){tone({f:62,f2:38,dur:.17,vol:.42*v*k,at});burst({f:110,type:'lowpass',dur:.06,vol:.15*v*k,at});}},
-  stamp(){tone({f:58,f2:30,dur:.6,vol:.55});burst({f:240,type:'lowpass',dur:.35,vol:.3});burst({f:3200,q:.8,dur:.05,vol:.12});},
-  glitch(){for(let i=0;i<6;i++)burst({f:800+Math.random()*4000,q:3,dur:.03,vol:.08,at:i*.035});tone({type:'square',f:120,dur:.08,vol:.03});},
-  whoosh(){burst({f:900,q:.6,dur:.5,vol:.07,att:.25});},
-  click(){burst({f:2600,q:4,dur:.02,vol:.06});},
-  step(soft){for(let i=0;i<3;i++)burst({f:2200+Math.random()*2000,q:1.2,dur:.024,vol:(soft?.03:.06),at:i*.016});burst({f:260,type:'lowpass',dur:.06,vol:soft?.04:.08});},
-  crawl(){burst({f:1400,q:.7,dur:.18,vol:.035,att:.05});},
-  breath(inh){burst({f:inh?900:560,q:.7,dur:inh?.6:.5,vol:.05,att:inh?.3:.06});},
-  glug(){const f=170+Math.random()*240;burst({f,q:9,dur:.08,vol:.07});tone({f:f*.6,f2:f*.38,dur:.07,vol:.03});},
-  pick(){burst({f:3000,q:5,dur:.04,vol:.07});tone({f:880,f2:1320,dur:.08,vol:.03});},
-  zip(){for(let i=0;i<8;i++)burst({f:3500,q:6,dur:.02,vol:.05,at:i*.025});},
-  alert(){tone({type:'sawtooth',f:55,dur:.8,vol:.08});tone({type:'sawtooth',f:58.3,dur:.8,vol:.06});},
-  ok(){tone({f:523,dur:.18,vol:.05});tone({f:784,dur:.3,vol:.05,at:.1});},
-  door(){burst({f:190,type:'lowpass',dur:.22,vol:.28});burst({f:1200,q:3,dur:.06,vol:.04,at:.01});},
-  bell(){tone({f:1320,dur:.6,vol:.04});tone({f:990,dur:.7,vol:.035,at:.16});}
-};
+function amb(o){if(!AU.c)return;const w=o.wind||0,m=o.room||0;auSet(AU.wg.gain,Math.max(w*8,m*3),.6);auSet(AU.lp.frequency,w>=m?16000:420,.6);}
+const SFX={stamp(){play1('boom',1);},whoosh(){play1('paper',.45);},bell(){play1('thunk',.55);},tick(){play1('tick',.7);}};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button,a,[role=button]')){SFX.tick();}},true);
 function vib(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 
 /* ---------- input: 누르고 있기(HOLD) 하나로 — 버튼·스페이스·화면 ---------- */
