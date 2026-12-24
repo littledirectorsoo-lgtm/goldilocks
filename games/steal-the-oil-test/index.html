@@ -203,7 +203,7 @@ body.full #scrCert{padding:0;justify-content:center;background:#000}body.full #s
 #boot{position:absolute;inset:0;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:500 13px/1 var(--sans);letter-spacing:.14em;z-index:20}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-body.film #grain,body.film #flash{display:none!important}#vid{transform:translateZ(0)}#clipTag.ld{animation:ldp 1.1s ease-in-out infinite alternate}@keyframes ldp{from{opacity:.35}to{opacity:1}}
+body.film #grain,body.film #flash{display:none!important}#vid{transform:translateZ(0)}body.ldg #frImg{animation:ldz 16s cubic-bezier(.2,.4,.5,1) forwards;transform-origin:50% 46%;will-change:transform}@keyframes ldz{to{transform:scale(1.085)}}#clipTag.ld{animation:ldp 1.1s ease-in-out infinite alternate}@keyframes ldp{from{opacity:.35}to{opacity:1}}
 </style></head><body>
 <div id="app">
 <div id="stage" hidden>
@@ -318,7 +318,7 @@ const AU={c:null,on:LS.get('oilthief.snd0')!==true};
 function auInit(){
   if(AU.c){if(AU.c.state!=='running')AU.c.resume().catch(()=>{});return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  try{const c=AU.c=new AC();AU.m=c.createGain();AU.m.gain.value=AU.on?.9:0;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;AU.bus=c.createGain();AU.bus.connect(comp);comp.connect(AU.m);AU.m.connect(c.destination);
+  try{const c=AU.c=new AC();AU.m=c.createGain();AU.m.gain.value=AU.on?.9*(SET.vol||SET.v0):0;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;AU.bus=c.createGain();AU.bus.connect(comp);comp.connect(AU.m);AU.m.connect(c.destination);
     const len=c.sampleRate*2,wb=c.createBuffer(1,len,c.sampleRate),wd=wb.getChannelData(0);for(let i=0;i<len;i++)wd[i]=Math.random()*2-1;AU.noise=wb;
     const bb=c.createBuffer(1,len,c.sampleRate),bd=bb.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;bd[i]=l*3.5;}AU.brown=bb;
     const loop=(buf,type,f,q)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(AU.bus);s.start(0,Math.random());return{g,f:fl};};
@@ -328,7 +328,7 @@ function auInit(){
   }catch(e){AU.c=null;}
 }
 function auSet(p,v,tc){if(!AU.c||!p)return;try{p.setTargetAtTime(v,AU.c.currentTime,tc||.1);}catch(e){}}
-function auMute(on){AU.on=!!on;LS.set('oilthief.snd0',!AU.on);if(AU.m)auSet(AU.m.gain,AU.on?.9:0,.05);$('#muteBtn').classList.toggle('muted',!AU.on);setT('#soundBtn',AU.on?'소리 끄기':'소리 켜기');
+function auMute(on){AU.on=!!on;LS.set('oilthief.snd0',!AU.on);if(AU.m)auSet(AU.m.gain,AU.on?.9*(SET.vol||SET.v0):0,.05);$('#muteBtn').classList.toggle('muted',!AU.on);setT('#soundBtn',AU.on?'소리 끄기':'소리 켜기');
   for(const f of document.querySelectorAll('#frames iframe'))try{f.contentWindow.postMessage({cmd:'mute',on:AU.on},'*');}catch(e){}}
 function amb(o){if(!AU.c)return;auSet(AU.wind.g.gain,o.wind||0,.6);auSet(AU.hiss.g.gain,o.hiss||0,.4);auSet(AU.hum.g.gain,o.hum||0,.4);auSet(AU.room.g.gain,o.room||0,.6);if(o.siph!==undefined)auSet(AU.siph.g.gain,o.siph,.08);}
 function burst(o){const c=AU.c;if(!c||!AU.on)return;const t=c.currentTime+(o.at||0),d=o.dur||.1;const s=c.createBufferSource();s.buffer=o.brown?AU.brown:AU.noise;const f=c.createBiquadFilter();f.type=o.type||'bandpass';f.frequency.value=o.f||1000;f.Q.value=o.q||1;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.vol||.1,t+(o.att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(AU.bus);s.start(t,Math.random()*1.5,d+.05);}
@@ -398,10 +398,14 @@ function clearCv(){CX.setTransform(1,0,0,1,0,0);CX.clearRect(0,0,CV.width,CV.hei
 /* ---------- film clip (무음, 건너뛰기 가능, 실패 시 정지 화면으로 대체) ---------- */
 const PRE={};
 function preload(names){for(const n of names){if(PRE[n])continue;const v=document.createElement('video');v.preload='auto';v.muted=true;v.src='clips/'+n+'.mp4';PRE[n]=v;const i=new Image();i.src='clips/'+n+'_end.jpg';}}
-const AHD={ep1:['drive.html','ep1.html','lib/three.min.js','ep1a/veh.bin','ep1a/props.bin','img/under.mp4'],ep2:['base/ep2.js','base/room.bin','base/props.bin','base/alley.bin','base/atlas.jpg','base/shell.jpg','base/v2_aunt.bin','base/v2_aunt_c.jpg','base/v2_aunt_n.jpg','base/v2_yurim.bin','base/v2_yurim_c.jpg','base/v2_yurim_n.jpg','lib/three.min.js'],ep3:['gas/ep3.js','gas/gas.js','gas/gas.bin','gas/floor_c.jpg','gas/floor_n.jpg','gas/office.jpg','base/v2_seungmin.bin','base/v2_seungmin_c.jpg','base/v2_seungmin_n.jpg','base/v2_copA.bin','base/v2_copA_c.jpg','base/v2_copA_n.jpg','base/v2_copB.bin','base/v2_copB_c.jpg','base/v2_copB_n.jpg','base/v2_station.bin','base/v2_station_c.jpg','base/v2_station_n.jpg','base/v2_yurim.bin','base/v2_yurim_c.jpg','base/v2_yurim_n.jpg','lib/three.min.js']},AHDONE={};
+const AHD={ep1:['drive.html','ep1.html','lib/three.min.js','ep1a/veh.bin','ep1a/props.bin','img/under.mp4'],ep2:['base/ep2.js','base/room.bin','base/props.bin','base/alley.bin','base/atlas.jpg','base/shell.jpg','base/v2_aunt.bin','base/v2_aunt_c.jpg','base/v2_aunt_n.jpg','base/v2_yurim.bin','base/v2_yurim_c.jpg','base/v2_yurim_n.jpg','lib/three.min.js'],ep3:['gas/ep3.js','gas/gas.bin','gas/floor_c.jpg','gas/floor_n.jpg','gas/office.jpg','base/v2_seungmin.bin','gas/seungmin_c_h.jpg','gas/seungmin_n_h.jpg','base/v2_copA.bin','gas/copA_c_h.jpg','gas/copA_n_h.jpg','base/v2_copB.bin','gas/copB_c_h.jpg','gas/copB_n_h.jpg','base/v2_station.bin','gas/station_c_h.jpg','gas/station_n_h.jpg','base/v2_yurim.bin','gas/yurim_c_h.jpg','gas/yurim_n_h.jpg','lib/three.min.js']},AHDONE={};
 /* 영화가 나오는 동안 뒤에서 3D 를 만들면 영화가 끊긴다. 파일만 하나씩 조용히 받아 두고, 게임은 영화가 끝난 뒤 마지막 장면 위에서 연다 */
-function fetchAhead(k){if(AHDONE[k])return;AHDONE[k]=1;const q=(AHD[k]||[]).slice();const nx=()=>{let u=q.shift();if(!u)return;if(!window.DecompressionStream)u=u.replace('.bin','.json');fetch(u,{priority:'low'}).then(r=>r.blob()).catch(()=>0).then(()=>setTimeout(nx,30));};setTimeout(nx,400);}
-function loading(on){const t=$('#clipTag');t.textContent='LOADING';t.hidden=!on;t.classList.toggle('ld',!!on);}
+const AQ=[];let AQB=0;
+function fetchAhead(k,now){if(!AHDONE[k])AHDONE[k]=(AHD[k]||[]).slice();const L=AHDONE[k].splice(0);if(now)AQ.unshift(...L);else AQ.push(...L);if(AQB)return;AQB=1;const nx=()=>{let u=AQ.shift();if(!u){AQB=0;return;}if(!window.DecompressionStream)u=u.replace('.bin','.json');fetch(u,{priority:'low'}).then(r=>r.blob()).catch(()=>0).then(()=>setTimeout(nx,30));};setTimeout(nx,400);}
+/* 고르는 화면에 있는 동안: 다음에 할 편부터 차례로. 데이터 절약 모드면 한 편만 */
+function fetchMenu(){const o=[1,2,3].filter(n=>!REC.ep[n]).concat([1,2,3].filter(n=>REC.ep[n]));const c=navigator.connection;for(const n of c&&c.saveData?o.slice(0,1):o)fetchAhead('ep'+n);}
+/* 준비 중: 마지막 영화 장면이 아주 천천히 다가오고, 그 장소의 소리가 먼저 깔린다 */
+function loading(on,o){const t=$('#clipTag');t.textContent='LOADING';t.hidden=!on;t.classList.toggle('ld',!!on);document.body.classList.toggle('ldg',!!on);if(on)amb(o||{wind:.06});else amb({});}
 let CLIPEND=null;
 function playClip(n,o,done){
   o=o||{};const v=$('#vid'),im=$('#frImg'),tag=$('#clipTag');let fin=false;focus(o.u||640,o.v||268);
@@ -447,6 +451,37 @@ $('#resumeBtn').addEventListener('click',()=>togglePause(false));
 $('#soundBtn').addEventListener('click',()=>{auInit();auMute(!AU.on);});
 $('#muteBtn').addEventListener('click',e=>{e.stopPropagation();auInit();auMute(!AU.on);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.scene&&document.body.classList.contains('play')&&!G.paused)togglePause(true);if(AU.c){if(document.hidden)AU.c.suspend().catch(()=>{});else AU.c.resume().catch(()=>{});}});
+/* ================= 설정·게임패드·들킴 표시 (허브·운전·2D·EP2·EP3 공용) ================= */
+const SET=(()=>{const K='oilthief.set',g=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},w=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+ const S={vol:1,cr:null,calm:0,on:[],/* 웅크리기: 고르지 않았으면 키보드·패드는 누르고 있기, 휴대폰은 한 번 눌러 바꾸기 */tog:touch=>S.cr===null?!!touch:!!S.cr,
+  read(){const o=g(K)||{};S.v0=o.vol>0?o.vol:1;S.vol=g('oilthief.snd0')===true?0:S.v0;S.cr=o.cr===undefined?null:o.cr;S.calm=o.calm!==undefined?o.calm:g('oilthief.calm')?1:0;},
+  save(){if(S.vol>0)S.v0=S.vol;w(K,{vol:S.v0,cr:S.cr,calm:S.calm});w('oilthief.calm',!!S.calm);w('oilthief.snd0',!S.vol);S.fire();},fire(){for(const f of S.on)try{f(S);}catch(e){}},
+  /* 일시정지 메뉴의 세 줄 */ui(o){const st=document.createElement('style');st.textContent='#pm nav button.sr{display:flex;justify-content:space-between;align-items:center;gap:18px}#pm .sr b{font-weight:700;color:#ff9a52}#pm .vb{display:inline-flex;gap:4px;align-items:flex-end;padding:6px 0}#pm .vb u{width:9px;border-radius:2px;background:#e9e2cf33}#pm .vb u.y{background:#ff8a3a}#pm button.fo,button.fo{outline:3px solid #ff8a3a;outline-offset:2px}#see{position:fixed;left:0;top:0;width:150px;height:150px;margin:-75px 0 0 -75px;pointer-events:none;opacity:0;z-index:6;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 5px #000)}#why{position:fixed;left:50%;bottom:max(9vh,34px);transform:translateX(-50%) scale(.8);display:flex;gap:16px;align-items:center;padding:10px 20px;border-radius:16px;background:#070909c9;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;z-index:12}#why.on{opacity:1;transform:translateX(-50%)}#why svg{width:62px;height:62px;fill:none;stroke:#efe6cf;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}#why svg.c{width:88px;height:67px;stroke-width:2.8}#why svg.r{stroke:#ff4a34}#why svg.a{width:22px;height:34px;stroke:#efe6cf88}@media (max-aspect-ratio:1/1){#why{bottom:32vh}}@media (max-width:640px){#why{padding:8px 14px;gap:10px}#why svg{width:48px;height:48px}#why svg.c{width:70px;height:53px}}';st.textContent+='@media (max-aspect-ratio:1/1){#pm{flex-direction:column;gap:22px!important}#pm nav{min-width:min(300px,80vw)!important}}@media (max-height:420px){#pm nav{gap:6px!important}#pm nav button{padding:9px 14px!important}}';document.head.appendChild(st);
+   const p4=document.querySelector('#p4'),p5=document.querySelector('#p5');let p6=null;for(const b of [p4,p5])b.className='sr';p4.innerHTML='<span>화면 흔들림</span><b></b>';p5.innerHTML='<span>소리 크기</span><i class="vb">'+[1,2,3,4,5].map(i=>'<u style="height:'+(5+i*3)+'px"></u>').join('')+'</i>';if(o&&o.crouch){p6=document.createElement('button');p6.id='p6';p6.className='sr';p6.innerHTML='<span>웅크리기</span><b></b>';p5.after(p6);}
+   if(parent!==window){const b=document.createElement('button');b.id='p7';b.innerHTML='<span>에피소드 선택</span>';(p6||p5).after(b);b.onclick=()=>parent.postMessage({src:o&&o.src||(/(ep\d|drive)/.exec(location.pathname)||[])[1],type:'exit'},'*');}
+   const T=()=>o&&o.touch?o.touch():false,dr=S.draw=()=>{p4.querySelector('b').textContent=S.calm?'줄임':'켬';p5.querySelectorAll('u').forEach((u,i)=>u.className=S.vol*5>=i+.6?'y':'');p5.setAttribute('aria-label','소리 크기 '+Math.round(S.vol*5)+' / 5');if(p6)p6.querySelector('b').textContent=S.tog(T())?'한 번 눌러 바꾸기':'누르고 있기';};
+   p4.onclick=()=>{S.calm=S.calm?0:1;S.save();dr();};p5.onclick=e=>{const r=p5.querySelector('.vb').getBoundingClientRect(),n=Math.round(S.vol*5);if(e.isTrusted&&e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.detail){const i=Math.min(5,Math.max(1,Math.ceil((e.clientX-r.left)/r.width*5)));S.step(i===n?-n:i-n);}else S.step(n>=5?-5:1);};if(p6)p6.onclick=()=>{S.cr=S.tog(T())?0:1;S.save();dr();};S.on.push(dr);dr();},
+  step(d){if(!S.vol&&d>0&&d<5)S.vol=S.v0;else S.vol=Math.min(5,Math.max(0,Math.round(S.vol*5)+d))/5;S.save();}};
+ S.read();addEventListener('storage',e=>{if(!e.key||/^oilthief\.(set|snd0|calm)$/.test(e.key)){S.read();S.fire();}});return S;})();
+/* 게임패드: 왼쪽 스틱·십자키, A 손, B 웅크리기, RT 숨 참기, START 멈춤. 운전은 RT 액셀, LT 브레이크 */
+const PAD=(()=>{const P={on:0,x:0,y:0,a:0,b:0,rt:0,lt:0,ta:0,tb:0,tx:0,ps:0,pv:{},menu:null,rep:0};const dz=v=>{const a=Math.abs(v||0);return a<.22?0:Math.sign(v)*Math.min(1,(a-.22)/.7);};
+ P.get=()=>{try{const L=navigator.getGamepads?navigator.getGamepads():[];let r=null;for(const g of L)if(g&&g.connected&&(g.mapping==='standard'||!r&&g.buttons.length>9)){r=g;if(g.mapping==='standard')break;}return r;}catch(e){return null;}};
+ const off=()=>{if(P.on){P.on=0;document.body.classList.remove('pad');}};addEventListener('keydown',off,true);addEventListener('pointerdown',off,true);
+ P.tick=()=>{const g=document.hidden||innerWidth<2?null:P.get();if(!g){P.x=P.y=P.a=P.b=P.rt=P.lt=0;P.pv={};if(!P.get())off();return;}const B=i=>{const b=g.buttons[i];return b?(typeof b==='object'?b.value||(b.pressed?1:0):b):0;},n={a:B(0)>.5,b:B(1)>.5,x:B(2)>.5||B(3)>.5,s:B(9)>.5,u:B(12)>.5,d:B(13)>.5,l:B(14)>.5,r:B(15)>.5},pv=P.pv,ed=k=>n[k]&&!pv[k];
+  P.x=dz(g.axes[0])||(n.r?1:0)-(n.l?1:0);P.y=dz(g.axes[1])||(n.d?1:0)-(n.u?1:0);P.lt=B(6);P.rt=B(7);P.ps=/054c|sony|playstation|dualsense|dualshock|wireless controller/i.test(g.id)?1:0;
+  if(!P.on&&(P.x||P.y||P.lt>.3||P.rt>.3||g.buttons.some((_,i)=>B(i)>.5))){P.on=1;document.body.classList.add('pad');}
+  const M=P.menu&&P.menu();if(M&&M.length){P.a=P.b=0;const dx=Math.abs(P.x)>.5?Math.sign(P.x):0,dy=Math.abs(P.y)>.5?Math.sign(P.y):0,now=performance.now(),mv=(dx||dy)&&(!P.md||now>P.rep);if(mv)P.rep=now+(P.md?170:380);P.md=dx||dy;let f=M.find(b=>b.classList.contains('fo'));const pick=b=>{for(const q of document.querySelectorAll('.fo'))q.classList.remove('fo');if(b){b.classList.add('fo');b.scrollIntoView&&b.scrollIntoView({block:'nearest'});}};
+    if(P.on&&!f)pick(M.first||M[0]);else if(mv){if(f&&f.id==='p5'&&dx)SET.step(dx);else if(f){const c=f.getBoundingClientRect(),fx=c.left+c.width/2,fy=c.top+c.height/2;let bs=1e9,bb=null;for(const b of M){if(b===f)continue;const r=b.getBoundingClientRect(),x=r.left+r.width/2-fx,y=r.top+r.height/2-fy,al=x*dx+y*dy,cr=Math.abs(x*dy)+Math.abs(y*dx);if(al<4)continue;const s=al+cr*2.2;if(s<bs){bs=s;bb=b;}}if(bb)pick(bb);}}
+    f=M.find(b=>b.classList.contains('fo'));if(ed('a')&&f){f.click();P.mute=1;}if(ed('b')){const p=document.querySelector('#p1');if(p&&M.includes(p)){p.click();P.mute=1;}}}
+  else{/* 메뉴에서 누른 단추가 게임으로 새지 않게 */if(P.mute&&!n.a&&!n.b)P.mute=0;P.a=n.a&&!P.mute?1:0;P.b=n.b&&!P.mute?1:0;if(ed('a')&&!P.mute)P.ta++;if(ed('b')&&!P.mute)P.tb++;if(ed('x'))P.tx++;}
+  if(ed('s')&&P.start)P.start();P.pv=n;};
+ P.rum=p=>{if(!P.on||SET.calm)return;try{const g=P.get(),n=Array.isArray(p)?p.reduce((a,b)=>a+b,0):p;g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(400,n*1.6),strongMagnitude:Math.min(1,.25+n/260),weakMagnitude:.35});}catch(e){}};
+ const loop=()=>{try{P.tick();}catch(e){}requestAnimationFrame(loop);};requestAnimationFrame(loop);return P;})();
+/* 들킴 표시: SEE.mark = 의심이 차는 동안 본 사람 쪽에 뜨는 호, SEE.why = 잡힌 까닭 → 막는 법 */
+const SEE=(()=>{let el=null,wy=null,wt=0,op=0;const IC={eye:'<path d="M4 32c8-14 18-20 28-20s20 6 28 20c-8 14-18 20-28 20S12 46 4 32z"/><circle cx="32" cy="32" r="8"/>',ear:'<path d="M20 26c0-10 6-16 14-16s14 6 14 15c0 11-10 12-11 20-1 6-5 9-9 9s-7-3-7-7M27 27c0-5 3-8 7-8s7 3 7 7c0 5-6 6-7 11"/><path d="M6 24c-2 5-2 11 0 16M12 28c-1 3-1 5 0 8"/>',breath:'<circle cx="24" cy="26" r="15"/><path d="M19 23h.1M29 23h.1"/><circle cx="25" cy="33" r="3"/><path d="M42 34h8c6 0 6-8 0-8M42 42h14c6 0 6 8 0 8"/>',late:'<circle cx="32" cy="34" r="20"/><path d="M32 22v13l8 6M26 6h12"/>',noise:'<path d="M10 25h10l12-10v34L20 39H10zM42 24c4 5 4 11 0 16M49 17c8 9 8 21 0 30"/>',spill:'<path d="M18 12l26 8-8 32-26-8zM46 34c5 7 8 10 8 14a6 6 0 01-12 0c0-3 1-7 4-14z"/>'};
+ const D=(id,h)=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstChild;e.id=id;document.body.appendChild(e);return e;};
+ return{IC,mark(sx,sy,ang,q,dt){el=el||D('see','<svg viewBox="-75 -75 150 150"><path d="M50-24A56 56 0 0150 24" stroke="#0b0d0dcc" stroke-width="11"/><path class="f" pathLength="100" stroke-width="6"/><path class="t" d="M62-7l9 7-9 7" stroke-width="4"/></svg>');op+=((q>.04?Math.min(1,.35+q*1.2):0)-op)*(1-Math.exp(-(q>.04?16:6)*dt));el.style.opacity=op.toFixed(2);if(op<.02)return;const a=Math.min(1,q)*.45+.03,X=r=>56*Math.cos(r),Y=r=>56*Math.sin(r),c=q>.72?'#ff3a24':q>.38?'#ff8a3a':'#efe6cf',f=el.querySelector('.f');f.setAttribute('d','M'+X(-a).toFixed(1)+' '+Y(-a).toFixed(1)+'A56 56 0 01'+X(a).toFixed(1)+' '+Y(a).toFixed(1));f.setAttribute('stroke',c);el.querySelector('.t').setAttribute('stroke',c);el.style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px) rotate('+(ang*57.2958).toFixed(1)+'deg)';},
+  why(k,fix,ms){wy=wy||D('why','<div></div>');wy.innerHTML='<svg class="r" viewBox="0 0 64 64">'+IC[k]+'</svg>'+(fix?'<svg class="a" viewBox="0 0 22 34"><path d="M5 5l12 12L5 29"/></svg>'+fix:'');wy.dataset.k=k;wy.classList.add('on');clearTimeout(wt);wt=setTimeout(()=>wy.classList.remove('on'),ms||7000);if(el)el.style.opacity=op=0;},/* 다시 시작한 뒤 잠깐 더 보여 주고 거둔다 */done(){if(!wy||!wy.classList.contains('on'))return;clearTimeout(wt);wt=setTimeout(()=>wy.classList.remove('on'),1100);}};})();
 /* ================= 03 EP.01 「트럭」 — 영화 조각 → 3D 도착 운전 → 기존 2D 게임(탑다운 CCTV) → 3D 추격 → 타이틀 조각 ================= */
 const FR={ready:{},wait:{}};
 function frameEl(name){let f=$('#fr_'+name);if(!f){f=document.createElement('iframe');f.id='fr_'+name;f.setAttribute('allow','fullscreen; autoplay; screen-orientation');f.allowFullscreen=true;f.title={drive:'3D 운전',ep1:'트럭 잠입',ep2:'편의점 2.5D',ep3:'주유소 2.5D'}[name]||name;f.src=name+'.html';f.setAttribute('allow','autoplay; fullscreen');f.hidden=true;FR.ready[name]=false;$('#frames').appendChild(f);fitCol();}return f;}
@@ -460,7 +495,8 @@ function showFrame(name){for(const f of document.querySelectorAll('#frames ifram
 function hideFrames(){for(const f of document.querySelectorAll('#frames iframe'))f.hidden=true;document.body.classList.remove('inframe','col');}
 addEventListener('message',e=>{const d=e.data||{};if(!d||!d.src)return;const f=$('#fr_'+d.src);if(!f||e.source!==f.contentWindow)return;
   if(d.type==='ready'){FR.ready[d.src]=true;if(FR.wait[d.src]){const w=FR.wait[d.src];FR.wait[d.src]=null;w(true);}try{f.contentWindow.postMessage({cmd:'mute',on:AU.on},'*');}catch(_){}}
-  if(d.type==='sound'){auMute(!!d.on);return;}
+  if(d.type==='sound'){SET.read();auMute(!!d.on);return;}
+  if(d.type==='exit'){$('#exitBtn').click();return;}
   if(d.type==='restart'){const n=+(G.scene||'ep1').slice(2)||1;stopAll();EPS[n-1].start();return;}
   if(G.scene==='ep1'&&EP1.on)EP1.on(d);
   if((G.scene==='ep2'||G.scene==='ep3')&&typeof EP25!=='undefined'&&EP25.on)EP25.on(d);});
@@ -468,8 +504,8 @@ addEventListener('message',e=>{const d=e.data||{};if(!d||!d.src)return;const f=$
 const EP1={on:null,R:null};
 function startEP1(){
   G.scene='ep1';const run=++G.runId;EP1.R={t0:performance.now(),drive:0,caught:0,L:0,time:0,still:'',track:''};
-  enterStage();hudPlay(false);fetchAhead('ep1');amb({wind:.05});
-  playClip('e1_start',{tag:'〈기름도둑〉 — 국도, 차 안',u:640},()=>{if(run!==G.runId)return;loading(1);setTimeout(()=>{if(run!==G.runId)return;whenReady('ep1',()=>{if(run!==G.runId)return;ep1Drive('arrive',run);},60000);},60);});
+  enterStage();hudPlay(false);fetchAhead('ep1',1);amb({wind:.05});
+  playClip('e1_start',{tag:'〈기름도둑〉 — 국도, 차 안',u:640},()=>{if(run!==G.runId)return;loading(1,{wind:.07,hum:.05});setTimeout(()=>{if(run!==G.runId)return;/* 운전 먼저. 2D 는 차를 세우고 어두워진 뒤에 연다 */ep1Drive('arrive',run);},60);});
 }
 function ep1Drive(mode,run){
   amb({});
@@ -489,7 +525,7 @@ function ep1Sneak(run){
     const f=showFrame('ep1');f.contentWindow.postMessage({cmd:'start'},'*');
     EP1.on=d=>{if(run!==G.runId)return;
       if(d.type==='escape'){const r=d.result||{};EP1.R.L=r.L||0;EP1.R.caught+=r.caught||0;EP1.R.time=r.time||0;EP1.R.still=d.still||'';EP1.R.track=d.track||'';EP1.R.caseNo=r.caseNo;dropFrame('ep1');ep1Drive('chase',run);}};
-  },20000);
+  },60000);
 }
 function ep1End(run){
   hideFrames();dropFrame('drive');dropFrame('ep1');$('#exitBtn').hidden=true;EP1.on=null;
@@ -510,16 +546,16 @@ function ep25(n,run,after){
   },90000);
 }
 function startEP2(){
-  G.scene='ep2';const run=++G.runId;enterStage();hudPlay(false);fetchAhead('ep2');amb({room:.05});preload(['e2_door','e2_cctv']);
+  G.scene='ep2';const run=++G.runId;enterStage();hudPlay(false);fetchAhead('ep2',1);amb({room:.05});preload(['e2_door','e2_cctv']);
   playClip('e2_door',{tag:'〈기름도둑〉 — 마트 유리문',u:640},()=>{if(run!==G.runId)return;
-    playClip('e2_cctv',{tag:'〈기름도둑〉 — 마트 CCTV',u:820},()=>{if(run!==G.runId)return;loading(1);
+    playClip('e2_cctv',{tag:'〈기름도둑〉 — 마트 CCTV',u:820},()=>{if(run!==G.runId)return;loading(1,{wind:.03,room:.06,hum:.02});
       ep25(2,run,d=>{hideFrames();dropFrame('ep2');$('#exitBtn').hidden=true;tcard('EP.02 COMPLETE','편의점','마지막 남은 올리브유 한 병.',2.8,()=>epDone(2,{time:d.time||0,caught:d.caught||0,item:1}));});});});
 }
 const EP3_WIP=false;
 function startEP3(){
   if(EP3_WIP){toast('EP.03 주유소는 2.5D로 다시 만드는 중입니다',3);return;}
-  G.scene='ep3';const run=++G.runId;enterStage();hudPlay(false);fetchAhead('ep3');amb({wind:.08});preload(['e3_legs']);
-  playClip('e3_hill',{tag:'〈기름도둑〉 — 덤불 언덕',u:600},()=>{if(run!==G.runId)return;loading(1);
+  G.scene='ep3';const run=++G.runId;enterStage();hudPlay(false);fetchAhead('ep3',1);amb({wind:.08});preload(['e3_legs']);
+  playClip('e3_hill',{tag:'〈기름도둑〉 — 덤불 언덕',u:600},()=>{if(run!==G.runId)return;loading(1,{wind:.09,hum:.025});
     ep25(3,run,d=>{hideFrames();dropFrame('ep3');$('#exitBtn').hidden=true;amb({wind:.06});
       setTimeout(()=>{if(run!==G.runId)return;playClip('e3_legs',{tag:'〈기름도둑〉 — 양손의 말통',u:640},()=>{if(run!==G.runId)return;
         tcard('EP.03 COMPLETE','공원주유소',d.tier===0?'거의 빈 통. 불은 아직 켜져 있다.':d.tier===1?'반쯤 찬 통을 혼자 들고.':'둘이서 함께 들어야 할 만큼.',2.8,()=>epDone(3,{time:d.time||0,caught:d.caught||0,L:d.oil===undefined?20:Math.max(1,Math.round(d.oil/5))}));});},300);});});
@@ -543,7 +579,7 @@ function showEp(focusN){
     li.querySelector('.rec').textContent=lock?'이전 에피소드를 먼저':r?'클리어 · '+fmt(r.time)+' · 들킴 '+r.caught+'회':'';
     const b=document.createElement('button');b.className='btn'+(!lock&&!r&&(focusN===e.n||!focusN)?' ink':'');b.innerHTML='<span></span><i>Play</i>';b.firstChild.textContent=lock?'잠김':r?'다시 하기':'시작';b.disabled=lock;
     b.addEventListener('click',()=>{auInit();e.start();});li.querySelector('.er').prepend(b);ul.appendChild(li);}
-  $('#epRes').hidden=!(REC.ep[1]&&REC.ep[2]&&REC.ep[3]);$('#scrEp').hidden=false;$('#scrEp').scrollTop=0;
+  $('#epRes').hidden=!(REC.ep[1]&&REC.ep[2]&&REC.ep[3]);$('#scrEp').hidden=false;$('#scrEp').scrollTop=0;fetchMenu();
 }
 function epDone(n,s){
   REC.ep[n]=Object.assign({date:dateStr()},s);if(n===1&&!s.still&&REC.ep1Still)REC.ep[1].still=REC.ep1Still;saveRec();
@@ -655,6 +691,9 @@ window.__fmv={state:()=>({scene:G.scene,caught:!!CAUGHT,rec:Object.keys(REC.ep)}
 $('#boot').hidden=true;showTitle();auMute(AU.on);requestAnimationFrame(t=>{last=t;frame(t);});
 
 ;(function(){const d=document.getElementById('crDlg'),b=document.getElementById('crBtn'),c=document.getElementById('crClose');if(b&&d){b.addEventListener('click',()=>{d.hidden=false;d.style.display='flex';});c.addEventListener('click',()=>{d.hidden=true;d.style.display='none';});d.style.display='none';}})();
+
+/* 게임패드로 허브 고르기: 게임이 떠 있지 않을 때만 */
+PAD.menu=()=>{if(document.body.classList.contains('inframe'))return null;const L=[];for(const b of document.querySelectorAll('button,[role=button],input[type=text]')){if(b.disabled)continue;const r=b.getBoundingClientRect();if(r.width<8||r.height<8||r.bottom<0||r.top>innerHeight)continue;const e=document.elementFromPoint(Math.min(innerWidth-2,Math.max(1,r.left+r.width/2)),Math.min(innerHeight-2,Math.max(1,r.top+r.height/2)));if(e&&(e===b||b.contains(e)))L.push(b);}const m=L.slice().sort((a,b)=>b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight)[0];if(m)L.first=L.find(b=>b.classList.contains('ink'))||m;return L;};
 }
 </script>
 </body></html>
