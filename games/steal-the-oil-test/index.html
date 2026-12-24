@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"><head><meta name="robots" content="noindex"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><title>기름을 훔쳐라 — 인터랙티브</title>
+<title>기름을 훔쳐라 — 인터랙티브</title>
 <meta name="claude:search" content="단편영화 〈기름도둑〉의 공식 게임(OFFICIAL GAME). 실제 영화 장면의 짧은 조각과 멈춘 화면 위에서 세 에피소드를 플레이한다: 3D 운전과 탑다운 CCTV 잠입의 트럭, 마트 CCTV 정지 화면 속 편의점, 횡스크롤 주유소. 끝나면 9:16 기름도둑 인증서를 만든다.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta property="og:title" content="기름을 훔쳐라 — 〈기름도둑〉 공식 게임">
@@ -380,7 +380,7 @@ function clearCv(){CX.setTransform(1,0,0,1,0,0);CX.clearRect(0,0,CV.width,CV.hei
 /* ---------- film clip (무음, 건너뛰기 가능, 실패 시 정지 화면으로 대체) ---------- */
 const PRE={};
 function preload(names){for(const n of names){if(PRE[n])continue;const v=document.createElement('video');v.preload='auto';v.muted=true;v.src='clips/'+n+'.mp4';PRE[n]=v;const i=new Image();i.src='clips/'+n+'_end.jpg';}}
-const AHD={ep1:['drive.html','ep1.html','lib/three.min.js','ep1a/veh.bin','ep1a/props.bin','img/under.mp4'],ep2:['base/ep2.js','base/room.bin','base/props.bin','base/alley.bin','base/atlas.jpg','base/shell.jpg','base/v2_aunt.bin','base/v2_aunt_c.jpg','base/v2_aunt_n.jpg','base/v2_yurim.bin','base/v2_yurim_c.jpg','base/v2_yurim_n.jpg','lib/three.min.js'],ep3:['gas/ep3.js','gas/gas.bin','gas/floor_c.jpg','gas/floor_n.jpg','gas/office.jpg','base/v2_seungmin.bin','gas/seungmin_c_h.jpg','gas/seungmin_n_h.jpg','base/v2_copA.bin','gas/copA_c_h.jpg','gas/copA_n_h.jpg','base/v2_copB.bin','gas/copB_c_h.jpg','gas/copB_n_h.jpg','base/v2_station.bin','gas/station_c_h.jpg','gas/station_n_h.jpg','base/v2_yurim.bin','gas/yurim_c_h.jpg','gas/yurim_n_h.jpg','lib/three.min.js']},AHDONE={};
+const AHD={ep1:['drive.html','ep1.html','lib/three.min.js','ep1a/veh.bin','ep1a/props.bin','img/under.mp4'],ep2:['base/ep2.js','base/room.bin','base/props.bin','base/alley.bin','base/atlas.jpg','base/shell.jpg','base/v2_aunt.bin','base/v2_aunt_c.jpg','base/v2_aunt_n.jpg','base/v2_yurim.bin','base/v2_yurim_c.jpg','base/v2_yurim_n.jpg','lib/three.min.js'],ep3:['gas/ep3.js','gas/gas.bin','gas/floor_c.jpg','gas/floor_n.jpg','gas/office.jpg','base/v2_seungmin.bin','gas/seungmin_c_h.jpg','gas/seungmin_n_h.jpg','base/v2_copA.bin','gas/copA_c_h.jpg','gas/copA_n_h.jpg','base/v2_copB.bin','gas/copB_c_h.jpg','gas/copB_n_h.jpg','base/v2_station.bin','gas/station_c_h.jpg','gas/station_n_h.jpg','base/v2_yurim.bin','gas/yurim_c_h.jpg','gas/yurim_n_h.jpg','lib/three.min.js','base/ep3b.js','base/v2_aunt.bin','base/v2_copA_c.jpg','base/v2_copB_c.jpg']},AHDONE={};
 /* 영화가 나오는 동안 뒤에서 3D 를 만들면 영화가 끊긴다. 파일만 하나씩 조용히 받아 두고, 게임은 영화가 끝난 뒤 마지막 장면 위에서 연다 */
 const AQ=[];let AQB=0;
 function fetchAhead(k,now){if(!AHDONE[k])AHDONE[k]=(AHD[k]||[]).slice();const L=AHDONE[k].splice(0);if(now)AQ.unshift(...L);else AQ.push(...L);if(AQB)return;AQB=1;const nx=()=>{let u=AQ.shift();if(!u){AQB=0;return;}if(!window.DecompressionStream)u=u.replace('.bin','.json');fetch(u,{priority:'low'}).then(r=>r.blob()).catch(()=>0).then(()=>setTimeout(nx,30));};setTimeout(nx,400);}
@@ -537,11 +537,10 @@ function startEP2(){
 const EP3_WIP=false;
 function startEP3(){
   if(EP3_WIP){toast('EP.03 주유소는 2.5D로 다시 만드는 중입니다',3);return;}
-  G.scene='ep3';const run=++G.runId;enterStage();hudPlay(false);fetchAhead('ep3',1);amb({wind:.08});preload(['e3_legs']);
+  G.scene='ep3';const run=++G.runId;enterStage();hudPlay(false);fetchAhead('ep3',1);amb({wind:.08});
   playClip('e3_hill',{tag:'〈기름도둑〉 — 덤불 언덕',u:600},()=>{if(run!==G.runId)return;loading(1,{wind:.09,hum:.025});
     ep25(3,run,d=>{hideFrames();dropFrame('ep3');$('#exitBtn').hidden=true;amb({wind:.06});
-      setTimeout(()=>{if(run!==G.runId)return;playClip('e3_legs',{tag:'〈기름도둑〉 — 양손의 말통',u:640},()=>{if(run!==G.runId)return;
-        tcard('EP.03 COMPLETE','공원주유소',d.tier===0?'거의 빈 통. 불은 아직 켜져 있다.':d.tier===1?'반쯤 찬 통을 혼자 들고.':'둘이서 함께 들어야 할 만큼.',2.8,()=>epDone(3,{time:d.time||0,caught:d.caught||0,L:d.oil===undefined?20:Math.max(1,Math.round(d.oil/5))}));});},300);});});
+      setTimeout(()=>{if(run!==G.runId)return;tcard('미션 완료','공원주유소','그날 밤의 다른 이야기. 진짜 이야기는 영화에서.',4.4,()=>epDone(3,{time:d.time||0,caught:d.caught||0,L:d.oil===undefined?20:Math.max(1,Math.round(d.oil/5))}));},300);});});
 }
 /* ================= 06 FLOW — 타이틀 · 에피소드 선택 · 결과 · 9:16 인증서 · 루프 ================= */
 const EPS=[
