@@ -210,7 +210,7 @@ varying vec3 vN,vW,vR;uniform vec3 pc[18];uniform vec3 uY,lpB,lpC;uniform float 
   if(m>10.5)col=vec3(1.,.94,.80)*uFl*9.;
   if(m>9.5&&m<10.5){vec3 R=reflect(-V,N);col+=(LB*pow(max(dot(N,normalize(lb+V)),0.),46.)*1.7+amb(R,vW.y)*.34)*(al*3.+.10)*ao;}
   if(m>6.5&&m<7.5){vec3 R=reflect(-V,N);float g=pow(max(0.,R.y*.75+R.z*.45),9.);col+=vec3(.80,.95,.90)*g*(.10*gB+.05)*ao*1.8;}
-  if(m>.5&&m<1.5){col+=(LB*.055+amb(N,vW.y)*.018)*hs*ao;/* 머리 윤곽 빛: 어둠 속에서도 정수리와 옆머리가 읽힌다. 왼쪽은 냉장고 청록, 오른쪽은 창고 노란 불 */if(uHL>.01){float r=pow(1.-nv0,2.6)*.80+.045*max(N0.y,0.)+.012;col+=mix(vec3(.30,.58,.62),vec3(.78,.50,.24),smoothstep(-.35,.75,N0.x))*r*uHL*(.45+1.1*hv)*mix(.45,1.,ao);}}
+  if(m>.5&&m<1.5){col+=(LB*.055+amb(N,vW.y)*.018)*hs*ao;/* 머리 윤곽 빛: 어둠 속에서도 정수리와 옆머리가 읽힌다. 왼쪽은 냉장고 청록, 오른쪽은 창고 노란 불 */if(uHL>.01){float r=pow(1.-nv0,2.6)*.80+.045*max(N0.y,0.)+.012;col+=mix(vec3(.38,.55,.57),vec3(.60,.49,.35),smoothstep(-.35,.75,N0.x))*r*uHL*(.45+1.1*hv)*mix(.45,1.,ao);}}
   if(m<.5){col+=al*vec3(1.,.40,.26)*uKey*gB*2.1/(1.+db*.32)*.15*(.4+.6*ao);}
   {float rs=smoothstep(-.25,.85,dot(N,uRimD));col+=uRim*uk*rs*.8*pow(1.-ndv,2.2)*(.35+.65*max(0.,N.y*.5+.5))*ao*(al*.75+.05);}
   if(uOut>.5){if(uOut<1.5)gl_FragColor=vec4(pow(al*mix(.55,1.,ao)*(.72+.28*max(N.y,0.)),vec3(1./2.2)),1.);else gl_FragColor=vec4(N.x*.5+.5,-N.z*.5+.5,clamp(vW.y/3.,0.,1.),1.);return;}
