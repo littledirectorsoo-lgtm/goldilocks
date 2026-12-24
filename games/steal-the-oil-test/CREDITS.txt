@@ -2,7 +2,7 @@
 음악·효과음: 자체 제작. 아래 공개(CC0) 녹음을 연주·편집해 사용
 - VS Chamber Orchestra: Community Edition (Versilian Studios)
 - Micro Pack: Cat Meows, Small Can / Toolbox Rummaging, Bottle Plops, Fans and Drones (Ben Burnes)
-- 80 CC0 Creature SFX 1, 2 / 100 CC0 SFX 2 / 100 CC0 Wood Metal SFX / 40 CC0 Water Splash Slime SFX / Growl, Voice
+- 80 CC0 Creature SFX 1, 2 / 100 CC0 SFX 2 / 100 CC0 Wood Metal SFX / 40 CC0 Water Splash Slime SFX / 75 CC0 Breaking Falling Hit SFX / Growl, Voice
 - Impact Sounds, RPG Audio (Kenney)
 - 30 CC0 SFX Loops / 80 CC0 RPG SFX / Smol Mechanisms, Record Fuzzies (Ben Burnes) / Electromagnetic Sounds (NazdyNate)
 - Versilian Community Sample Library (Versilian Studios)

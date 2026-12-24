@@ -124,7 +124,7 @@ function roomMat(o){return new THREE.ShaderMaterial({uniforms:Object.assign({tA:
  #endif
  c=c.r+c.g+c.b<1e4?max(c,0.):al*.2;/* 깨진 점이 흐림에서 번지지 않게 */
  gl_FragColor=vec4(haze(c,vW,distance(cameraPosition,vW)),1.);}`});}
-function charMat(v2,fur){return new THREE.ShaderMaterial({skinning:true,uniforms:Object.assign({tC:{value:null},tN:{value:null},mw:{value:new THREE.Vector4()},ms:{value:0},uRim:{value:new V()},uEye:{value:1},uEyeD:{value:1},uRimD:{value:new V(.75,.45,-.35)},eA:{value:new V()},eB:{value:new V()},uSock:{value:0},uOut:{value:0},uKey:{value:new V(.80,1,.88)},pc:{value:Array.from({length:18},()=>new V())},uY:{value:new V(.3,1,2)},uGl:{value:0},uHL:{value:0},uFa:{value:0},uBl:{value:new THREE.Vector2(0,0)},uSway:{value:new V()},uMo:{value:new THREE.Vector4(0,.9588,.0135,0)},uPl:{value:new THREE.Vector4(0,0,0,0)},uJw:{value:new THREE.Vector4(0,2.3432,.046,0)},uBr:{value:0},uHm:{value:1},uStr:{value:1},uUl:{value:0},uSlv:{value:new THREE.Vector2(0,0)},uHem:{value:new V()},uHemR:{value:new THREE.Vector4(9,8,99,0)},uNk:{value:0},uWr:{value:0},uFc:{value:new THREE.Vector2(1,.1)},uHd:{value:new V()},uHr:{value:new THREE.Vector2(.2,.36)},uFl:{value:0},uDim:{value:1},uSt:{value:0},uSh:{value:new THREE.Vector4(0,1,.2,0)}},U),side:THREE.DoubleSide,defines:Object.assign({SN:MOB?5:9,BN:MOB?3:5},ONE?{ONE:1}:{},v2?{V2:1}:{},fur?{FUR:1,FD:MOB?'520.':'720.'}:{}),
+function charMat(v2,fur){return new THREE.ShaderMaterial({skinning:true,uniforms:Object.assign({tC:{value:null},tN:{value:null},mw:{value:new THREE.Vector4()},ms:{value:0},uRim:{value:new V()},uEye:{value:1},uEyeD:{value:1},uRimD:{value:new V(.75,.45,-.35)},eA:{value:new V()},eB:{value:new V()},uSock:{value:0},uOut:{value:0},uKey:{value:new V(.80,1,.88)},pc:{value:Array.from({length:18},()=>new V())},uY:{value:new V(.3,1,2)},uGl:{value:0},uHL:{value:0},uFa:{value:0},uBl:{value:new THREE.Vector2(0,0)},uSway:{value:new V()},uMo:{value:new THREE.Vector4(0,.9588,.0135,0)},uPl:{value:new THREE.Vector4(0,0,0,0)},uJw:{value:new THREE.Vector4(0,2.3432,.046,0)},uBr:{value:0},uHm:{value:1},uStr:{value:1},uUl:{value:0},uSlv:{value:new THREE.Vector2(0,0)},uPr:{value:new THREE.Vector4(0,9,.1,0)},uBq:{value:new THREE.Vector2(0,0)},tBd:{value:null},uPs:{value:0},uHem:{value:new V()},uHemR:{value:new THREE.Vector4(9,8,99,0)},uNk:{value:0},uWr:{value:0},uFc:{value:new THREE.Vector2(1,.1)},uHd:{value:new V()},uHr:{value:new THREE.Vector2(.2,.36)},uFl:{value:0},uDim:{value:1},uSt:{value:0},uSh:{value:new THREE.Vector4(0,1,.2,0)}},U),side:THREE.DoubleSide,defines:Object.assign({SN:MOB?5:9,BN:MOB?3:5},ONE?{ONE:1}:{},v2?{V2:1}:{},fur?{FUR:1,FD:MOB?'520.':'720.'}:{}),
  vertexShader:`attribute float mt;varying vec4 vC;varying float vM;varying vec3 vN,vW,vR;uniform vec3 uSway,uHd,uHem;uniform vec4 uHemR;uniform vec2 uHr;
  #ifdef V2
  attribute float ao;attribute vec3 d0,d1,d2,d3;varying vec2 vU;varying mat3 vS;uniform vec4 mw,uSh;uniform float ms,uSt;
@@ -135,7 +135,7 @@ function charMat(v2,fur){return new THREE.ShaderMaterial({skinning:true,uniforms
  attribute vec4 col;
  #endif
  #include <skinning_pars_vertex>
- uniform float uStr;
+ uniform float uStr,uPs;uniform vec4 uPr;
  void main(){vM=mt;vR=position;vec3 objectNormal=normal;vec3 transformed=position;float hm=mt;
  #ifdef V2
  vC=vec4(1.,1.,1.,ao);vU=uv;transformed+=(d0*mw.x+d1*mw.y+d2*mw.z+d3*mix(mw.w,min(mw.w,1.),smoothstep(uSh.y-.105,uSh.y-.055,position.y)))*ms;hm=mt>15.5?mt-16.:mt;
@@ -158,8 +158,9 @@ function charMat(v2,fur){return new THREE.ShaderMaterial({skinning:true,uniforms
  #endif
  if(hm>.5&&hm<1.5){float k=smoothstep(uHr.x,uHr.y,distance(position,uHd));w.xyz+=uSway*k*k;}
  /* 옷자락 */{float k=smoothstep(uHemR.x,uHemR.y,position.y)*smoothstep(uHemR.w-.001,uHemR.w+.07,position.y)*step(3.5,hm)*step(hm,7.5);w.xyz+=uHem*k*k;w.y+=length(uHem.xz)*k*k*.35;}
+ /* 셔터 모서리에 눌린 등: 모서리 밑으로 접히고 양옆은 부푼다 */if(uPr.w>.001){float q=(w.x-uPr.x)/uPr.z,e=uPr.y+uPs*(w.z-.35),k=exp(-q*q)*uPr.w,o=max(0.,w.y-e);w.y-=o*k;w.y+=.030*uPr.w*exp(-(abs(q)-1.7)*(abs(q)-1.7)*2.)*smoothstep(e-.16,e-.02,w.y);}
  w.y*=uStr;vW=w.xyz;vN=normalize(mat3(modelMatrix)*objectNormal);gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`precision highp float;varying vec4 vC;varying float vM;uniform vec3 uRim;uniform float uHL,uFa;uniform vec2 uBl;uniform float uEye;uniform vec3 uKey;uniform float uEyeD;uniform vec3 uRimD,eA,eB;uniform float uSock,uOut,uWr,uNk;uniform vec2 uFc;
+ fragmentShader:`precision highp float;varying vec4 vC;varying float vM;uniform vec2 uBq;uniform sampler2D tBd;uniform vec3 uRim;uniform float uHL,uFa;uniform vec2 uBl;uniform float uEye;uniform vec3 uKey;uniform float uEyeD;uniform vec3 uRimD,eA,eB;uniform float uSock,uOut,uWr,uNk;uniform vec2 uFc;
  #ifdef V2
  varying vec2 vU;varying mat3 vS;uniform sampler2D tC,tN;
  #ifdef FUR
@@ -219,6 +220,15 @@ varying vec3 vN,vW,vR;uniform vec3 pc[18];uniform vec3 uY,lpB,lpC,uCd;uniform fl
   if(uOut>.5){if(uOut<1.5)gl_FragColor=vec4(pow(al*mix(.55,1.,ao)*(.72+.28*max(N.y,0.)),vec3(1./2.2)),1.);else gl_FragColor=vec4(N.x*.5+.5,-N.z*.5+.5,clamp(vW.y/3.,0.,1.),1.);return;}
   col=col.r+col.g+col.b<1e4?max(col,0.):al*.2;/* 냉장고 불빛이 닿는 높이까지만 보인다 */
   /* 아래에서 오는 냉장고 빛: 턱과 광대만 걸리고 눈구멍은 검다 */if(uUl>.01&&vR.y>uFc.x-.30&&m<1.5){float u=dot(N,normalize(vec3(-.42,-.62,-.66))),e=min(length((vR-eA)*vec3(.85,1.25,.6)),length((vR-eB)*vec3(.85,1.25,.6))),sk=1.-.96*exp(-e*e/.0011);float li=smoothstep(.62,-.40,N.z)*clamp(u*.62+.38,0.,1.);vec3 k=mix(vec3(1.42,1.02,.90),vec3(1.08,.96,1.04),li)*(.035+.62*pow(clamp(u*.62+.38,0.,1.),2.2))*sk*.80*mix(.16,1.,smoothstep(.62,-.40,N.z));col*=mix(vec3(1.),m<.5?k:k*1.6,uUl);}
+  /* 쓸린 반쪽과 피 (아주머니만, blood.js). 색을 빛에 맡기지 않고 밝기만 받아 푸른 등에서도 붉다 */if(uBq.x+uBq.y>.001){float l=dot(col,vec3(.34,.46,.20)),k=0.,s=0.,w=0.,fm=0.;/* 눈썹·주름의 어두움을 걷어 낸 살의 밝기 */float sl=min(l/max(dot(al,vec3(.34,.46,.20)),.05)*.30,.55);
+   if(uBq.x>.001&&vR.y>2.20&&m<1.5){float a=atan(vR.x,vR.z-.07);vec4 T=texture2D(tBd,vec2(.1+a*.514,(vR.y-2.20)/.42));if(a>-.17&&a<1.72){k=T.r>.97?0.:smoothstep(T.r-.008,T.r+.030,uBq.x)*smoothstep(.02,.30,T.b);w=T.b;fm=T.a>.97?0.:smoothstep(T.a-.02,T.a+.42,uBq.x*1.06);s=T.g*smoothstep(0.,.07,uBq.x-.05*(1.-T.g));if(m>.5){k*=.62*smoothstep(.02,.07,vR.x);fm*=.45*smoothstep(.02,.09,vR.x);s=0.;}}}
+   else if(uBq.x>.80&&vR.y>1.93&&vR.y<=2.20&&vR.z>-.02&&vR.x>-.01){float f=smoothstep(.80,1.,uBq.x),q=vR.x*46.+1.6*n3(vR*22.);k=smoothstep(.52,.80,.5+.5*sin(q)+.35*n3(vR*60.)-.1)*smoothstep(2.20-.27*f,2.20-.15*f,vR.y+.03*sin(q*.7))*smoothstep(.13,.06,vR.x);w=.7;}
+   if(uBq.y>.001&&m<.5&&vR.y<1.0&&abs(vR.x)>.34){float h=n3(vR*58.)*.6+n3(vR*150.+3.)*.4,tp=smoothstep(.93,.84,vR.y);k=max(k,smoothstep(.74-.34*uBq.y,.86-.26*uBq.y,h+.24*tp)*(.62+.38*tp));w=.35+.55*h;}
+   float g1=n3(vR*420.),g2=n3(vR*130.);
+   /* 갈린 면: 마르고 거칠다. 결 사이는 짙고 가장자리에 들뜬 살결이 희게 */if(s>.001){float rw=smoothstep(.07,.42,s),ln=smoothstep(.45,.95,s);vec3 r_=mix(vec3(1.55,.62,.50),vec3(1.10,.20,.15),ln*.75+.25*g1)*sl*(.70+.55*g1);r_=mix(r_,vec3(1.75,1.12,.98)*sl,smoothstep(.05,.14,s)*smoothstep(.26,.14,s)*.55);col=mix(col,r_,rw*.94);}
+   /* 얇은 막은 살이 비치며 바깥으로 갈수록 옅다 */float fa=fm*(.50+.50*g2+.20*g1)*(1.-.55*smoothstep(.30,.80,s));col=mix(col,mix(vec3(1.18,.30,.23),vec3(.74,.065,.050),clamp(fm*.75+g2*.4-.1,0.,1.))*max(l*.55,sl*.85),clamp(fa,0.,.90));
+   /* 흐르는 피: 속은 붉고 마르는 가장자리는 검붉다 */float th=clamp(w,0.,1.);col=mix(col,mix(vec3(.92,.060,.046),vec3(.40,.022,.018),smoothstep(.66,.95,th))*(max(l,sl*.7)*.98+.010),k*(.80+.18*th));
+   vec3 hv_=normalize(V+vec3(-.35,.75,.25));col+=vec3(1.,.82,.78)*pow(max(dot(N,hv_),0.),52.)*(k*smoothstep(.95,.70,th)*.9+fa*.18)*(.03+l*.42);}
   if(uPl.w>.5&&vR.y<uFc.x-.30&&m<.5){float l=max(col.r,max(col.g,col.b));col*=min(1.,mix(.15,.8,uPl.z)/max(l,1e-4));}if(uJw.x>.01&&m<.5&&vR.z>.20){/* 벌어진 입 안: 깊은 검정 */float ax=abs(vR.x)/uJw.z,h=.0014+.0016*uJw.x*(1.-ax*ax);col*=1.-.985*uJw.x*smoothstep(h,h*.45,abs(vR.y-uJw.y))*smoothstep(1.,.86,ax);}/* 빛이 닿는 데까지만. 얼굴은 밝기 설정과 상관없이 따로 가린다 */col*=pool(vW)*mix(1.,uHm,smoothstep(uFc.x-.27,uFc.x-.17,vR.y));float bk=1.-smoothstep(0.,.03,uBr);col*=bk;
   gl_FragColor=vec4(haze(col,vW,distance(cameraPosition,vW))*mix(.02,1.,bk),1.);}`});}
 /* ---------- 불러오기 ---------- */
@@ -317,10 +327,10 @@ const now=()=>CAP?G.t+G.at:AC?AC.currentTime+.01:0;
 /* 배경 고리: 바람·공기·형광등·냉장고·라디오·펌프·차. AMB[이름] 은 크기 손잡이, AMP 는 좌우 */
 function ambOn(k){if(!AC||AMB[k]||!LPB[k])return;const d=LPB[k],s=AC.createBufferSource(),g=AC.createGain(),p=AC.createStereoPanner();s.buffer=d.b;s.loop=true;s.loopStart=d.ls;s.loopEnd=d.le;g.gain.value=0;s.connect(g);g.connect(p);p.connect(MG);s.start(0,d.ls+(k==='song'?0:Math.random()*(d.le-d.ls)));AMB[k]=g;AMS[k]=s;AMP[k]=p;}
 /* 이름마다 받는 값의 차례가 다르다: k=크기 x=자리 r=높낮이 */
-const SFA={heart:'k',shut:'k',rip:'k',bell:'kx',sting:'',slam:'',crash:'',slide:'',lock:'',brake:'',foot:'',glug:'xrk'},SF={},SFN={};
-function sfPlay(k,a){const B=SMP[k];if(!AC||!B||!B.length)return;let x=CX,v=1,r=1;const m=SFA[k]===undefined?'xk':SFA[k];for(let i=0;i<m.length;i++){const q=a[i];if(typeof q!=='number'||q!==q)continue;if(m[i]==='x')x=q;else if(m[i]==='k')v=q;else r=.88+.30*q;}
- const n=SFN[k]=((SFN[k]===undefined?Math.random()*B.length|0:SFN[k])+1+(Math.random()*Math.max(1,B.length-1)|0))%B.length,s=AC.createBufferSource(),g=AC.createGain(),p=AC.createStereoPanner();s.buffer=B[n];s.playbackRate.value=r*(.96+Math.random()*.08);g.gain.value=clamp(v,0,1.6);p.pan.value=clamp((x-CX)/5,-1,1);s.connect(g);g.connect(p);p.connect(k==='heart'&&HB?HB:MG);s.start(now());}
-for(const k of 'bone breath step kid snap flick tap sting exh bell scrape thunk can gasp lock jingle heart shut slam switch_ crash slide foot wood crackle rip roar snarl click vgasp jam pop grip slip nails glug slosh hose taut boot tick safe relay brake rustle snow'.split(' '))SF[k]=function(){sfPlay(k,arguments);};
+const SFA={heart:'k',shut:'k',rip:'k',bell:'kx',sting:'',slam:'',crash:'',slide:'',lock:'',brake:'',foot:'',glug:'xrk',collapse:'ko',collapse2:'k'},SF={},SFN={};
+function sfPlay(k,a){const B=SMP[k];if(!AC||!B||!B.length)return;let x=CX,v=1,r=1,off=0;const m=SFA[k]===undefined?'xk':SFA[k];for(let i=0;i<m.length;i++){const q=a[i];if(typeof q!=='number'||q!==q)continue;if(m[i]==='x')x=q;else if(m[i]==='k')v=q;else if(m[i]==='o')off=q;else r=.88+.30*q;}
+ const n=SFN[k]=((SFN[k]===undefined?Math.random()*B.length|0:SFN[k])+1+(Math.random()*Math.max(1,B.length-1)|0))%B.length,s=AC.createBufferSource(),g=AC.createGain(),p=AC.createStereoPanner();s.buffer=B[n];s.playbackRate.value=r*(.96+Math.random()*.08);g.gain.value=clamp(v,0,1.6);p.pan.value=clamp((x-CX)/5,-1,1);s.connect(g);g.connect(p);p.connect(k==='heart'&&HB?HB:MG);if(/^collapse/.test(k))s.playbackRate.value=1;s.start(now(),off);}
+for(const k of 'bone breath step kid snap flick tap sting exh bell scrape thunk can gasp lock jingle heart shut slam switch_ crash slide foot wood crackle rip roar snarl click vgasp jam pop grip slip nails glug slosh hose taut boot tick safe relay brake rustle snow collapse collapse2 rubble palm smear drip'.split(' '))SF[k]=function(){sfPlay(k,arguments);};
 /* 시작을 누르기 전에 미리 풀어 둔다: 첫 소리부터 빠지지 않게 */
 async function sndLoad(){try{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new O(1,1,44100),r=await fetch('snd/list.json');if(!r.ok)return;const L=await r.json(),get=async f=>{const q=await fetch(f);if(!q.ok)throw 0;const a=await q.arrayBuffer();return new Promise((y,n)=>{const p=oc.decodeAudioData(a,y,n);p&&p.catch&&p.catch(n);});},lp=async(k,d,dir)=>{try{LPB[k]={b:await get(dir+d.f),ls:d.ls,le:d.le};ambOn(k);}catch(e){}};
  const J=[];for(const k in L){if(/^m_/.test(k))continue;if(/^a_/.test(k)){J.push(()=>lp(k.slice(2),L[k],'snd/'));continue;}J.push(async()=>{SMP[k]=(await Promise.all([].concat(L[k]).map(f=>get('snd/'+f).catch(()=>null)))).filter(b=>b);});}
