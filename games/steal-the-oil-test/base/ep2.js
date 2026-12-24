@@ -1146,6 +1146,8 @@ function slamView(dt){const t=E.t,k=ss(0,.95,t),m=[lerp(CZ.kx,1.30,.6),-.95],q=1
 /* 밝기 값이 넘어가는 순간 튀지 않게 */
 {const s0=step;let ur=1;step=function(dt){s0(dt);if(E.ph==='load')return;const v=U.uRoom.value;ur=snapCam?v:damp(ur,v,E.cam==='run'||E.slam||E.pre?3:30,dt);U.uRoom.value=ur;};}
 {const c0=checkpoint;checkpoint=function(c){E.pre=0;E.slam=0;K.sw=0;CZ.y0=undefined;CZ.dg=0;CZ.tr=null;if(CH2.on||ROOM.position.x)resetRoom();resetRoom();CH2.on=0;if(c!=='chase'&&c!=='door'){E.tunb=0;CZ.sx=12.6;}c0(c);if(c==='chase')CX=KX;};}
+/* 떠나는 길: 유림 쪽으로 다가가 모니터에 묻히지 않게 한다 */
+{const c0=camera;let k=0;camera=function(dt,sn){c0(dt,sn);k=sn||E.cam!=='side'?0:damp(k,E.ph==='leave'&&K.z<-.45?1:0,2.2,dt);if(k<.004||E.pre||A.st==='grab')return;const q=ss(0,1,k),l=new V(lerp(CL.x,K.x+.35,q),lerp(CL.y,.98,q),lerp(CL.z,-1.0,q));cam.fov=lerp(cam.fov,20,q);cam.position.x=lerp(cam.position.x,K.x+1.15,q);cam.position.y=lerp(cam.position.y,1.32,q);cam.lookAt(l);mF.uniforms.foc.value=cam.position.z-K.z;};}
 
 /* ================= 라디오와 소리 (EP2): 글 없이 빛과 고리로만 ================= */
 const RD={rg:[],rt:0,wt:0,n:0,cr:0,off:0,was:0,use:0};
