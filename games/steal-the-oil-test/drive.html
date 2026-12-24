@@ -1180,6 +1180,27 @@ const DU={t:0,f:0,ic:'',calm:0};window.PZ=0;
    if(t>=T){CAM.top=0;G.mode='drive';ARC.vx=Math.cos(CAR.dir)*v;ARC.vz=Math.sin(CAR.dir)*v;ARC.tl=28;DRV.t=1.2;DRV.crumbs.length=0;DRV.pi=0;DRV.crumbs.push([PCAR.x,PCAR.z],[CAR.x,CAR.z]);document.body.classList.remove('cine');}};};}
 function duStep(){const e=$('#ic'),dt=.016;let k='';if(G.mode==='drive'){DU.t+=dt;DU.f=Math.max(0,DU.f-dt);const sp=Math.abs(DRV.v);if(DU.f>0||DRV.kind==='arrive'&&sp<1&&DU.t>12&&CAR.x<PARK.x-12)k=sp<9&&DU.f>2.6?'u':DU.f>1.3||!DU.f?'l':'r';}
  for(const [b,m] of [['#bA','u'],['#bL','l'],['#bR','r']])$(b).classList.toggle('hint',GI.t()&&k===m);if(GI.t())k='';if(k===DU.ic)return;DU.ic=k;if(!k){e.className='';return;}e.innerHTML='<svg class="hw" viewBox="0 0 68 52">'+GI.walk(k)+'</svg>';e.className='go k-walk';e.style.transform='translate('+(innerWidth/2)+'px,'+(innerHeight*.40)+'px) translate(-50%,-100%)';}
+/* ================= 편 제목 + 목적 한 줄 (세 편 공통): 제목이 먼저, 0.8초 뒤 목적. 세션에 한 번만, 누르면 넘어간다 ================= */
+const TTL={t:-1,D:4.1,seen:{},e:null,L:null,lt:-1};
+function ttlEl(f){if(TTL.e)return;const s=document.createElement('style');s.textContent='@font-face{font-family:"KJF T";src:url("'+f+'fonts/kjf-sans-900.woff2") format("woff2");font-weight:900}@font-face{font-family:"KJF T";src:url("'+f+'fonts/kjf-sans-500.woff2") format("woff2");font-weight:500}#ttl,#ttg{position:fixed;left:0;right:0;pointer-events:none;text-align:center;color:#f1e9d6;z-index:7;opacity:0;font-family:"KJF T","Noto Sans KR","Apple SD Gothic Neo",sans-serif;text-shadow:0 0 26px #000c,0 2px 12px #000d}#ttl{bottom:calc(11% + env(safe-area-inset-bottom));padding:0 20px}#ttl b{display:block;font-weight:900;font-size:clamp(42px,min(7.4vw,13vh),88px);line-height:1.05;letter-spacing:.10em;margin-right:-.10em}#ttl span{display:block;font-weight:500;font-size:clamp(20px,min(2.5vw,5.4vh),32px);line-height:1.5;margin-top:clamp(10px,2vh,20px);letter-spacing:.01em;word-break:keep-all}#ttg{bottom:calc(15% + env(safe-area-inset-bottom));font-weight:900;font-size:clamp(26px,min(3.6vw,8vh),46px);letter-spacing:.06em}';document.head.appendChild(s);TTL.e=document.createElement('div');TTL.e.id='ttl';TTL.e.innerHTML='<b></b><span></span>';document.body.appendChild(TTL.e);TTL.g=document.createElement('div');TTL.g.id='ttg';document.body.appendChild(TTL.g);
+ const sk=e=>{if(TTL.t>.5&&TTL.t<3.1&&(e.type!=='keydown'||!e.repeat))TTL.t=3.1;};addEventListener('keydown',sk);addEventListener('pointerdown',sk);}
+/* 이미 봤으면 0 */
+function ttlShow(f,n,t,ls){if(TTL.seen[n])return 0;TTL.seen[n]=1;ttlEl(f);TTL.e.children[0].textContent=t;const g=TTL.e.children[1];g.textContent='';ls.forEach((l,i)=>{if(i)g.appendChild(document.createTextNode(' '));const w=document.createElement('i');w.style.cssText='font-style:normal;display:inline-block';w.textContent=l;g.appendChild(w);});TTL.t=0;return 1;}
+function ttlLine(f,s){ttlEl(f);TTL.g.textContent=s;TTL.lt=0;}
+const ttlQ=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
+function ttlStep(dt){const T=TTL;if(!T.e)return;if(T.t>=0){T.t+=dt;const t=T.t,o=1-ttlQ(3.35,3.95,t);T.e.style.opacity=o>0?1:0;T.e.children[0].style.opacity=ttlQ(.20,.85,t)*o;T.e.children[1].style.opacity=ttlQ(1.05,1.65,t)*o;T.e.children[1].style.transform='translateY('+(6*(1-ttlQ(1.05,1.9,t))).toFixed(1)+'px)';if(t>=T.D){T.t=-1;T.e.style.opacity=0;}}
+ if(T.lt>=0){T.lt+=dt;T.g.style.opacity=ttlQ(0,.18,T.lt)*(1-ttlQ(1.15,1.5,T.lt));if(T.lt>1.5)T.lt=-1;}}
+const ttlOff=()=>{if(TTL.e){TTL.t=TTL.lt=-1;TTL.e.style.opacity=TTL.g.style.opacity=0;}};
+const TNK={x:14.05,y:.62,z:-7.1,s:-1};
+/* ---- 1편 시작: 트럭의 은색 기름통에서 천천히 물러난다 → 어두워졌다가 달리는 차로 ---- */
+{const _s=startDrive;startDrive=function(k){_s(k);if(k!=='arrive'||!ttlShow('',1,'트럭',['트럭의 기름을 훔쳐,','들키지 말고 달아나라']))return;const F=$('#fade'),cl=document.body.classList;F.style.transition='none';F.style.opacity=1;cl.add('ttl');$('#hint').hidden=true;const pk=W3.park.visible,cv=W3.car.visible;W3.park.visible=false;W3.car.visible=false;let end=0;
+  G.mode='cine';DRV.cine=0;G.cineFn=(dt,t)=>{ttlStep(dt);if(TTL.t>=3.1&&!end)end=t+.55;const q=clamp(t/4.4,0,1),e=q*q*(3-2*q),a=VW/VH,m=a<1?1.35:1;/* 한 방향: 옆으로 흐르며 조금 뒤로 */
+    CAM.x=TNK.x-1.35+1.0*e;CAM.y=TNK.y+.42+.18*e;CAM.z=TNK.z+TNK.s*(2.45*m+.85*e);CAM.lx=TNK.x-.22+.16*e;CAM.ly=TNK.y+(a<1?-.30:-.05)+.08*e;if(TNK.l){TNK.l.position.set(TNK.x-1.5,TNK.y+1.5,TNK.z-1.9);TNK.l.intensity=1.5*(1-(end?clamp((t-end)/.45,0,1):0));}CAM.lz=TNK.z;CAM.fov=a<1?46:34;CAM.top=0;CAM.shake=0;
+    const o=end?clamp((t-end)/.45,0,1):0;F.style.opacity=Math.max(1-ttlQ(0,.7,t),o);
+    if(end&&t>end+.55){if(TNK.l)TNK.l.intensity=0;ttlOff();cl.remove('ttl');W3.park.visible=pk;W3.car.visible=cv;G.mode='drive';G.t0=performance.now();DRV.t=0;if(typeof ARC!=='undefined'){ARC.st=0;}if(typeof DU!=='undefined'){DU.t=0;DU.f=7;}CAM.fov=baseFov();placeCarX();driveCam(1);F.style.transition='opacity .5s';F.style.opacity=0;hint(cl.contains('touch')?'오른쪽 주황 버튼 액셀 · 왼쪽 ◀ ▶ 조향':'↑ 액셀 · ↓ 브레이크 · ←→ 조향',3.6);}};};
+ const s=document.createElement('style');s.textContent='body.ttl #hud,body.ttl #ctl,body.ttl #keys,body.ttl #arcT,body.ttl #ic,body.ttl #pop,body.ttl #pz,body.ttl #hp{opacity:0!important;pointer-events:none!important}#ttl{z-index:60!important}';document.head.appendChild(s);}
+
+dress=(f=>function(){f();TNK.l=new THREE.PointLight(0xcfe0ff,0,7,1.6);SCENE.add(TNK.l);})(dress);
 try{boot();}catch(e){console.error(e);noGL('3D 초기화 오류');}
 </script>
 </body></html>
