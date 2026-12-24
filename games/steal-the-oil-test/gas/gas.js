@@ -124,7 +124,7 @@ function roomMat(o){return new THREE.ShaderMaterial({uniforms:Object.assign({tA:
  #endif
  c=c.r+c.g+c.b<1e4?max(c,0.):al*.2;/* 깨진 점이 흐림에서 번지지 않게 */
  gl_FragColor=vec4(haze(c,vW,distance(cameraPosition,vW)),1.);}`});}
-function charMat(v2,fur){return new THREE.ShaderMaterial({skinning:true,uniforms:Object.assign({tC:{value:null},tN:{value:null},mw:{value:new THREE.Vector4()},ms:{value:0},uRim:{value:new V()},uEye:{value:1},uEyeD:{value:1},uRimD:{value:new V(.75,.45,-.35)},eA:{value:new V()},eB:{value:new V()},uSock:{value:0},uOut:{value:0},uKey:{value:new V(.80,1,.88)},pc:{value:Array.from({length:18},()=>new V())},uY:{value:new V(.3,1,2)},uGl:{value:0},uHL:{value:0},uSway:{value:new V()},uHem:{value:new V()},uHemR:{value:new THREE.Vector4(9,8,99,0)},uNk:{value:0},uWr:{value:0},uFc:{value:new THREE.Vector2(1,.1)},uHd:{value:new V()},uHr:{value:new THREE.Vector2(.2,.36)},uFl:{value:0},uDim:{value:1},uSt:{value:0},uSh:{value:new THREE.Vector4(0,1,.2,0)}},U),side:THREE.DoubleSide,defines:Object.assign({SN:MOB?5:9,BN:MOB?3:5},ONE?{ONE:1}:{},v2?{V2:1}:{},fur?{FUR:1,FD:MOB?'520.':'720.'}:{}),
+function charMat(v2,fur){return new THREE.ShaderMaterial({skinning:true,uniforms:Object.assign({tC:{value:null},tN:{value:null},mw:{value:new THREE.Vector4()},ms:{value:0},uRim:{value:new V()},uEye:{value:1},uEyeD:{value:1},uRimD:{value:new V(.75,.45,-.35)},eA:{value:new V()},eB:{value:new V()},uSock:{value:0},uOut:{value:0},uKey:{value:new V(.80,1,.88)},pc:{value:Array.from({length:18},()=>new V())},uY:{value:new V(.3,1,2)},uGl:{value:0},uHL:{value:0},uFa:{value:0},uSway:{value:new V()},uHem:{value:new V()},uHemR:{value:new THREE.Vector4(9,8,99,0)},uNk:{value:0},uWr:{value:0},uFc:{value:new THREE.Vector2(1,.1)},uHd:{value:new V()},uHr:{value:new THREE.Vector2(.2,.36)},uFl:{value:0},uDim:{value:1},uSt:{value:0},uSh:{value:new THREE.Vector4(0,1,.2,0)}},U),side:THREE.DoubleSide,defines:Object.assign({SN:MOB?5:9,BN:MOB?3:5},ONE?{ONE:1}:{},v2?{V2:1}:{},fur?{FUR:1,FD:MOB?'520.':'720.'}:{}),
  vertexShader:`attribute float mt;varying vec4 vC;varying float vM;varying vec3 vN,vW,vR;uniform vec3 uSway,uHd,uHem;uniform vec4 uHemR;uniform vec2 uHr;
  #ifdef V2
  attribute float ao;attribute vec3 d0,d1,d2,d3;varying vec2 vU;varying mat3 vS;uniform vec4 mw,uSh;uniform float ms,uSt;
@@ -158,7 +158,7 @@ function charMat(v2,fur){return new THREE.ShaderMaterial({skinning:true,uniforms
  if(hm>.5&&hm<1.5){float k=smoothstep(uHr.x,uHr.y,distance(position,uHd));w.xyz+=uSway*k*k;}
  /* 옷자락 */{float k=smoothstep(uHemR.x,uHemR.y,position.y)*smoothstep(uHemR.w-.001,uHemR.w+.07,position.y)*step(3.5,hm)*step(hm,7.5);w.xyz+=uHem*k*k;w.y+=length(uHem.xz)*k*k*.35;}
  vW=w.xyz;vN=normalize(mat3(modelMatrix)*objectNormal);gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`precision highp float;varying vec4 vC;varying float vM;uniform vec3 uRim;uniform float uHL;uniform float uEye;uniform vec3 uKey;uniform float uEyeD;uniform vec3 uRimD,eA,eB;uniform float uSock,uOut,uWr,uNk;uniform vec2 uFc;
+ fragmentShader:`precision highp float;varying vec4 vC;varying float vM;uniform vec3 uRim;uniform float uHL,uFa;uniform float uEye;uniform vec3 uKey;uniform float uEyeD;uniform vec3 uRimD,eA,eB;uniform float uSock,uOut,uWr,uNk;uniform vec2 uFc;
  #ifdef V2
  varying vec2 vU;varying mat3 vS;uniform sampler2D tC,tN;
  #ifdef FUR
@@ -201,13 +201,14 @@ varying vec3 vN,vW,vR;uniform vec3 pc[18];uniform vec3 uY,lpB,lpC,uCd;uniform fl
   vec3 LB=uKey*gB*2.1/(1.+db*.32)*sb,LC=vec3(1.,.93,.80)*gC*9./(3.+dc*.35)*sc*smoothstep(.945,.985,dot(-lc,uCd));
   vec3 sss=m<.5?vec3(1.,.34,.20)*pow(1.-abs(nb*2.-1.),1.6)*.30+vec3(1.,.34,.20)*pow(max(dot(V,-lb),0.),3.)*(1.-ndv)*.38:vec3(0.);
   col+=al*(LB*(nb+sss)+LC*nc)*mix(ao,1.,.35);
-  float uk=m>.5&&m<1.5?.35:1.;float gl=m<.5?mix(18.,120.,wet):m<1.5?22.:m<2.5?500.:m<4.5?38.:m<5.5?7.:m<7.5?60.:m<9.5?6.:120.;float ks=m<.5?.055+wet*.55:m<1.5?.028:m<2.5?.9:m<3.5?.01:m<4.5?.085:m<5.5?.018:m<7.5?.30:m<9.5?.004:.4;
+  float uk=m>.5&&m<1.5?.35:1.;float gl=m<.5?mix(18.,120.,wet):m<1.5?22.:m<2.5?500.:m<4.5?38.:m<5.5?7.:m<6.5?60.:m<7.5?20.:m<9.5?6.:120.;float ks=m<.5?.055+wet*.55:m<1.5?.028:m<2.5?.9:m<3.5?.01:m<4.5?.085:m<5.5?.018:m<6.5?.30:m<7.5?.055+.09*n3(vR*150.):m<9.5?.004:.4;
   float sp1=pow(max(dot(N,normalize(lb+V)),0.),gl),sp2=pow(max(dot(N,normalize(lc+V)),0.),gl);col+=(LB*sp1+LC*sp2)*ks*(gl*.09+.6)*ao*(m<.5?(.45+.9*n3(vR*70.))*(1.-.5*po):1.);
   float fr=pow(1.-ndv,3.2);col+=amb(normalize(N-V*.9),vW.y)*fr*ao*(m<.5?.42:m<1.5?.16:m<4.5&&m>3.5?.6:.34)*(al*.7+.16)*2.6;
   if(m>1.5&&m<2.5){vec3 R=reflect(-V,N);float g=smoothstep(.988,.995,dot(N,normalize(V+vec3(-.50,.42,.0))));float g2=smoothstep(.93,.99,dot(N,normalize(V+vec3(.55,-.45,.1))));col=col*.95*uEyeD+(vec3(.95,1.,.97)*g*.75+vec3(.5,.62,.62)*g2*.012)*(gB+.12)*uEye+vec3(1.,.95,.82)*uGl*pow(max(ndv,0.),90.)*2.2;/* 젖은 눈: 아래 눈꺼풀에 고인 물빛 */float g3=smoothstep(.90,.985,dot(N,normalize(V+vec3(.10,-.62,.12)))),g4=smoothstep(.9945,.9985,dot(N,normalize(V+vec3(.34,.30,.05))));col+=(vec3(.78,.92,.95)*g3*.10+vec3(1.)*g4*.55)*(gB*.6+.16)*uEye*(.4+uWr);}
   if(m>10.5)col=vec3(1.,.94,.80)*uFl*9.;
   if(m>9.5&&m<10.5){vec3 R=reflect(-V,N);col+=(LB*pow(max(dot(N,normalize(lb+V)),0.),46.)*1.7+amb(R,vW.y)*.34)*(al*3.+.10)*ao;}
-  if(m>6.5&&m<7.5){vec3 R=reflect(-V,N);float g=pow(max(0.,R.y*.75+R.z*.45),9.);col+=vec3(.80,.95,.90)*g*(.10*gB+.05)*ao*1.8;}
+  if(m>6.5&&m<7.5){vec3 R=reflect(-V,N);float rg=n3(vR*64.)*.55+n3(vR*210.)*.45,g=pow(max(0.,R.y*.75+R.z*.45),5.);col+=vec3(.70,.86,.84)*g*(.10*gB+.05)*ao*.42*smoothstep(.30,.78,rg);}
+  if(m<.5&&uFa>0.)col+=al*vec3(.66,.80,.84)*uFa*(.25+.75*ndv*ndv)*(.35+.65*ao);/* 어두운 장면에서 얼굴만 살짝 받친다 */
   if(m>.5&&m<1.5){col+=(LB*.055+amb(N,vW.y)*.018)*hs*ao;/* 머리 윤곽 빛: 어둠 속에서도 정수리와 옆머리가 읽힌다. 왼쪽은 냉장고 청록, 오른쪽은 창고 노란 불 */if(uHL>.01){float r=pow(1.-nv0,2.6)*.80+.045*max(N0.y,0.)+.012;col+=mix(vec3(.38,.55,.57),vec3(.60,.49,.35),smoothstep(-.35,.75,N0.x))*r*uHL*(.45+1.1*hv)*mix(.45,1.,ao);}}
   if(m<.5){col+=al*vec3(1.,.40,.26)*uKey*gB*2.1/(1.+db*.32)*.15*(.4+.6*ao);}
   {float rs=smoothstep(-.25,.85,dot(N,uRimD));col+=uRim*uk*rs*.8*pow(1.-ndv,2.2)*(.35+.65*max(0.,N.y*.5+.5))*ao*(al*.75+.05);}
