@@ -225,6 +225,28 @@ function distantCar(){const c=AU.c,t=c.currentTime;if(!AU.on)return;const s=c.cr
 
 function auVol(){AU.on=SET.vol>0;if(AU.c&&AU.m)auSet(AU.m.gain,AU.on?.50*SET.vol:0,.05);}
 
+/* ================= 03c 폴리: 합성음을 모두 실제 녹음으로 (snd1/list.json) =================
+   하나하나 이름으로 튼다. 파일을 아직 못 읽었으면 조용히 넘어간다(합성음으로 돌아가지 않는다) */
+const FO={L:null,B:{},n:{},mu:null,mn:'',lp:{}};
+async function foLoad(){const c=AU.c;if(!c||FO.L)return;FO.L={one:{},loop:{},music:{}};try{const r=await fetch('snd1/list.json');if(!r.ok)return;FO.L=await r.json();}catch(e){return;}
+  const get=async f=>{try{FO.B[f]=await c.decodeAudioData(await(await fetch('snd1/'+f)).arrayBuffer());}catch(e){}};
+  await Promise.all([Promise.all(Object.values(FO.L.loop).map(d=>get(d.f))).then(foLoops),...Object.values(FO.L.music).map(d=>get(d.f)),...Object.values(FO.L.one).flat().map(get)]);}
+function fo(k,v,o){const c=AU.c;if(!c||!AU.on||!FO.L)return;o=o||{};const a=[].concat(FO.L.one[k]||[]);if(!a.length)return;const i=FO.n[k]=((FO.n[k]===undefined?Math.random()*a.length|0:FO.n[k])+1+(Math.random()*Math.max(1,a.length-1)|0))%a.length,b=FO.B[a[i]];if(!b)return;
+  const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=(o.r||1)*(.96+Math.random()*.08);g.gain.value=v===undefined?1:v;s.connect(g);let n=g;if(o.p&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=clamp(o.p,-1,1);g.connect(p);n=p;}n.connect(AU.bus);if(o.rv){const e=c.createGain();e.gain.value=o.rv;n.connect(e);e.connect(AU.rv);}s.start(c.currentTime+(o.at||0));}
+/* 바람·흡입·바퀴·엔진: 합성 고리를 떼고 녹음 고리를 같은 손잡이에 단다 */
+function foLoops(){const c=AU.c,mk=(k,g0)=>{const d=FO.L.loop[k],b=d&&FO.B[d.f];if(!b)return null;const s=c.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=d.ls;s.loopEnd=d.le;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=16000;const g=c.createGain();g.gain.value=g0||0;s.connect(f);f.connect(g);g.connect(AU.bus);s.start(0,d.ls+Math.random()*(d.le-d.ls));return{s,f,g};};
+  const off=n=>{try{n&&n.g&&n.g.disconnect();n&&n.r&&n.r.disconnect();}catch(e){}},amp=(n,m)=>{/* 예전 크기 값을 녹음 크기에 맞춘다 */const p=n.g.gain;n.g={gain:{setTargetAtTime:(v,t,q)=>p.setTargetAtTime(v*m,t,q),cancelScheduledValues:t=>p.cancelScheduledValues(t),get value(){return p.value/m;}}};return n;},cut={setTargetAtTime(){}};
+  for(const [k,g0,m] of [['wind',.09,2.6],['whis',.003,5],['siph',0,2.4],['tire',0,1.5]]){const n=mk(k,g0*m);if(!n)continue;off(AU[k]);const lpf=n.f;amp(n,m);n.f={frequency:k==='siph'?{setTargetAtTime:(v,t,q)=>n.s.playbackRate.setTargetAtTime(.72+v/1500,t,q)}:cut,Q:cut};AU[k]=n;}
+  {const n=mk('eng');if(n){off(AU.eng);amp(n,3.2);n.o={frequency:{setTargetAtTime:(v,t,q)=>n.s.playbackRate.setTargetAtTime(clamp(v/46,.6,2.6),t,q||.1)}};AU.eng=n;}}
+  {const n=mk('idle');if(n){off(AU.idle);amp(n,2.8);n.r={gain:cut};AU.idle=n;}}{const n=mk('drone');if(n){off(AU.drone);amp(n,3);AU.drone=n;}}}
+/* 음악: 0.6초 겹쳐 넘어간다. mus('m_drive'|'m_tank'|'m_chase'|'') */
+function mus(k,x){FO.want=k||'';const c=AU.c;if(!c||!FO.L||FO.mn===FO.want)return;x=x===undefined?.6:x;const d=k&&FO.L.music[k],b=d&&FO.B[d.f];if(k&&!b)return;const t=c.currentTime;if(FO.mu){const p=FO.mu;p.g.gain.cancelScheduledValues(t);p.g.gain.setTargetAtTime(0,t,x/3);try{p.s.stop(t+x*2);}catch(e){}FO.mu=null;}FO.mn=k||'';if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=d.ls;s.loopEnd=d.le;g.gain.value=0;g.gain.setTargetAtTime((d.v||1)*.55,t,x/3);s.connect(g);g.connect(AU.bus);s.start(t,d.ls);FO.mu={s,g};}
+{const a0=auInit;auInit=function(){a0();if(AU.c&&!FO.L)foLoad();};}
+Object.assign(SFX,{step(sf,run){fo(sf==='snow'?'step_snow':sf==='gravel'||sf==='lot'?'step_gravel':'step_road',run?.95:.42);},exhale(){fo('exhale',.8);},cough(){fo('cough',.9,{rv:.25});},whistle(){fo('whistle',.8,{rv:.35});},boom(){fo('boom',1);},paper(){fo('paper',.9);},thunk(){fo('thunk',.9,{rv:.15});},heart(v){fo('heart',v===undefined?.8:clamp(v*1.4,0,1.2));},tick(){fo('tick',.8);},q(){fo('q',.8,{rv:.2});},alert(){fo('alert',.9);},door(){fo('door',.95,{rv:.12});},start(){fo('start',.95);},horn(){fo('horn',.9,{rv:.2});}});
+glug=function(){fo('glug',.55+.4*Math.random());};radio=function(v){fo('radio',clamp(v===undefined?.6:v,0,1),{rv:.1});};distantCar=function(){fo('distantCar',.8);};
+/* 언제 어떤 음악: 화면 상태를 보고 고른다 */
+setInterval(()=>{if(!AU.c||AU.c.state!=='running')return;let k='';try{if(typeof DRV!=='undefined')k=DRV.done||innerWidth<2||document.hidden?'':(typeof ARC!=='undefined'&&ARC.on||DRV.v>.2)?(DRV.kind==='arrive'?'m_drive':'m_chase'):FO.mn;else k=G.mode==='play'||G.mode==='caught'?'m_tank':G.mode==='escape'?'m_chase':'';}catch(e){}mus(k,k==='m_chase'?.25:.6);},250);
+
 /* ================= 05 WORLD — procedural low-poly 〈기름도둑〉 opening location =================
    겨울 국도변 쉼터: 마른 풀 언덕 · 가드레일 · 회색 아스팔트 · 파란 1톤 트럭 · 초록 펜스와 CCTV 기둥 · 흐린 겨울 햇빛 */
 let R3=null,SCENE=null,CAMERA=null,SUN=null,HEMI=null;
