@@ -125,7 +125,7 @@ function roomMat(o){return new THREE.ShaderMaterial({uniforms:Object.assign({tA:
  #endif
  c=c.r+c.g+c.b<1e4?max(c,0.):al*.2;/* 깨진 점이 흐림에서 번지지 않게 */
  gl_FragColor=vec4(haze(c,vW,distance(cameraPosition,vW)),1.);}`});}
-function charMat(v2,fur){return new THREE.ShaderMaterial({skinning:true,uniforms:Object.assign({tC:{value:null},tN:{value:null},mw:{value:new THREE.Vector4()},ms:{value:0},uRim:{value:new V()},uEye:{value:1},uEyeD:{value:1},uRimD:{value:new V(.75,.45,-.35)},eA:{value:new V()},eB:{value:new V()},uSock:{value:0},uOut:{value:0},uKey:{value:new V(.80,1,.88)},pc:{value:Array.from({length:18},()=>new V())},uY:{value:new V(.3,1,2)},uGl:{value:0},uSway:{value:new V()},uHem:{value:new V()},uHemR:{value:new THREE.Vector4(9,8,99,0)},uNk:{value:0},uWr:{value:0},uFc:{value:new THREE.Vector2(1,.1)},uHd:{value:new V()},uHr:{value:new THREE.Vector2(.2,.36)},uFl:{value:0},uDim:{value:1},uSt:{value:0},uSh:{value:new THREE.Vector4(0,1,.2,0)}},U),side:THREE.DoubleSide,defines:Object.assign({SN:MOB?5:9,BN:MOB?3:5},ONE?{ONE:1}:{},v2?{V2:1}:{},fur?{FUR:1,FD:MOB?'520.':'720.'}:{}),
+function charMat(v2,fur){return new THREE.ShaderMaterial({skinning:true,uniforms:Object.assign({tC:{value:null},tN:{value:null},mw:{value:new THREE.Vector4()},ms:{value:0},uRim:{value:new V()},uEye:{value:1},uEyeD:{value:1},uRimD:{value:new V(.75,.45,-.35)},eA:{value:new V()},eB:{value:new V()},uSock:{value:0},uOut:{value:0},uKey:{value:new V(.80,1,.88)},pc:{value:Array.from({length:18},()=>new V())},uY:{value:new V(.3,1,2)},uGl:{value:0},uHL:{value:0},uSway:{value:new V()},uHem:{value:new V()},uHemR:{value:new THREE.Vector4(9,8,99,0)},uNk:{value:0},uWr:{value:0},uFc:{value:new THREE.Vector2(1,.1)},uHd:{value:new V()},uHr:{value:new THREE.Vector2(.2,.36)},uFl:{value:0},uDim:{value:1},uSt:{value:0},uSh:{value:new THREE.Vector4(0,1,.2,0)}},U),side:THREE.DoubleSide,defines:Object.assign({SN:MOB?5:9,BN:MOB?3:5},ONE?{ONE:1}:{},v2?{V2:1}:{},fur?{FUR:1,FD:MOB?'520.':'720.'}:{}),
  vertexShader:`attribute float mt;varying vec4 vC;varying float vM;varying vec3 vN,vW,vR;uniform vec3 uSway,uHd,uHem;uniform vec4 uHemR;uniform vec2 uHr;
  #ifdef V2
  attribute float ao;attribute vec3 d0,d1,d2,d3;varying vec2 vU;varying mat3 vS;uniform vec4 mw,uSh;uniform float ms,uSt;
@@ -159,7 +159,7 @@ function charMat(v2,fur){return new THREE.ShaderMaterial({skinning:true,uniforms
  if(hm>.5&&hm<1.5){float k=smoothstep(uHr.x,uHr.y,distance(position,uHd));w.xyz+=uSway*k*k;}
  /* 옷자락 */{float k=smoothstep(uHemR.x,uHemR.y,position.y)*smoothstep(uHemR.w-.001,uHemR.w+.07,position.y)*step(3.5,hm)*step(hm,7.5);w.xyz+=uHem*k*k;w.y+=length(uHem.xz)*k*k*.35;}
  vW=w.xyz;vN=normalize(mat3(modelMatrix)*objectNormal);gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`precision highp float;varying vec4 vC;varying float vM;uniform vec3 uRim;uniform float uEye;uniform vec3 uKey;uniform float uEyeD;uniform vec3 uRimD,eA,eB;uniform float uSock,uOut,uWr,uNk;uniform vec2 uFc;
+ fragmentShader:`precision highp float;varying vec4 vC;varying float vM;uniform vec3 uRim;uniform float uHL;uniform float uEye;uniform vec3 uKey;uniform float uEyeD;uniform vec3 uRimD,eA,eB;uniform float uSock,uOut,uWr,uNk;uniform vec2 uFc;
  #ifdef V2
  varying vec2 vU;varying mat3 vS;uniform sampler2D tC,tN;
  #ifdef FUR
@@ -173,19 +173,19 @@ varying vec3 vN,vW,vR;uniform vec3 pc[18];uniform vec3 uY,lpB,lpC,uCd;uniform fl
   else r=q.x*(n.x>0.?pc[12]:pc[13])+q.y*(n.y>0.?pc[14]:pc[15])+q.z*(n.z>0.?pc[16]:pc[17]);return r;}
  vec3 amb(vec3 n,float y){return y<uY.y?mix(cube(0,n),cube(1,n),smoothstep(uY.x,uY.y,y)):mix(cube(1,n),cube(2,n),smoothstep(uY.y,uY.z,y));}
  float hf(vec3 p){float m=vM>15.5?vM-16.:vM;if(m<.5)return n3(p*230.)*.35+n3(p*90.)*.4-smoothstep(.55,.95,n3(p*760.))*.22;if(m<1.5)return n3(p*vec3(260.,60.,120.))*.8;if(m<2.5)return 0.;if(m<3.5)return (sin(p.x*900.)*sin(p.y*700.)*.5+n3(p*300.))*.7;if(m<4.5)return n3(p*120.)*.5;if(m<5.5)return n3(p*vec3(520.,300.,520.))*.8+n3(p*60.)*.7;if(m<6.5)return 0.;if(m<8.5)return n3(p*170.)*.5;if(m<9.5)return n3(p*400.)*2.;return 0.;}
- void main(){vec3 V=normalize(cameraPosition-vW),N=dot(vN,vN)>1e-5?normalize(vN):V;float m=floor(vM+.5);vec3 al=s2l(vC.rgb);float dk=1.,hs=0.,hfar=0.;
+ void main(){vec3 V=normalize(cameraPosition-vW),N=dot(vN,vN)>1e-5?normalize(vN):V;float m=floor(vM+.5);vec3 al=s2l(vC.rgb);float dk=1.,hs=0.,hfar=0.,hv=0.;
   #ifdef V2
   al=s2l(texture2D(tC,vU).rgb);dk=.45;
   #ifdef FUR
   {vec3 p=vF+(vec3(n3(vF*70.),n3(vF*70.+7.),n3(vF*70.+13.))-.5)*sh*fl*1.5;vec3 q=p*FD;float h=h31(floor(q)+3.);vec3 e=fract(q)-.5;if(h<sh*.92+.02||length(e)>(1.02-sh*.62))discard;al*=mix(.55,1.45,sh)*(.8+.4*h);}
   #endif
   if(m>16.5&&m<17.5){/* 머리카락 판 → 가닥 */float q=(vU.x-.125)/.875*8.,id=floor(q),lu=clamp((fract(q)-.08)/.84,0.,1.),lt=clamp((fract(vU.y/.12*3.)-.06)/.88,0.,1.);float sx=lu*9.+sin(lt*5.+id*1.7)*.35*lt,si=floor(sx),r1=h31(vec3(si,id,3.)),r2=h31(vec3(si,id,9.));float px=fwidth(sx),far=smoothstep(.22,.62,px),wd=.62*(1.-smoothstep(.25+.35*r1,.62+.40*r2,lt)*.98);wd=max(wd,min(.5,px*.75)*step(lt,.60+.38*r2));/* 멀어서 가닥이 안 보일 때는 점으로 부서지지 않게 끝이 가늘어지는 한 덩이로 */float e1=abs(fract(sx)-.5+.22*sin(lt*7.+r1*6.)*lt)-wd,rt=h31(vec3(id,floor(vU.y/.12*3.),5.)),e2=abs(lu-.5)-.5*(1.-smoothstep(.35+.2*rt,1.,lt)*.93)+step(.985,lt);if(mix(e1,e2,far)>0.)discard;al*=mix((.55+.85*r2)*(.45+.75*(1.-2.*abs(fract(sx)-.5))),.80,smoothstep(.18,.62,px));/* 한 점보다 가는 가닥은 평균 밝기로 */hs=r1;
-   vec2 gu=vec2(dFdx(lu),dFdy(lu));vec3 Tg=dFdx(vW)*gu.y-dFdy(vW)*gu.x;if(dot(Tg,Tg)>1e-14){Tg=normalize(Tg);vec3 H1=normalize(normalize(lpB-vW)+V);float th=dot(Tg,H1)+(r1-.5)*.16;hs=pow(max(1.-th*th,0.),70.)*(.4+.6*r2)*(1.-far*.75)+far*pow(max(1.-th*th,0.),16.)*(.16+.60*rt);}float vf=smoothstep(.40,1.35,px);/* 멀리서도 결이 남게: 굵은 묶음 네 갈래의 밝기 */{float sb=sin(lu*12.6+id*2.1+sin(lt*4.+id)*.7);al*=mix(1.,mix((.48+1.35*rt)*(1.+.42*sb),.92+.30*rt,vf),mix(.55,1.,far));hs*=1.-.80*vf;}hfar=mix(far*.40,.84,vf);}
+   vec2 gu=vec2(dFdx(lu),dFdy(lu));vec3 Tg=dFdx(vW)*gu.y-dFdy(vW)*gu.x;if(dot(Tg,Tg)>1e-14){Tg=normalize(Tg);vec3 H1=normalize(normalize(lpB-vW)+V);float th=dot(Tg,H1)+(r1-.5)*.16;hs=pow(max(1.-th*th,0.),70.)*(.4+.6*r2)*(1.-far*.75)+far*pow(max(1.-th*th,0.),16.)*(.16+.60*rt);}float vf=smoothstep(.40,1.35,px);/* 멀리서도 결이 남게: 굵은 묶음 네 갈래의 밝기 */{float sb=sin(lu*12.6+id*2.1+sin(lt*4.+id)*.7);al*=mix(1.,mix((.48+1.35*rt)*(1.+.42*sb),.92+.30*rt,vf),mix(.55,1.,far));hv=rt*(1.+.5*sb);hs*=1.-.80*vf;}hfar=mix(far*.40,.84,vf);}
   if(m>15.5)m-=16.;else{vec3 tn=vS*(texture2D(tN,vU).rgb*2.-1.);if(dot(tn,tn)>1e-6)N=normalize(tn);}
   #endif
   float crs=0.;if(m<.5&&uWr+uNk>.02){/* 세로로 끌려 내려간 주름: 눈 밑·볼·목. 늘어날수록 깊어진다 */float dn=clamp((uFc.x-vR.y)/uFc.y,0.,1.6),wv=n3(vec3(vR.x*26.,vR.y*9.,vR.z*18.));float pxw=length(vec2(dFdx(vR.x),dFdy(vR.x)))*70.;float a=abs(sin(vR.x*58.*(1.+.4*dn)+wv*4.2+vR.z*14.)),b=abs(sin(vR.x*131.+wv*7.+vR.z*40.));float k1=smoothstep(.42+pxw,.0,a)*(.45+.55*wv),k2=smoothstep(.40+pxw*2.,.0,b)*.38*clamp(1.-pxw*3.,0.,1.);float fa=smoothstep(.02,.35,dn)*uWr*(1.-smoothstep(1.02,1.25,dn));float nk=smoothstep(1.0,1.18,dn)*uNk;float rg=smoothstep(.55,.0,abs(sin(vR.y*150.+wv*4.+sin(vR.x*30.))))*.55;crs=clamp(fa*(k1+k2)+nk*(k1*.9+rg),0.,1.);al*=mix(vec3(1.),vec3(.42,.29,.26),crs*.72);}
   {float h=hf(vR)*.0011*dk-crs*.0016;vec3 dx=dFdx(vW),dy=dFdy(vW);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float dt=dot(dx,r1);vec3 g=sign(dt)*(hx*r1+hy*r2);float px=length(dx);vec3 bn=abs(dt)*N-g*smoothstep(.006,.0008,px);if(dot(bn,bn)>1e-24)N=normalize(bn);}
-  if(dot(N,V)<0.)N=normalize(N-V*dot(N,V)*1.01);if(hfar>0.)N=normalize(mix(N,normalize(N*.6+V),hfar));
+  if(dot(N,V)<0.)N=normalize(N-V*dot(N,V)*1.01);float nv0=clamp(dot(N,V),0.,1.);vec3 N0=N;if(hfar>0.)N=normalize(mix(N,normalize(N*.6+V),hfar));
   float po=0.,wet=0.;if(m<.5){/* 모공·혈색 얼룩 */float p1=n3(vR*760.),p2=n3(vR*330.+4.),mo=n3(vR*48.)*.6+n3(vR*115.+9.)*.4;float nr=smoothstep(.0045,.0012,length(dFdx(vW)));po=smoothstep(.60,.86,p1)*nr;al*=(1.-.09*po)*(.96+.08*p2);al*=mix(vec3(.97,1.01,1.015),vec3(1.05,.95,.93),smoothstep(.30,.70,mo));}
   if(m<.5&&uWr>.02){float q=min(length((vR-eA-vec3(0.,-.018,0.))*vec3(.7,1.6,.6)),length((vR-eB-vec3(0.,-.018,0.))*vec3(.7,1.6,.6)));wet=exp(-q*q/.00035)*min(uWr*1.4,1.);}if(m<.5&&uSock>0.){float q=min(length((vR-eA)*vec3(.8,1.,.6)),length((vR-eB)*vec3(.8,1.,.6)));al*=mix(vec3(1.),vec3(.34,.24,.22),uSock*exp(-q*q/.0011));}float ao=mix(1.,max(vC.a,.20),m<.5?.74:.96);ao*=ao*.60+.40;vec3 col=vec3(0.);float ndv=max(dot(N,V),0.);
   vec3 a=amb(N,vW.y);if(m<.5)a=mix(a,amb(normalize(N+vec3(0.,.5,0.)),vW.y)*vec3(1.25,.72,.6),.22);
@@ -209,7 +209,7 @@ varying vec3 vN,vW,vR;uniform vec3 pc[18];uniform vec3 uY,lpB,lpC,uCd;uniform fl
   if(m>10.5)col=vec3(1.,.94,.80)*uFl*9.;
   if(m>9.5&&m<10.5){vec3 R=reflect(-V,N);col+=(LB*pow(max(dot(N,normalize(lb+V)),0.),46.)*1.7+amb(R,vW.y)*.34)*(al*3.+.10)*ao;}
   if(m>6.5&&m<7.5){vec3 R=reflect(-V,N);float g=pow(max(0.,R.y*.75+R.z*.45),9.);col+=vec3(.80,.95,.90)*g*(.10*gB+.05)*ao*1.8;}
-  if(m>.5&&m<1.5)col+=(LB*.055+amb(N,vW.y)*.018)*hs*ao;
+  if(m>.5&&m<1.5){col+=(LB*.055+amb(N,vW.y)*.018)*hs*ao;/* 머리 윤곽 빛: 어둠 속에서도 정수리와 옆머리가 읽힌다. 왼쪽은 냉장고 청록, 오른쪽은 창고 노란 불 */if(uHL>.01){float r=pow(1.-nv0,2.6)*.80+.045*max(N0.y,0.)+.012;col+=mix(vec3(.30,.58,.62),vec3(.78,.50,.24),smoothstep(-.35,.75,N0.x))*r*uHL*(.45+1.1*hv)*mix(.45,1.,ao);}}
   if(m<.5){col+=al*vec3(1.,.40,.26)*uKey*gB*2.1/(1.+db*.32)*.15*(.4+.6*ao);}
   {float rs=smoothstep(-.25,.85,dot(N,uRimD));col+=uRim*uk*rs*.8*pow(1.-ndv,2.2)*(.35+.65*max(0.,N.y*.5+.5))*ao*(al*.75+.05);}
   if(uOut>.5){if(uOut<1.5)gl_FragColor=vec4(pow(al*mix(.55,1.,ao)*(.72+.28*max(N.y,0.)),vec3(1./2.2)),1.);else gl_FragColor=vec4(N.x*.5+.5,-N.z*.5+.5,clamp(vW.y/3.,0.,1.),1.);return;}
