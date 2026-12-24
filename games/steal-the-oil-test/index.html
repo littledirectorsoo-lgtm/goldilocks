@@ -398,9 +398,9 @@ function clearCv(){CX.setTransform(1,0,0,1,0,0);CX.clearRect(0,0,CV.width,CV.hei
 /* ---------- film clip (무음, 건너뛰기 가능, 실패 시 정지 화면으로 대체) ---------- */
 const PRE={};
 function preload(names){for(const n of names){if(PRE[n])continue;const v=document.createElement('video');v.preload='auto';v.muted=true;v.src='clips/'+n+'.mp4';PRE[n]=v;const i=new Image();i.src='clips/'+n+'_end.jpg';}}
-const AHD={ep1:['drive.html','ep1.html','lib/three.min.js','ep1a/veh.json','ep1a/props.json','img/under.mp4'],ep2:['base/ep2.js','base/room.json','base/props.json','base/alley.json','base/atlas.jpg','base/shell.jpg','base/v2_aunt.json','base/v2_aunt_c.jpg','base/v2_aunt_n.jpg','base/v2_yurim.json','base/v2_yurim_c.jpg','base/v2_yurim_n.jpg','lib/three.min.js'],ep3:['gas/ep3.js','gas/gas.js','gas/gas.json','gas/floor_c.jpg','gas/floor_n.jpg','gas/office.jpg','base/v2_seungmin.json','base/v2_seungmin_c.jpg','base/v2_seungmin_n.jpg','base/v2_copA.json','base/v2_copA_c.jpg','base/v2_copA_n.jpg','base/v2_copB.json','base/v2_copB_c.jpg','base/v2_copB_n.jpg','base/v2_station.json','base/v2_station_c.jpg','base/v2_station_n.jpg','base/v2_yurim.json','base/v2_yurim_c.jpg','base/v2_yurim_n.jpg','lib/three.min.js']},AHDONE={};
+const AHD={ep1:['drive.html','ep1.html','lib/three.min.js','ep1a/veh.bin','ep1a/props.bin','img/under.mp4'],ep2:['base/ep2.js','base/room.bin','base/props.bin','base/alley.bin','base/atlas.jpg','base/shell.jpg','base/v2_aunt.bin','base/v2_aunt_c.jpg','base/v2_aunt_n.jpg','base/v2_yurim.bin','base/v2_yurim_c.jpg','base/v2_yurim_n.jpg','lib/three.min.js'],ep3:['gas/ep3.js','gas/gas.js','gas/gas.bin','gas/floor_c.jpg','gas/floor_n.jpg','gas/office.jpg','base/v2_seungmin.bin','base/v2_seungmin_c.jpg','base/v2_seungmin_n.jpg','base/v2_copA.bin','base/v2_copA_c.jpg','base/v2_copA_n.jpg','base/v2_copB.bin','base/v2_copB_c.jpg','base/v2_copB_n.jpg','base/v2_station.bin','base/v2_station_c.jpg','base/v2_station_n.jpg','base/v2_yurim.bin','base/v2_yurim_c.jpg','base/v2_yurim_n.jpg','lib/three.min.js']},AHDONE={};
 /* 영화가 나오는 동안 뒤에서 3D 를 만들면 영화가 끊긴다. 파일만 하나씩 조용히 받아 두고, 게임은 영화가 끝난 뒤 마지막 장면 위에서 연다 */
-function fetchAhead(k){if(AHDONE[k])return;AHDONE[k]=1;const q=(AHD[k]||[]).slice();const nx=()=>{const u=q.shift();if(!u)return;fetch(u,{priority:'low'}).then(r=>r.blob()).catch(()=>0).then(()=>setTimeout(nx,30));};setTimeout(nx,400);}
+function fetchAhead(k){if(AHDONE[k])return;AHDONE[k]=1;const q=(AHD[k]||[]).slice();const nx=()=>{let u=q.shift();if(!u)return;if(!window.DecompressionStream)u=u.replace('.bin','.json');fetch(u,{priority:'low'}).then(r=>r.blob()).catch(()=>0).then(()=>setTimeout(nx,30));};setTimeout(nx,400);}
 function loading(on){const t=$('#clipTag');t.textContent='LOADING';t.hidden=!on;t.classList.toggle('ld',!!on);}
 let CLIPEND=null;
 function playClip(n,o,done){
@@ -481,7 +481,7 @@ function ep1Drive(mode,run){
       if(d.type==='arcade'){EP1.R.arcade=(EP1.R.arcade||0)+(d.bonus||0);}
       if(d.type==='parked'&&mode==='arrive'){EP1.R.drive+=Math.max(0,(d.time||0)-(EP1.R.arcade||0)*.5);ep1Sneak(run);}
       if(d.type==='done'&&mode==='chase'){EP1.R.drive+=d.time||0;EP1.R.caught+=d.caught||0;ep1End(run);}};
-  },mode==='arrive'?20000:8000);
+  },mode==='arrive'?60000:20000);
 }
 function ep1Sneak(run){
   whenReady('ep1',ok=>{if(run!==G.runId)return;

@@ -105,6 +105,34 @@ const GRASS=[];
 function segHit(){return 1;}
 function noGL(msg){post({type:'nogl',msg:msg||''});}
 function post(m){try{parent.postMessage(Object.assign({src:'drive'},m),'*');}catch(e){}}
+/* 받기·준비 공통: 압축 모델(.bin), 화면을 멈추지 않는 준비 */
+const tick=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r();}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,20);});
+/* .bin = gzip( 머리글 길이 u32 | 머리글 json | 배열들 ). 못 풀면 같은 이름의 .json 을 받는다 */
+async function getJ(u){if(window.DecompressionStream)try{const r=await fetch(u.replace(/\.json$/,'.bin'));if(!r.ok)throw r.status;const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new Uint32Array(b,0,1)[0],h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o0=4+n;let sl=performance.now();
+ const un=async a=>{const [o,l,f]=a,s=new Uint8Array(b,o0+o,l);if(!f)return s.slice().buffer;const d=new Uint8Array(l),w=f[1],m=l/w;for(let k=0;k<w;k++){const p=k*m;for(let i=0,j=k;i<m;i++,j+=w)d[j]=s[p+i];}if(f[0]==='z'){const q=w===4?new Uint32Array(d.buffer):new Uint16Array(d.buffer);let v=0;for(let i=0;i<q.length;i++){const z=q[i];v+=(z>>>1)^-(z&1);q[i]=v;}}if(performance.now()-sl>12){await tick();sl=performance.now();}return d.buffer;};
+ const go=async x=>{if(x&&typeof x==='object'){if(x.$)return un(x.$);for(const k in x)if(x[k]&&typeof x[k]==='object')x[k]=await go(x[k]);}return x;};return await go(h);}catch(e){console.warn('bin',u,e);}
+ const r=await fetch(u);if(!r.ok)throw u;return r.json();}
+const dec=s=>{if(typeof s!=='string')return s;const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer;};
+/* 그림: 크롬 계열은 다른 줄기에서 풀어 온다 */
+const BMP=!!window.createImageBitmap&&/Chrome\//.test(navigator.userAgent);
+async function getT(u,flip){if(BMP)try{const r=await fetch(u);if(!r.ok)throw r.status;const i=await createImageBitmap(await r.blob(),{imageOrientation:flip===false?'none':'flipY',premultiplyAlpha:'none'});const t=new THREE.Texture(i);t.flipY=false;t.needsUpdate=true;if(/\.jpg$/.test(u))t.format=THREE.RGBFormat;return t;}catch(e){console.warn('img',u,e);}
+ return new Promise((r,j)=>new THREE.TextureLoader().load(u,t=>{t.flipY=flip!==false;const go=()=>r(t);t.image.decode?t.image.decode().then(go,go):go();},undefined,j));}
+/* 준비: 셰이더는 한꺼번에 맡겨 놓고 기다리고, 그림과 모양은 조금씩 올린다. L=[[장면,카메라,그릴 곳],…] */
+async function warm(ren,L,mats,all){const gl=ren.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile'),S=new Set(),old=ren.getRenderTarget();
+ for(const [s,c,rt] of L){ren.setRenderTarget(rt);ren.compile(s,c);ren.setRenderTarget(old);await tick();}
+ for(const [m,rt] of mats||[]){const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.BufferGeometry(),m));ren.setRenderTarget(rt);ren.compile(s,L[0][1]);ren.setRenderTarget(old);}
+ const add=t=>{if(t&&t.isTexture&&t.version>0&&t.image&&!t.isWebGLRenderTargetTexture&&!t.isDepthTexture)S.add(t);};for(const [s] of L)s.traverse(o=>{for(const m of [].concat(o.material||[])){for(const k in m)if(m[k]&&m[k].isTexture)add(m[k]);if(m.uniforms)for(const k in m.uniforms)add(m.uniforms[k].value);}});
+ for(const t of S){ren.initTexture(t);await tick();}
+ if(ext){const t0=performance.now();while(performance.now()-t0<12000&&ren.info.programs.some(p=>!gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)))await tick();}else for(const p of ren.info.programs.slice()){gl.getProgramParameter(p.program,gl.LINK_STATUS);await tick();}
+ const rt0=L[0][2],tiny=new THREE.WebGLRenderTarget(4,4,rt0?{type:rt0.texture.type,minFilter:rt0.texture.minFilter,magFilter:rt0.texture.magFilter}:{});if(rt0&&rt0.depthTexture)tiny.depthTexture=new THREE.DepthTexture(4,4,rt0.depthTexture.type);const au=ren.shadowMap.autoUpdate;ren.shadowMap.autoUpdate=false;
+ for(const [s,c] of L){const O=[],hid=[];s.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine||o.isSprite)O.push([o,o.layers.mask,o.frustumCulled]);if(all&&!o.visible){let li=0;o.traverse(q=>{if(q.isLight)li=1;});if(!li)hid.push(o);}});hid.forEach(o=>o.visible=true);O.forEach(q=>{q[0].layers.mask=0;q[0].frustumCulled=false;});
+  const put=()=>{ren.setRenderTarget(tiny);ren.render(s,c);ren.setRenderTarget(old);};let n=0,k=0;for(let i=0;i<O.length;i++){const o=O[i][0];o.layers.mask=1;const g=o.geometry;const pa=g&&g.attributes.position;if(pa&&!pa._w){pa._w=1;n+=pa.count;}k++;if(n>30000||k>=14||i===O.length-1){try{put();}catch(e){console.warn('warm',e);}for(let j=i-k+1;j<=i;j++)O[j][0].layers.mask=0;n=k=0;hid.forEach(o=>o.visible=false);await tick();hid.forEach(o=>o.visible=true);}}
+  hid.forEach(o=>o.visible=false);O.forEach(q=>{q[0].layers.mask=q[1];q[0].frustumCulled=q[2];});}
+ /* 그림자 → 후처리: 한 장씩 */if(ren.shadowMap.enabled){ren.shadowMap.needsUpdate=true;ren.setRenderTarget(tiny);ren.render(L[0][0],L[0][1]);ren.setRenderTarget(old);await tick();}
+ for(const [m,rt] of mats||[]){const s=new THREE.Scene(),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);q.frustumCulled=false;s.add(q);ren.setRenderTarget(rt);ren.render(s,L[0][1]);ren.setRenderTarget(old);await tick();}
+ tiny.dispose();ren.shadowMap.autoUpdate=au;}
+/* 맡긴 그림이 정말 다 그려질 때까지 화면을 멈추지 않고 기다린다 */
+async function gpuDone(ren){const gl=ren.getContext();if(!gl.fenceSync)return;const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();const t=performance.now();while(performance.now()-t<8000){const r=gl.clientWaitSync(f,0,0);if(r===gl.ALREADY_SIGNALED||r===gl.CONDITION_SATISFIED||r===gl.WAIT_FAILED)break;await tick();}gl.deleteSync(f);}
 
 /* ================= 03 AUDIO — synthesized foley, no beeps ================= */
 const AU={c:null,m:null,on:true};
@@ -692,7 +720,9 @@ function boot(){
   dress();resize();addEventListener('resize',resize);G.mode='idle';
   CAM.x=-650;CAM.y=4;CAM.z=-14;CAM.lx=-630;CAM.lz=-18;
   addEventListener('message',e=>{const d=e.data||{};if(d.cmd==='start'){auInit();startDrive(d.mode==='chase'?'chase':'arrive');}if(d.cmd==='mute'){auMute(!!d.on);}});
-  requestAnimationFrame(t=>{last=t;frame(t);});post({type:'ready'});
+  R3.debug.checkShaderErrors=/[?&]dbg/.test(location.search);window.WARM=1;
+  (async()=>{/* 모델을 받아 장면을 다 만든 다음에 준비됐다고 알린다 — 달리는 중에 만들면 화면이 멈춘다 */try{await Promise.race([LK.load,new Promise(r=>setTimeout(r,15000))]);await tick();if(LK.a){lookBuild();await tick();if(LK.on){rlBuild();lkSize();await tick();await warm(R3,[[SCENE,CAMERA,LK.rt]],[[LK.fm,null]],0);}}await gpuDone(R3);drvRender(.016);await gpuDone(R3);}catch(e){console.warn('prep',e);}
+    window.WARM=0;requestAnimationFrame(t=>{last=t;frame(t);});post({type:'ready'});window.READY=1;})();
 }
 AU.on=!LS.get('oilthief.snd0');
 
@@ -924,10 +954,10 @@ const LK={on:false,small:document.body.classList.contains('touch')||matchMedia('
 const KX=x2=>(x2-470)/22.5-20,KZ=y2=>14-(y2-430)/22.5; /* 2D x→3D z, 2D y→3D x */
 const LAMPX=[[KZ(420),KX(334)],[KZ(1020),KX(334)],[KZ(1750),KX(334)]];for(let i=1;i<18;i++)LAMPX.push([KZ(1750)-i*32,KX(334)]);for(let i=1;i<8;i++)LAMPX.push([KZ(420)+i*32,KX(334)]);
 (function(){
-  const D='ep1a/',s=LK.small?'_m':'',L=new THREE.TextureLoader(),tx=(n,srgb)=>new Promise((r,j)=>L.load(D+n,t=>{t.anisotropy=LK.small?2:8;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;r(t);},undefined,j)),js=n=>fetch(D+n).then(r=>{if(!r.ok)throw n;return r.json();});
-  LK.load=Promise.all([tx('g_c'+s+'.webp',1),tx('g_n'+s+'.webp'),tx('g_h.png'),js('veh.json'),js('props.json')]).then(a=>{LK.a=a;if(SCENE)lookBuild();}).catch(e=>console.warn('look',e));
+  const D='ep1a/',s=LK.small?'_m':'',tx=(n,srgb,raw)=>getT(D+n,raw?false:true).then(t=>{t.anisotropy=LK.small?2:8;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;return t;}),js=n=>getJ(D+n);
+  LK.load=Promise.all([tx('g_c'+s+'.webp',1),tx('g_n'+s+'.webp'),tx('g_h.png',0,1),js('veh.json'),js('props.json')]).then(a=>{LK.a=a;}).catch(e=>console.warn('look',e));
 })();
-const dec3=b=>{const s=atob(b),n=s.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=s.charCodeAt(i);return u.buffer;};
+const dec3=dec;
 function lkGeo(J){const g=new THREE.BufferGeometry(),q=new Uint16Array(dec3(J.p)),n=J.n,p=new Float32Array(n*3),c8=new Uint8Array(dec3(J.c)),c=new Float32Array(n*3),x=new Uint8Array(n*4),m=J.m?new Uint8Array(dec3(J.m)):null;
   for(let i=0;i<n;i++){for(let k=0;k<3;k++)p[i*3+k]=J.lo[k]+q[i*3+k]/65535*(J.hi[k]-J.lo[k]);const st=m?4:3;for(let k=0;k<3;k++)c[i*3+k]=Math.pow(c8[i*st+k]/255,2.2);if(m){x[i*4]=m[i*4];x[i*4+1]=m[i*4+1];x[i*4+2]=m[i*4+2];x[i*4+3]=c8[i*4+3];}}
   g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));if(m){g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(dec3(J.nr)),3,true));g.setAttribute('mx',new THREE.BufferAttribute(x,4,true));g.setIndex(new THREE.BufferAttribute(J.big?new Uint32Array(dec3(J.i)):new Uint16Array(dec3(J.i)),1));}return g;}
@@ -1004,11 +1034,11 @@ vec3 T(vec2 p){vec3 c=texture2D(t,p).rgb;return (c.r>=0.&&c.g>=0.&&c.b>=0.&&c.r<
 void main(){float K=.06;vec2 u=bar(v,K);vec3 c;c.r=S(bar(v,K+.0024)).r;c.g=S(u).g;c.b=S(bar(v,K-.0024)).b;c+=texture2D(g,u).rgb*.55+texture2D(g2,u).rgb*vec3(.60,.46,.40);
  if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=vec3(0.);c=A(c*ex);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,.92);c=mix(c,c*vec3(.90,1.0,1.10)+vec3(.0,.002,.007),1.-smoothstep(0.,.35,l));c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.30);
  vec2 q=v*2.-1.;float r=dot(q,q);c*=1.-.58*smoothstep(.35,2.1,r);c+=(h(gl_FragCoord.xy+fract(tm*13.7)*311.)-.5)*${LK.small?'.014':'.036'}*(1.1-l);c*=${LK.small?'1.':'.985+.015*sin(gl_FragCoord.y*2.2)'};gl_FragColor=vec4(c,1.);}`});lkSize();}
-function lkSize(){if(!LK.on||!LK.fs)return;for(const k of ['rt','b1','b2','c1','c2'])if(LK[k])LK[k].dispose();const pr=R3.getPixelRatio(),w=Math.round(VW*pr),h=Math.round(VH*pr),o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,type:THREE.HalfFloatType};
+function lkSize(){if(!LK.on||!LK.fs)return;for(const k of ['rt','b1','b2','c1','c2'])if(LK[k])LK[k].dispose();const pr=R3.getPixelRatio(),w=Math.max(32,Math.round(VW*pr)),h=Math.max(32,Math.round(VH*pr)),o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,type:THREE.HalfFloatType};
   LK.rt=(R3.capabilities.isWebGL2&&!LK.small)?new THREE.WebGLMultisampleRenderTarget(w,h,o):new THREE.WebGLRenderTarget(w,h,o);LK.b1=new THREE.WebGLRenderTarget(w>>2,h>>2,o);LK.b2=new THREE.WebGLRenderTarget(w>>2,h>>2,o);LK.c1=new THREE.WebGLRenderTarget(w>>4,h>>4,o);LK.c2=new THREE.WebGLRenderTarget(w>>4,h>>4,o);LK.w=w;LK.h_=h;}
 function lkPass(m,t){LK.fs.m.material=m;R3.setRenderTarget(t||null);R3.render(LK.fs.s,LK.fs.c);}
 const _drv0=drvRender;drvRender=function(dt){if(!LK.on){if(LK.a)lookBuild();if(!LK.on)return _drv0(dt);}
-  const w=Math.round(VW*R3.getPixelRatio()),h=Math.round(VH*R3.getPixelRatio());if(w!==LK.w||h!==LK.h_)lkSize();DPOST.t+=dt||.016;
+  const w=Math.max(32,Math.round(VW*R3.getPixelRatio())),h=Math.max(32,Math.round(VH*R3.getPixelRatio()));if(w!==LK.w||h!==LK.h_)lkSize();DPOST.t+=dt||.016;
   /* 가까운 가로등에만 진짜 조명을 붙인다 */const cx=CAR.x+Math.cos(CAR.dir)*7,L=LAMPX.slice().sort((a,b)=>Math.abs(a[0]-cx)-Math.abs(b[0]-cx));LK.lp.forEach((l,i)=>{const q=L[i],f=clamp(1.6-Math.abs(q[0]-cx)/34,0,1);l.position.set(q[0],7.2,q[1]+.25);l.target.position.set(q[0],0,q[1]+3.2);l.intensity=3.4*f;});
   const br=G.mode==='drive'&&driveIn().brk,on=W3.pcar.visible,f=Math.sin(G.t*14)>0,f2=Math.sin(G.t*6.6)>0;if(W3.arrow){W3.arrow.traverse(o=>{if(o.material&&!o.userData.lk){o.userData.lk=1;o.material=o.material.clone();o.material.color&&o.material.color.setRGB(.85,.22,.03);o.material.transparent=true;o.material.opacity=.75;if(o.material.emissive)o.material.emissive.setRGB(.35,.08,.01);}});}
   if(W3.beacon&&W3.beacon.material.uniforms)W3.beacon.material.uniforms.c.value.setRGB(.10,.030,.004);if(W3.arrow)W3.arrow.scale.setScalar(.62);
