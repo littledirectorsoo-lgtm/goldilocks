@@ -906,4 +906,27 @@ window.SNK=(p,i)=>{if(p.y>.12||i<2||i>HN-2)return 0;const q=HP[i+1]||p,o=HP[i-1]
  if(on&&UN.slip>S3.n){leak(6,1);PA.fs=(PA.fs||0)+.35;vib([15,20,15]);}S3.n=on?UN.slip:0;if(h&&S3.v>.30){S3.p-=dt;if(S3.p<=0){S3.p=lerp(.50,.13,S3.v);leak(1,.6);nz(now(),.05,1500+900*S3.v,3,.04+.09*S3.v,0);if(S3.v>.7)vib(8);}}if(!CALM&&S3.v>.05&&E.cam==='under'){const k=.0022*S3.v;cam.position.x+=k*Math.sin(G.t*53);cam.position.y+=k*Math.sin(G.t*47);}};}
 {const s0=step;step=function(dt){s0(dt);if(E.ph!=='load')spillFx();};}
 
+/* ================= 음악 재생기 (EP2) =================
+   base/snd/list.json 의 이름이 m_ 로 시작하면 음악이다. 값은 "파일" 또는 {"f":"파일","ls":반복 시작(초),"le":반복 끝(초),"v":크기}
+   m_hide 숨기 · m_near 근처 · m_reveal 등장 전체(영상 0초=음악 0초) · m_reveal_retry 다시하기용 짧은 것 · m_run1/2/3 추격 세 겹 · m_caught 잡힘 · m_door 셔터 · m_out 탈출
+   m_reveal 에 "sfx":1 을 적으면 그 파일에 효과음까지 들어 있다는 뜻이라, 등장 동안 게임 효과음은 내지 않는다. 파일이 없는 칸은 지금 합성음 그대로 */
+const MU={L:{},B:{},P:{},on:0,nul:null,g:null};const RVO=1.22;/* 음악 시각 = r + 1.22 */
+async function muLoad(){try{const r=await fetch('snd/list.json');if(!r.ok)return;const L=await r.json();for(const k in L)if(k.startsWith('m_'))MU.L[k]=typeof L[k]==='string'?{f:L[k]}:L[k];}catch(e){}}
+function muWant(...n){for(const k of n){const d=MU.L[k];if(!d||MU.B[k]!==undefined||!AC)continue;MU.B[k]=0;fetch('snd/'+d.f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>AC.decodeAudioData(b)).then(b=>{MU.B[k]=b;},()=>{MU.B[k]=-1;});}}
+const muHas=k=>MU.B[k]&&MU.B[k]!==-1&&AC,muNow=()=>Math.max(AC.currentTime,now());
+function muPlay(k,o){o=o||{};if(!muHas(k))return null;muStop(k,o.x===undefined?.03:o.x);if(!MU.g){MU.g=AC.createGain();MU.g.connect(MG);}const d=MU.L[k],b=MU.B[k],s=AC.createBufferSource(),g=AC.createGain(),t=muNow(),v=o.v0===undefined?1:o.v0;s.buffer=b;if(o.loop){s.loop=true;s.loopStart=d.ls||0;s.loopEnd=d.le||b.duration;}g.gain.setValueAtTime(v,t);s.connect(g);g.connect(MU.g);const at=clamp(o.at||0,0,Math.max(0,b.duration-.01));s.start(t,at);const p=MU.P[k]={s,g,t0:t,at,v};s.onended=()=>{if(MU.P[k]===p)delete MU.P[k];};return p;}
+function muStop(k,x){const p=MU.P[k];if(!p)return;delete MU.P[k];x=x===undefined?.4:x;try{const t=muNow();p.g.gain.cancelScheduledValues(t);p.g.gain.setTargetAtTime(0,t,Math.max(.004,x/3));p.s.stop(t+x*1.6+.02);}catch(e){}}
+function muLoop(k,v,tc){const d=MU.L[k];if(!d)return 0;v*=d.v||1;if(!MU.P[k]&&(v<.01||!muPlay(k,{loop:1,v0:0})))return 0;const p=MU.P[k];if(Math.abs(p.v-v)>.004){p.v=v;try{p.g.gain.setTargetAtTime(v,muNow(),tc||.6);}catch(e){}}return v;}
+const muV=k=>(MU.L[k]||{}).v||1;
+const SMP={};async function sndLoad(){try{const r=await fetch('snd/list.json');if(!r.ok)return;const L=await r.json();const get=async f=>(await fetch('snd/'+f)).arrayBuffer();await Promise.all(Object.keys(L).filter(k=>!/^[ma]_/.test(k)).map(async k=>{try{SMP[k]=await Promise.all([].concat(L[k]).map(get));}catch(e){}}));}catch(e){}
+ for(const k in SMP){if(typeof SF[k]!=='function')continue;const o=SF[k],hum=k==='hum';let buf=null;SF[k]=function(...a){if(!AC)return;if(!buf){if(buf===null){buf=0;Promise.all(SMP[k].map(b=>AC.decodeAudioData(b.slice(0)))).then(b=>buf=b,()=>{SF[k]=o;});}return o.apply(this,a);}const solo=k==='heart'||k==='bell'||k==='sting',x=hum?a[1]:solo||typeof a[0]!=='number'?CX:a[0],v=hum?a[2]:solo?a[0]:a[1],s=AC.createBufferSource(),g=AC.createGain(),p=AC.createStereoPanner();s.buffer=buf[SF['_'+k]=((SF['_'+k]|0)+1+(Math.random()*Math.max(1,buf.length-1)|0))%buf.length];s.playbackRate.value=.96+Math.random()*.08;g.gain.value=clamp(v===undefined?1:v,0,1.6);p.pan.value=clamp((x-CX)/5,-1,1);s.connect(g);g.connect(p);p.connect(k==='heart'&&HB?HB:MG);s.start();};}}
+/* ================= 음악 (EP3): 마당 → 경찰 → 차 밑 → 달아나기. 0.9초 겹쳐 넘어간다 ================= */
+{const PHM={sneak:'m_yard',fill:'m_yard',aunt:'m_yard',yard:'m_yard',cops:'m_cops',lights:'m_cops',crawl:'m_crawl',slip:'m_crawl',under:'m_crawl',burst:'m_run',run:'m_run'},ALLM=['m_yard','m_cops','m_crawl','m_run'];
+ const st3=dt=>{if(!AC||!Object.keys(MU.L).length)return;const ct=G.ph==='caught',k=PHM[E.ph];muWant('m_yard','m_cops');if(['cops','lights','crawl','slip','under','burst','run'].includes(E.ph))muWant('m_crawl','m_run');let lv=0;
+  for(const n of ALLM){let v=n===k?1:0;if(v&&n==='m_run'){const gap=clamp(((K.z-PA.z)||5)/6,0,1);v=lerp(1,.62,ss(.45,1,gap));if(JG.ft)v=1;}if(v&&n==='m_yard'){const d=WA.on?Math.hypot(WA.x-K.x,WA.z-K.z):9;v=lerp(1,.68,ss(2.2,6,d));}if(ct)v*=.22;lv=Math.max(lv,muLoop(n,v,n===k?(ct?.05:.35):.32));if(MU.P[n]&&!v){MU.P[n].z=(MU.P[n].z||0)+dt;if(MU.P[n].z>2)muStop(n,.1);}else if(MU.P[n])MU.P[n].z=0;}
+  MU.on=damp(MU.on,lv>.05?1:0,5,dt);};
+ const s0=step;step=function(dt){s0(dt);if(E.ph!=='load')st3(dt);};
+ const d0=drone;drone=function(k,f){d0(k*(1-.94*MU.on),f);};const h0=SF.heart;SF.heart=function(k){h0(k*(1-.62*MU.on));};
+ const p0=props3;props3=function(){const r=p0.apply(this,arguments);muLoad();sndLoad();return r;};}
+
 boot().catch(e=>{console.error(e);});
