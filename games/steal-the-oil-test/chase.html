@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><title>기름을 훔쳐라: 추격만 하기</title>
+<style>*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;background:#000;overflow:hidden;color:#ECE6D8;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;touch-action:manipulation}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#o{position:fixed;inset:0;display:grid;place-items:center;background:#070a0a;padding:16px;text-align:center;transition:opacity .35s}#o[hidden]{display:none}#o>div{display:grid;gap:16px;justify-items:center;max-width:520px}
+h1{font-size:clamp(26px,5vw,44px);font-weight:900;letter-spacing:-.02em}p{font-size:16px;line-height:1.6;color:#ECE6D8c8}
+button{font:900 20px/1 "Noto Sans KR",sans-serif;color:#15120D;background:#ff8a3a;border:0;border-radius:12px;padding:18px 34px;cursor:pointer}button:disabled{background:#3a3631;color:#ECE6D8a0}a{color:#ECE6D8a0;font-size:14px;padding:8px}</style></head>
+<body><iframe id="f" title="추격" src="base/ep2.html" allow="autoplay; fullscreen"></iframe>
+<div id="o"><div><h1 id="h">편의점 추격</h1><p id="t">뒤에서 쫓아옵니다. 화면에 나오는 그림대로 누르세요.</p><button id="s" disabled>불러오는 중</button><a href="index.html">전체 게임 하기</a></div></div>
+<script>
+const $=i=>document.getElementById(i),f=$('f'),W=()=>f.contentWindow;let ready=0,first=1;
+function on(t){ready=1;$('s').disabled=false;$('s').textContent=t||'추격 시작';}
+function show(h,t,b){$('h').textContent=h;$('t').textContent=t;$('o').hidden=false;on(b);}
+function chase(){const w=W();w.eval("E.time=0;E.caught=0;E.ease=0;E.end=0;E.bl=0");w.checkpoint('chase');setTimeout(()=>{$('o').hidden=true;f.focus();w.focus();if(w.PZ)w.document.getElementById('p1').click();},120);}
+$('s').onclick=()=>{if(!ready)return;$('s').disabled=true;const w=W();w.postMessage({cmd:'mute',on:true},'*');w.postMessage({cmd:'start'},'*');
+ if(first){first=0;$('s').textContent='시작합니다';setTimeout(()=>{w.alSkip();setTimeout(chase,900);},150);}else chase();};
+addEventListener('message',e=>{if(e.source!==W())return;const d=e.data||{};
+ if(d.type==='ready'&&first)on();
+ if(d.type==='nogl'){$('s').textContent='이 기기에서는 열리지 않습니다';}
+ if(d.type==='restart')chase();
+ if(d.type==='exit')show('편의점 추격','다시 하면 추격 처음부터 시작합니다.','다시 하기');
+ if(d.type==='done')show('빠져나왔다',d.caught?`걸린 횟수 ${d.caught}번`:'한 번도 안 걸렸습니다','다시 하기');});
+</script></body></html>
