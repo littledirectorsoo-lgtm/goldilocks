@@ -532,7 +532,7 @@ function startEP2(){
   G.scene='ep2';const run=++G.runId;enterStage();hudPlay(false);fetchAhead('ep2',1);amb({room:.05});preload(['e2_door','e2_cctv']);
   playClip('e2_door',{tag:'〈기름도둑〉 — 마트 유리문',u:640},()=>{if(run!==G.runId)return;
     playClip('e2_cctv',{tag:'〈기름도둑〉 — 마트 CCTV',u:820},()=>{if(run!==G.runId)return;loading(1,{wind:.03,room:.06,hum:.02});
-      ep25(2,run,d=>{hideFrames();dropFrame('ep2');$('#exitBtn').hidden=true;tcard('EP.02 COMPLETE','편의점','마지막 남은 올리브유 한 병.',2.8,()=>epDone(2,{time:d.time||0,caught:d.caught||0,item:1}));});});});
+      ep25(2,run,d=>{hideFrames();dropFrame('ep2');$('#exitBtn').hidden=true;tcard('EP.02 COMPLETE','편의점','올리브유는 조금 남았다.',2.8,()=>epDone(2,{time:d.time||0,caught:d.caught||0,item:1}));});});});
 }
 const EP3_WIP=false;
 function startEP3(){
@@ -588,7 +588,7 @@ function showResults(){
   stopAll();hideScreens();$('#stage').hidden=true;const T=totals(),g=gradeOf(T),E=REC.ep;REC.case=REC.case||caseNo();saveRec();
   const im=$('#rStill');if(E[1]&&E[1].still){im.src=E[1].still;setT('#rCap','Fig. 1 — EP.01 도주 순간, 도로변 CCTV');}else{im.src='clips/e1_title_end.jpg';setT('#rCap','Fig. 1 — 〈기름도둑〉 스틸');}
   setT('#rCase','Case '+REC.case);const ul=$('#rEps');ul.textContent='';
-  for(const e of EPS){const r=E[e.n]||{},li=document.createElement('li'),b=document.createElement('b');b.textContent=e.k+' '+e.t;const s=document.createElement('span');s.textContent=r.time?fmt(r.time)+' · '+(e.n===2?'올리브유 1병':'기름 '+(r.L||0)+'L')+' · 들킴 '+(r.caught||0)+'회':'—';li.append(b,s);ul.appendChild(li);}
+  for(const e of EPS){const r=E[e.n]||{},li=document.createElement('li'),b=document.createElement('b');b.textContent=e.k+' '+e.t;const s=document.createElement('span');s.textContent=r.time?fmt(r.time)+' · '+(e.n===2?'올리브유 조금':'기름 '+(r.L||0)+'L')+' · 들킴 '+(r.caught||0)+'회':'—';li.append(b,s);ul.appendChild(li);}
   setT('#rT',fmt(T.time));setT('#rL',T.L+'L');{const rc=$('#rC');rc.textContent=String(T.caught);const u=document.createElement('small');u.textContent='회';rc.appendChild(u);}
   setT('#rGL',g.g);setT('#rGname',g.g+'등급 · '+g.name);setT('#rGnext',g.next);$('#nick').value=REC.nick||'';
   $('#scrResult').hidden=false;$('#scrResult').scrollTop=0;
