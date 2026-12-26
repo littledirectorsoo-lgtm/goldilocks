@@ -7,3 +7,8 @@
 - Impact Sounds, RPG Audio (Kenney)
 - 30 CC0 SFX Loops / 80 CC0 RPG SFX / Smol Mechanisms, Record Fuzzies (Ben Burnes) / Electromagnetic Sounds (NazdyNate)
 - Versilian Community Sample Library (Versilian Studios)
+
+재질(3편): 아래 공개(CC0 1.0) 스캔을 줄이고 섞어 사용
+- ambientCG: Snow006, Snow013, SurfaceImperfections013, Fabric026
+- Poly Haven: brick_wall_001, rusty_metal_04, rusty_metal_05, dirty_concrete, brown_planks_03, damaged_plaster
+- 비닐 구김, 모공, 핏줄, 머리 가닥, 목: 자체 제작
