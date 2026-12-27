@@ -12,3 +12,7 @@
 - ambientCG: Snow006, Snow013, SurfaceImperfections013, Fabric026
 - Poly Haven: brick_wall_001, rusty_metal_04, rusty_metal_05, dirty_concrete, brown_planks_03, damaged_plaster
 - 비닐 구김, 모공, 핏줄, 머리 가닥, 목: 자체 제작
+
+소리(3편 새 이야기): CC0 녹음
+- Fireplace Sound Loop (PagDev, OpenGameArt), Cannon Fire / Ship rams ship (Thimras, OpenGameArt)
+- rubberduck, Kenney, lavender.pet CC0
